@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var SITE = 'riverside-footer';
-  var V = '2026-11-27h';
+  var V = '2026-11-30a';
 
   /* page id (aid) -> project. file: name in this folder.
      cover: background color to hold the page while the project loads (optional).
@@ -243,6 +243,10 @@
     var sk = /^\?([a-z])([a-z]?)(?:&|$)/.exec(window.location.search);
     if (!sm && sk && SHARE_APP[sk[1]] && SHARE_PLACE[sk[2]]) sm = [sk[0], SHARE_APP[sk[1]], SHARE_PLACE[sk[2]] === 'festival' ? '' : SHARE_PLACE[sk[2]]];
     if (sm) { gcfg.campaign_source = sm[1]; gcfg.campaign_medium = 'share'; gcfg.campaign_name = 'chanukah2026'; gcfg.campaign_content = sm[2] || 'festival'; }
+    /* printed / on-screen QR codes (Nov 30): one letter, never a share app.
+       ?u = UCR students, the UCR HUB digital signage QR code (opens the normal festival page). */
+    var QR_CODE = { u: ['ucr-hub', 'signage'] };
+    if (!sm && sk && !sk[2] && QR_CODE[sk[1]] && !SHARE_APP[sk[1]]) { gcfg.campaign_source = QR_CODE[sk[1]][0]; gcfg.campaign_medium = QR_CODE[sk[1]][1]; gcfg.campaign_name = 'chanukah2026'; gcfg.campaign_content = 'festival'; }
     window.gtag('config', GA4_ID, gcfg);
     var gtagLoaded = [].some.call(document.scripts, function (sc) { return /googletagmanager\.com\/gtag\/js/.test(sc.src || ''); });
     if (!gtagLoaded) {

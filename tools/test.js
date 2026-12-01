@@ -254,6 +254,19 @@ var SITES = {
     var gx = await load('riverside', 'https://www.chanukahfestival.org/', { wait: 300, before: function (w) { w.dataLayer = []; w.gtag = function () { w.dataLayer.push(arguments); }; w.gtag('config', 'G-FBPBS0JXYJ'); } });
     ok(gx.w.dataLayer.some(function (x) { return x[0] === 'config' && x[1] === 'G-7T1ZM87VNH'; }) && gx.w.dataLayer.some(function (x) { return x[0] === 'config' && x[1] === 'G-FBPBS0JXYJ'; }), 'page already has ChabadOne\'s Google tag: ours is added next to it');
 
+    function gaCfg(w) { var c = [].filter.call(w.dataLayer || [], function (x) { return x[0] === 'config' && x[1] === 'G-7T1ZM87VNH'; })[0]; return (c && c[2]) || {}; }
+    var qu = await load('riverside', 'https://chanukahfestival.org/?u', { wait: 1200 });
+    var quc = gaCfg(qu.w);
+    ok(quc.campaign_source === 'ucr-hub' && quc.campaign_medium === 'signage' && quc.campaign_name === 'chanukah2026' && quc.campaign_content === 'festival', 'UCR HUB signage QR (?u) counts as ucr-hub / signage / chanukah2026 (' + JSON.stringify(quc) + ')');
+    ok(qu.d.getElementById('cf26') && /chanukah-2026\.js\?v=/.test(projectRequests(qu)[0]) && !qu.errors.length && !qu.d.querySelector('.cff-ov'), '?u opens the normal festival page (no pop-up, no errors)');
+    var qw = await load('riverside', 'https://chanukahfestival.org/?wt', { wait: 300 });
+    var qwc = gaCfg(qw.w);
+    ok(qwc.campaign_source === 'whatsapp' && qwc.campaign_medium === 'share' && qwc.campaign_content === 'top', 'share code ?wt still counts as whatsapp / share / top');
+    var qn = await load('riverside', 'https://chanukahfestival.org/', { wait: 300 });
+    ok(!gaCfg(qn.w).campaign_source, 'plain festival address carries no campaign');
+    var qut = await load('riverside', 'https://chanukahfestival.org/?ut', { wait: 300 });
+    ok(!gaCfg(qut.w).campaign_source, '?ut is not a code (u has no places)');
+
     console.log('riverside: Kids Menorah Contest thank-you page');
     /* the platform's confirmation as set in ChabadOne (Nov 6): a div with a headline and three lines */
     var MC_NATIVE = '<div id="mc-native"><h2>You\u2019re registered for the Kids Menorah Contest!</h2><p><b>Drop-off:</b> Monday, Dec 7, 5:45\u20136:15 PM at the Menorah Contest table (#15 on the festival map)</p>' +
