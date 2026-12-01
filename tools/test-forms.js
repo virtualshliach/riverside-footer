@@ -99,20 +99,33 @@ function page(opts) {
   t.set(t.byLabel(ov, 'Phone number')[0], '951-555-0122'); t.set(t.byLabel(ov, 'Email')[0], 'sam@example.com');
   t.set(t.byLabel(ov, 'How many dreidels are there?')[0], '412');
   t.go(ov);
-  ok(/past Chanukah experience/.test(t.err(ov)), 'unanswered question: stopped');
-  t.tick(ov, 'Other (please specify)');
+  ok(/Will you light a menorah at home this Chanukah/.test(t.err(ov)) && t.posts.length === 1, 'unanswered menorah question: stopped');
+  /* new Dreidel questions (Dec 1 2026) */
+  var legs = [].map.call(ov.querySelectorAll('.cff-set legend'), function (l) { return l.textContent; });
+  ok(legs.join('|') === 'Will you light a menorah at home this Chanukah? *|Tell us a little about your connection to Chanukah (check all that apply) *|How did you hear about the Chanukah Festival? (check all that apply) *', 'question labels (required stars) in order');
+  var sets = ov.querySelectorAll('.cff-set');
+  function opts(fs) { return [].map.call(fs.querySelectorAll('.cff-tick span'), function (x) { return x.textContent; }).join('|'); }
+  function kinds(fs) { return [].map.call(fs.querySelectorAll('.cff-tick input'), function (x) { return x.type; }).filter(function (v, i, a) { return a.indexOf(v) === i; }).join(','); }
+  ok(opts(sets[0]) === 'Yes, every night|Some nights|I’d love to, can you help me get a menorah?|Not this year' && kinds(sets[0]) === 'radio', 'menorah question: 4 options, single choice (radio)');
+  ok(opts(sets[1]) === 'I am Jewish|I have a Jewish parent or grandparent|My spouse or partner is Jewish|I have Jewish friends or neighbors|I love learning about other cultures|I love the Chanukah Festival|Other' && kinds(sets[1]) === 'checkbox', 'connection question: 7 options in order, check all that apply');
+  ok(opts(sets[2]) === 'Friend/Family|Facebook/Instagram ad|Social media post (ours or a friend’s)|Billboard on the freeway|Email|Google search|I come every year|Walked or drove by|Other' && kinds(sets[2]) === 'checkbox', 'how-heard question: 9 options in order, check all that apply');
+  ok(!/Which of the following best describes/.test(ov.textContent) && !/Tell us more about your Jewish connection/.test(ov.textContent), 'old question wording is gone');
+  ok(/What is your favorite part of the Chanukah Festival\? \*/.test(ov.textContent) && ov.querySelectorAll('textarea').length === 1, 'favorite-part question still there (one required text area)');
+  /* one menorah answer only: picking another replaces the first */
+  t.tick(ov, 'Some nights'); t.tick(ov, 'Yes, every night');
+  ok([].filter.call(sets[0].querySelectorAll('input'), function (i) { return i.checked; }).length === 1, 'menorah question allows one answer only');
+  t.set(t.byLabel(ov, 'What is your favorite part of the Chanukah Festival?')[0], 'The music');
+  t.tick(ov, 'I love the Chanukah Festival'); t.tick(ov, 'Social media post (ours or a friend’s)');
+  t.tick(ov, 'Other');
+  t.go(ov);
+  ok(/Other/.test(t.err(ov)) && !/check all that apply/.test(t.err(ov)), 'Other ticked but empty: stopped, message has no (check all that apply)');
   var otherBoxes = [].filter.call(ov.querySelectorAll('.cff-set .cff-fld'), function (l) { return l.style.display !== 'none'; });
   ok(otherBoxes.length === 1, 'ticking Other shows its text box');
-  t.set(t.byLabel(ov, 'What is your favorite part of the Chanukah Festival?')[0], 'The music');
-  t.tick(ov, 'I love the Chanukah Festival'); t.tick(ov, 'Social media');
-  t.go(ov);
-  ok(/Other/.test(t.err(ov)), 'Other ticked but empty: stopped');
   t.set(otherBoxes[0].querySelector('input'), 'Work party');
-  t.tick(ov, 'I celebrate Chanukah');
   t.tick(ov, 'I would like to receive news and updates by email');
   t.go(ov); await wait(30);
   p = t.posts[1].body;
-  ok(p.kind === 'dreidel' && p.guess === '412' && p.past.join('|') === 'I celebrate Chanukah|Other: Work party' && p.connection[0] === 'I love the Chanukah Festival' && p.heard[0] === 'Social media' && p.updates === true && p.favorite === 'The music', 'dreidel answers sent, Other text included');
+  ok(p.kind === 'dreidel' && p.guess === '412' && Array.isArray(p.past) && p.past.join('|') === 'Yes, every night' && p.connection.join('|') === 'I love the Chanukah Festival|Other: Work party' && p.heard.join('|') === 'Social media post (ours or a friend’s)' && p.updates === true && p.favorite === 'The music', 'dreidel answers sent: menorah answer under the old past key (column G), Other text included');
   ok(/Thanks for your guess, Sam!/.test(ov.textContent) && /Your guess: 412/.test(ov.textContent), 'thank-you shows the guess');
   var fo = [].map.call(ov.querySelectorAll('.cff-follow a'), function (a) { return a.getAttribute('href') + '|' + a.target + '|' + a.getAttribute('rel') + '|' + (a.getAttribute('aria-label') || ''); });
   ok(fo.length === 5 && /^https:\/\/www\.facebook\.com\/JewishRiverside\|_blank\|noopener\|Follow /.test(fo[0]) && /^https:\/\/x\.com\/Jewishriverside\|/.test(fo[2]) && /announce the winner at the festival at 8:00 PM/.test(ov.textContent) && /Follow us for photos and more from the festival/.test(ov.textContent) && !/after the festival/.test(ov.textContent),
@@ -224,7 +237,7 @@ function page(opts) {
   g.set(g.byLabel(own, 'First name')[0], 'Lea'); g.set(g.byLabel(own, 'Last name')[0], 'Roth');
   g.set(g.byLabel(own, 'Phone number')[0], '951-555-0133'); g.set(g.byLabel(own, 'Email')[0], 'lea@example.com');
   g.set(g.byLabel(own, 'How many dreidels are there?')[0], '300');
-  g.tick(own, 'I celebrate Chanukah'); g.tick(own, 'I am Jewish'); g.tick(own, 'Email');
+  g.tick(own, 'Some nights'); g.tick(own, 'I am Jewish'); g.tick(own, 'Email');
   g.set(g.byLabel(own, 'What is your favorite part of the Chanukah Festival?')[0], 'Latkes');
   g.go(own); await wait(50);
   ok(g.posts.length === 1 && g.posts[0].body.kind === 'dreidel' && g.posts[0].body.guess === '300', 'Guess page entry sent to the Sheet');

@@ -17,7 +17,7 @@
   'use strict';
   if (window.CFForms && window.CFForms.version) return;
 
-  var VERSION = 'festival-forms 2026-11-19i';
+  var VERSION = 'festival-forms 2026-12-01a';
 
   var CFG = {
     /* Same Google Apps Script web app as stripe-donate.js */
@@ -61,11 +61,11 @@
     },
     dreidel: {
       title: 'Dreidel Guessing Contest', sub: 'Guess how many dreidels are in the jar. Win $180!', button: 'Send my guess',
-      past: ['I celebrate Chanukah', 'I celebrated as a child', 'I have been to a friend’s Chanukah celebration',
-        'I’ve been to the Chanukah Festival in the past', 'This is my first time experiencing Chanukah', 'Other (please specify)'],
-      connection: ['I am Jewish', 'I have a Jewish parent/grandparent', 'I have Jewish friends', 'I have Jewish neighbors',
+      menorahHome: ['Yes, every night', 'Some nights', 'I’d love to, can you help me get a menorah?', 'Not this year'],
+      connection: ['I am Jewish', 'I have a Jewish parent or grandparent', 'My spouse or partner is Jewish', 'I have Jewish friends or neighbors',
         'I love learning about other cultures', 'I love the Chanukah Festival', 'Other'],
-      heard: ['Friend/Family', 'Billboard on the freeway', 'Social media', 'Email', 'Other']
+      heard: ['Friend/Family', 'Facebook/Instagram ad', 'Social media post (ours or a friend’s)', 'Billboard on the freeway', 'Email',
+        'Google search', 'I come every year', 'Walked or drove by', 'Other']
     },
     mailing: {
       title: 'Join Our Mailing List', sub: 'Hear about the festival and everything else at Chabad.', button: 'Sign me up',
@@ -247,8 +247,33 @@
       },
       check: function () {
         var v = this.values();
-        if (this.req && !v.length) return 'Please answer: ' + legend.replace(/[?:]$/, '') + '.';
-        if (oT && oT.c.checked && !other.v()) { other.i.focus(); return 'Please tell us what “Other” means for: ' + legend.replace(/[?:]$/, '') + '.'; }
+        if (this.req && !v.length) return 'Please answer: ' + legend.replace(/\s*\(check all that apply\)/, '').replace(/[?:]$/, '') + '.';
+        if (oT && oT.c.checked && !other.v()) { other.i.focus(); return 'Please tell us what “Other” means for: ' + legend.replace(/\s*\(check all that apply\)/, '').replace(/[?:]$/, '') + '.'; }
+        return '';
+      }
+    };
+  }
+
+  /* single-choice group (radio buttons); same shape as group(): values() gives a one-item list, so the Apps Script sees the same kind of answer */
+  function single(legend, options, o) {
+    o = o || {};
+    var fs = el('fieldset', 'cff-set');
+    fs.appendChild(el('legend', null, legend + (o.req ? ' *' : '')));
+    var box = el('div', o.cols ? 'cff-cols' : null);
+    var nm = 'cff-r' + (++uid);
+    var radios = options.map(function (t) {
+      var w = el('label', 'cff-tick');
+      var c = document.createElement('input'); c.type = 'radio'; c.name = nm; c.value = t;
+      add(w, c, el('span', null, t));
+      box.appendChild(w);
+      return { t: t, c: c };
+    });
+    fs.appendChild(box);
+    return {
+      w: fs, req: !!o.req, label: legend,
+      values: function () { return radios.filter(function (k) { return k.c.checked; }).map(function (k) { return k.t; }); },
+      check: function () {
+        if (this.req && !this.values().length) return 'Please answer: ' + legend.replace(/\s*\(check all that apply\)/, '').replace(/[?:]$/, '') + '.';
         return '';
       }
     };
@@ -315,10 +340,11 @@
       email: field('Email', 'email', { req: true, half: true, ac: 'email', max: 120, placeholder: 'ex: myname@example.com' }),
       guess: field('How many dreidels are there?', 'text', { req: true, im: 'numeric', max: 40, placeholder: 'Your guess' })
     };
-    var past = group('Which of the following best describes your past Chanukah experience?', D.past, { req: true });
+    /* Answer goes out under the old key `past` (Dreidel Contest sheet column G) so the Apps Script and the sheet need no change */
+    var past = single('Will you light a menorah at home this Chanukah?', D.menorahHome, { req: true });
     var fav = field('What is your favorite part of the Chanukah Festival?', 'textarea', { req: true, max: 600 });
-    var conn = group('Tell us more about your Jewish connection:', D.connection, { req: true });
-    var heard = group('How did you hear about the Chanukah Festival?', D.heard, { req: true });
+    var conn = group('Tell us a little about your connection to Chanukah (check all that apply)', D.connection, { req: true });
+    var heard = group('How did you hear about the Chanukah Festival? (check all that apply)', D.heard, { req: true });
     var upd = tick('I would like to receive news and updates by email');
     add(g, f.first.w, f.last.w, f.phone.w, f.email.w, f.guess.w, past.w, fav.w, conn.w, heard.w, upd.w);
     add(body, el('p', 'cff-p', 'How many dreidels are in the jar? Make your best guess for a chance to win $180! One entry per person. The winner is announced at the festival at 8:00 PM.'), g);
