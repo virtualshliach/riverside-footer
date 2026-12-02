@@ -1355,7 +1355,7 @@
       location: { '@type': 'Place', name: 'Riverside Historic Courthouse',
         address: { '@type': 'PostalAddress', streetAddress: '4050 Main St.', addressLocality: 'Riverside', addressRegion: 'CA', postalCode: '92501', addressCountry: 'US' } },
       image: [asset('share-1200x628.jpg')],
-      description: 'Grand Menorah Lighting, live music, latkes, donuts and kids’ activities at the Riverside Historic Courthouse. Free and open to all.',
+      description: 'Southern California\u2019s largest Chanukah festival. Free: menorah lighting, live music, food, kids\u2019 activities. Mon, Dec 7, 6 to 8 PM, Riverside Historic Courthouse.',
       isAccessibleForFree: true,
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD', availability: 'https://schema.org/InStock', url: CFG.SHARE.url },
       organizer: { '@type': 'Organization', name: CFG.host, url: CFG.hostUrl }
@@ -2141,7 +2141,7 @@
     var r = el('div', 'cf-250-ribbon');
     var inner = el('div', 'cf-250-ribbon-inner');
     add(inner,
-      el('span', 'cf-250-r1', 'Celebrating freedom and light'),
+      el('span', 'cf-250-r1', 'Celebrating freedom and light '),
       el('span', 'cf-250-r2', 'in America\u2019s 250th year.'));
     r.appendChild(inner);
     return r;
@@ -2192,7 +2192,7 @@
       (function () {
         var sub = el('div', 'cf-subhead');
         add(sub,
-          el('span', 'cf-sub-1', 'Southern California\u2019s largest'),
+          el('span', 'cf-sub-1', 'Southern California\u2019s largest '),
           el('span', 'cf-sub-2', 'Chanukah festival!'));
         return sub;
       })());
