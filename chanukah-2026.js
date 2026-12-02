@@ -1376,6 +1376,13 @@
         var vp = document.createElement('meta'); vp.name = 'viewport'; vp.content = 'width=device-width, initial-scale=1';
         (document.head || document.documentElement).appendChild(vp);
       }
+      /* The ChabadOne template sends an empty meta description even when Site Description is set, so Google
+         makes its own snippet. Fill it when it is empty (Google reads the page after scripts run). */
+      var md = document.querySelector('meta[name="description"]');
+      if (!md) { md = document.createElement('meta'); md.setAttribute('name', 'description'); (document.head || document.documentElement).appendChild(md); }
+      if (!md.getAttribute('content')) {
+        md.setAttribute('content', 'Southern California\u2019s largest Chanukah festival. Free: menorah lighting, live music, food, kids\u2019 activities. Mon, Dec 7, 6 to 8 PM, Riverside Historic Courthouse.');
+      }
       loadFonts();
       var st = document.createElement('style');
       st.id = 'cf26-style';
