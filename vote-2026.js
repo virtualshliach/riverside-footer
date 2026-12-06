@@ -44,7 +44,7 @@
       { n: 3, g: 0, name: 'Abigail' },
       { n: 4, g: 0, name: 'Leah' },
       { n: 5, g: 0, name: 'Abbey' },
-      { n: 11, g: 1, name: 'Jeovanny', title: 'Llamakiah' },
+      { n: 11, g: 1, name: 'Jeovanny' },
       { n: 12, g: 1, name: 'Monica' },
       { n: 13, g: 1, name: 'Carlos' },
       { n: 14, g: 1, name: 'Tzari' },
