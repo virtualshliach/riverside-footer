@@ -5,13 +5,16 @@
    Vote.gs). The Apps Script owns the rules: voting window, one counted vote per phone and per email,
    numbers must exist on the "Vote Entries" tab. This page only helps. Opens 5:45 PM, closes 7:50 PM PT, Dec 7 2026.
    Staff test link (private): /?vote&test=KEY skips the time window; the vote is marked Test and never counts.
+   Arrivals (Dec 6): staff tick "Arrived" on the "Menorah Arrivals 2026" sheet. The page asks the Apps Script
+   (action 'arrivals') every 30 seconds; once any menorah is ticked, only ticked ones show (walk-ins included).
+   Nothing ticked, or no answer from the Apps Script: every entry below shows, as before.
    noindex. Preview hook (local preview only): window.VF26_PREVIEW = { demo: true, now: ms, picks: {...} }.
    Public file: no secrets here. */
 (function () {
   'use strict';
   if (window.VF26 && window.VF26.version) return;
 
-  var VERSION = 'vf26-2026-12-05a';
+  var VERSION = 'vf26-2026-12-06a';
   var PV = window.VF26_PREVIEW || null;
   var DEMO = !!(PV && PV.demo);
   var SELF_SRC = (document.currentScript && document.currentScript.src) || '';
@@ -32,6 +35,7 @@
     festAlt: '22nd Annual Chanukah Festival',
     OPEN: Date.UTC(2026, 11, 8, 1, 45),    /* Dec 7, 5:45 PM PT */
     CLOSE: Date.UTC(2026, 11, 8, 3, 50),   /* Dec 7, 7:50 PM PT */
+    ARRIVALS_POLL: 30000,                  /* ms between arrivals checks */
     GROUPS: [
       { key: 'kids', name: '12 and under', fav: 'kidsFav', run: 'kidsRun' },
       { key: 'adult', name: '13 and up', fav: 'adultFav', run: 'adultRun' }
@@ -69,6 +73,7 @@
   var FONT = 'Arial,Helvetica,sans-serif';
 
   var state = { fav: [null, null], run: [null, null], other: ['', ''], sending: false, done: false };
+  var ARR = null;   /* arrivals list from the Apps Script while any menorah is ticked; null = show CFG.ENTRIES */
 
   function log(m) { if (window.console) console.log('[Vote ' + VERSION + '] ' + m); }
   function el(tag, cls, text) {
@@ -85,8 +90,13 @@
     var t = now();
     return t < CFG.OPEN ? 'early' : t > CFG.CLOSE ? 'closed' : 'open';
   }
+  function shown(g) {
+    if (!ARR) return CFG.ENTRIES.filter(function (e) { return e.g === g; });
+    return ARR.filter(function (e) { return e.g === g; }).sort(function (a, b) { return a.n - b.n; });
+  }
   function entryFor(n) {
-    for (var i = 0; i < CFG.ENTRIES.length; i++) if (CFG.ENTRIES[i].n === n) return CFG.ENTRIES[i];
+    var lists = [shown(0).concat(shown(1)), CFG.ENTRIES];
+    for (var j = 0; j < lists.length; j++) for (var i = 0; i < lists[j].length; i++) if (lists[j][i].n === n) return lists[j][i];
     return null;
   }
   function label(g, n) {
@@ -192,7 +202,7 @@
     return v && +v >= 1 && +v <= 300 ? +v : null;
   }
 
-  var ui = { cards: [], sums: [], otherBtns: [], submit: null, err: null, banner: null, formBox: null, root: null };
+  var ui = { cards: [], lists: [], sums: [], otherBtns: [], submit: null, err: null, banner: null, formBox: null, root: null };
 
   function refresh() {
     var open = window_() === 'open' && !state.sending;
@@ -304,14 +314,11 @@
     if (ui.root && ui.root.scrollIntoView) { try { ui.root.scrollIntoView(); } catch (e) {} }
   }
 
-  function groupCard(g) {
-    var grp = CFG.GROUPS[g];
-    var card = el('section', 'vf-card');
-    var gh = el('div', 'vf-gh');
-    add(gh, el('h2', 'vf-gt', 'Ages ' + (g === 0 ? '12 and under' : '13 and up')), el('span', 'vf-gs', 'Pick one favorite and one runner-up'));
-    card.appendChild(gh);
+  function fillGroup(g) {
+    var list = ui.lists[g];
+    while (list.firstChild) list.removeChild(list.firstChild);
     ui.cards[g] = [];
-    CFG.ENTRIES.filter(function (e) { return e.g === g; }).forEach(function (e) {
+    shown(g).forEach(function (e) {
       var c = el('div', 'vf-ent');
       var who = el('div', 'vf-who');
       var nm = el('div');
@@ -327,9 +334,21 @@
       run.addEventListener('click', function () { setPick(g, 'run', e.n); });
       add(pick, fav, run);
       add(c, who, pick);
-      card.appendChild(c);
+      list.appendChild(c);
       ui.cards[g].push({ n: e.n, card: c, fav: fav, run: run });
     });
+  }
+
+  function groupCard(g) {
+    var grp = CFG.GROUPS[g];
+    var card = el('section', 'vf-card');
+    var gh = el('div', 'vf-gh');
+    add(gh, el('h2', 'vf-gt', 'Ages ' + (g === 0 ? '12 and under' : '13 and up')), el('span', 'vf-gs', 'Pick one favorite and one runner-up'));
+    card.appendChild(gh);
+    var list = el('div', 'vf-list');
+    card.appendChild(list);
+    ui.lists[g] = list;
+    fillGroup(g);
     /* walk-ups and anything not listed: type the number from the card */
     var oc = el('div', 'vf-ent');
     var orow = el('div', 'vf-other');
@@ -431,6 +450,39 @@
     return root;
   }
 
+  /* ---------- arrivals: show only menorahs on the table (Menorah Arrivals 2026 sheet) ---------- */
+  var arrSig = '';
+  function setArrivals(res) {
+    var next = null;
+    if (res && res.ok && res.any && Object.prototype.toString.call(res.entries) === '[object Array]') {
+      next = [];
+      res.entries.forEach(function (e) {
+        var n = Math.floor(Number(e && e.n)), g = Number(e && e.g), nm = String((e && e.name) || '').trim().slice(0, 40);
+        if (e && e.arrived === true && n >= 1 && n <= 300 && (g === 0 || g === 1) && nm) next.push({ n: n, g: g, name: nm });
+      });
+    }
+    var sig = JSON.stringify(next);
+    if (sig === arrSig) return;
+    arrSig = sig;
+    ARR = next;
+    if (!ui.lists.length || state.done) return;
+    fillGroup(0); fillGroup(1);
+    refresh();
+    log(ARR ? 'arrivals: ' + ARR.length + ' on display' : 'arrivals: showing every entry');
+  }
+  function pollArrivals() {
+    if (state.done) return;
+    if (PV && PV.arrivals !== undefined) { setArrivals(typeof PV.arrivals === 'function' ? PV.arrivals() : PV.arrivals); return; }
+    if (DEMO || document.hidden) return;
+    fetch(CFG.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'arrivals' }), redirect: 'follow' })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        /* No arrivals answer (older Apps Script, or the sheet can't be read): show every entry. */
+        setArrivals(res && res.ok ? res : null);
+      })
+      .catch(function () { /* no signal: keep what is showing */ });
+  }
+
   function uncover() {
     ['vf26-cover', 'ts26-cover', 'cf26-cover'].forEach(function (id) {
       var c = document.getElementById(id);
@@ -450,6 +502,9 @@
       if (PV.picks.run) state.run = PV.picks.run.slice();
       refresh();
     }
+    pollArrivals();
+    setInterval(pollArrivals, (PV && PV.arrivalsPoll) || CFG.ARRIVALS_POLL);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) pollArrivals(); });
     log(DEMO ? 'preview ready' : 'vote page ready (' + window_() + ')');
   }
 
