@@ -407,7 +407,7 @@
     var hp = el('div', 'vf-hp'); hp.setAttribute('aria-hidden', 'true');
     var hpi = document.createElement('input'); hpi.type = 'text'; hpi.name = 'website'; hpi.tabIndex = -1; hpi.setAttribute('autocomplete', 'off');
     hp.appendChild(hpi);
-    var note = el('p', 'vf-note', 'One vote per person. We use your phone and email only to count each vote once. Rabbi Fuss and a judge make the final call on ties or irregular voting.');
+    var note = el('p', 'vf-note', 'One vote per person. We use your phone and email only to count each vote once. In case of a tie or irregular voting, the judges\u2019 decision is final.');
     var err = el('div', 'vf-err'); err.setAttribute('role', 'alert'); ui.err = err;
     var sub = el('button', 'vf-submit', 'Cast my vote'); sub.type = 'submit'; ui.submit = sub;
     add(details, chk, hp, note, err, sub);
