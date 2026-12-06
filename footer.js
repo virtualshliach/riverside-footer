@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var SITE = 'riverside-footer';
-  var V = '2026-12-01c';
+  var V = '2026-12-05a';
 
   /* page id (aid) -> project. file: name in this folder.
      cover: background color to hold the page while the project loads (optional).
@@ -129,7 +129,7 @@
   /* Short links on the festival's own site: chanukahfestival.org/guess, /dreidel, /menorah, /menorah-contest, /donate.
      ChabadOne has no such pages, so they reach its "Page Not Found" page with the address kept;
      send them to the festival page, which opens the matching form (?guess, ?menorah, ?donate). */
-  var SHORT = { guess: 'guess', guest: 'guess', dreidel: 'guess', menorah: 'menorah', 'menorah-contest': 'menorah', donate: 'donate', support: 'donate', volunteer: 'volunteer' };
+  var SHORT = { guess: 'guess', guest: 'guess', dreidel: 'guess', menorah: 'menorah', 'menorah-contest': 'menorah', donate: 'donate', support: 'donate', volunteer: 'volunteer', vote: 'vote' };
   var sm = /^\/([a-z-]+)\/?$/i.exec(window.location.pathname);
   var sh = (window.location.hostname || '').toLowerCase().replace(/^www\./, '');
   if (sm && HOSTS[sh] && Object.prototype.hasOwnProperty.call(SHORT, sm[1].toLowerCase())) {
@@ -155,7 +155,13 @@
   var isText = !!HOSTS[sh] &&
     (window.location.pathname === '/' || window.location.pathname === '') && /[?&]text(?:[=&]|$)/i.test(window.location.search);
 
-  var aid = isText ? 'text' : findAid();
+  /* Menorah Contest guest vote: chanukahfestival.org/?vote (the QR code at table #15; /vote is sent here by SHORT above).
+     Loads vote-2026.js instead of the festival page. */
+  var VOTE = { file: 'vote-2026.js', cover: '#0f2730', coverId: 'vf26-cover' };
+  var isVote = !!HOSTS[sh] &&
+    (window.location.pathname === '/' || window.location.pathname === '') && /[?&]vote(?:[=&]|$)/i.test(window.location.search);
+
+  var aid = isText ? 'text' : isVote ? 'vote' : findAid();
 
   /* Only ever load from this loader's own folder. */
   var me = document.currentScript && document.currentScript.src;
@@ -193,12 +199,13 @@
     if (flag) load('embed.js');
   }
 
-  var page = isText ? TEXT : aid && Object.prototype.hasOwnProperty.call(PAGES, aid) ? PAGES[aid] : null;
+  var page = isText ? TEXT : isVote ? VOTE : aid && Object.prototype.hasOwnProperty.call(PAGES, aid) ? PAGES[aid] : null;
   /* nothing to draw here: if header.js covered this page anyway (for example a short address that turned out
      to be another page), take its cover off now instead of after 8 seconds */
   if (!page || (isResponse && !page.onResponse)) {
     var ids = {};
     ids[TEXT.coverId] = 1;
+    ids[VOTE.coverId] = 1;
     for (var pk2 in PAGES) if (PAGES[pk2].coverId) ids[PAGES[pk2].coverId] = 1;
     for (var cid in ids) { var ce; while ((ce = document.getElementById(cid)) && ce.parentNode) ce.parentNode.removeChild(ce); }
   }

@@ -694,6 +694,73 @@ var SITES = {
     var txNo = await load('riverside', 'https://chanukahfestival.org/?texture', { wait: 400 });
     ok(!projectRequests(txNo).some(function (u) { return /text-share/.test(u); }) && !txNo.d.getElementById('ts26') && txNo.d.getElementById('cf26'), '?texture is not treated as the text-share page');
 
+    console.log('riverside: hidden Menorah Contest vote page chanukahfestival.org/?vote');
+    var vt = await load('riverside', 'https://chanukahfestival.org/?vote', { wait: 700 });
+    var vtReq = projectRequests(vt);
+    ok(vtReq.length === 1 && /\/vote-2026\.js\?v=/.test(vtReq[0]), '?vote loads only vote-2026.js (' + vtReq.map(function (u) { return u.replace(PAGES_BASE, ''); }).join(',') + ')');
+    ok(vt.d.getElementById('vf26') && !vt.d.getElementById('cf26') && !vt.errors.length, '?vote shows the vote page, not the festival page, no errors' + (vt.errors.length ? ' (' + vt.errors.join(' | ') + ')' : ''));
+    ok(!vt.d.getElementById('vf26-cover') && !vt.d.getElementById('cf26-cover') && vt.d.querySelector('meta[name="robots"]').getAttribute('content') === 'noindex, nofollow' && !vt.d.querySelector('link[rel="canonical"]'), 'vote: cover removed; noindex; no canonical');
+    var vtNums = [].map.call(vt.d.querySelectorAll('#vf26 .vf-num'), function (n) { return n.textContent; }).join(',');
+    ok(vtNums === '#1,#2,#3,#4,#5,#11,#12,#13,#14,#15,#16,#17', 'vote: the 12 menorahs are listed by number (' + vtNums + ')');
+    var vtNames = [].map.call(vt.d.querySelectorAll('#vf26 .vf-nm'), function (n) { return n.textContent; }).join(',');
+    ok(vtNames === 'Emunah,Margo,Abigail,Leah,Abbey,Jeovanny,Monica,Carlos,Tzari,Sarah,Ahmad,Melissa', 'vote: first names only, in order');
+    ok([].map.call(vt.d.querySelectorAll('#vf26 .vf-gt'), function (n) { return n.textContent; }).join('|') === 'Ages 12 and under|Ages 13 and up', 'vote: two age groups');
+    var vtEarly = Date.UTC(2026, 11, 8, 1, 45) > Date.now();
+    ok(vt.d.querySelector('#vf26 .vf-banner').style.display !== 'none' === (vtEarly || Date.now() > Date.UTC(2026, 11, 8, 3, 50)) && vt.d.querySelector('#vf26 .vf-submit').disabled === (vtEarly || Date.now() > Date.UTC(2026, 11, 8, 3, 50)), 'vote: before 5:45 PM or after 7:50 PM PT on Dec 7 the page says so and the button is off');
+    ok(!/\u2014|\u2013/.test(vt.d.getElementById('vf26').textContent) && !/Hanukkah/i.test(vt.d.getElementById('vf26').textContent), 'vote: no dashes in the text; spelled Chanukah');
+    /* open window: the staff test link skips the time window; send a vote with a stubbed fetch */
+    var vs = await load('riverside', 'https://chanukahfestival.org/?vote&test=abc123XYZ', { wait: 700 });
+    var vsSent = [];
+    vs.w.fetch = function (u, o) { vsSent.push({ u: u, body: JSON.parse(o.body) }); return Promise.resolve({ json: function () { return Promise.resolve({ ok: true, test: true }); } }); };
+    function vsClick(sel, i) { vs.d.querySelectorAll(sel)[i].dispatchEvent(new vs.w.MouseEvent('click', { bubbles: true, cancelable: true })); }
+    ok(!vs.d.querySelector('#vf26 .vf-submit').disabled, 'vote: ?vote&test=KEY is open for testing at any hour');
+    vsClick('#vf26 .vf-pick .vf-btn', 0);   /* #1 Favorite */
+    vsClick('#vf26 .vf-pick .vf-btn', 3);   /* #2 Runner-up */
+    vsClick('#vf26 .vf-pick .vf-btn', 12);  /* #11 Favorite (13 and up) */
+    vsClick('#vf26 .vf-pick .vf-btn', 13);  /* #11 Runner-up: moves it from favorite */
+    var vsPicks = JSON.stringify([vs.w.VF26.state.fav, vs.w.VF26.state.run]);
+    ok(vsPicks === '[[1,null],[2,11]]', 'vote: picking the same menorah as runner-up moves it from favorite (' + vsPicks + ')');
+    vsClick('#vf26 .vf-pick .vf-btn', 12);  /* #11 Favorite again (moves back) */
+    vsClick('#vf26 .vf-pick .vf-btn', 15);  /* #12 Runner-up */
+    var f = vs.d.querySelector('#vf26 form');
+    var sbm = function () { f.dispatchEvent(new vs.w.Event('submit', { bubbles: true, cancelable: true })); };
+    sbm(); await wait(30);
+    ok(vsSent.length === 0 && /first and last name/.test(vs.d.querySelector('#vf26 .vf-err').textContent), 'vote: name is required before sending');
+    var fi = function (n, v) { f.querySelector('[name=' + n + ']').value = v; };
+    fi('first', 'Test'); fi('last', 'Guest'); fi('email', 'not-an-email'); fi('phone', '951 555 0100');
+    sbm(); await wait(30);
+    ok(vsSent.length === 0 && /valid email/.test(vs.d.querySelector('#vf26 .vf-err').textContent), 'vote: email is checked before sending');
+    fi('email', 'test.guest@example.com'); fi('phone', '12');
+    sbm(); await wait(30);
+    ok(vsSent.length === 0 && /cell phone/.test(vs.d.querySelector('#vf26 .vf-err').textContent), 'vote: phone is checked before sending');
+    fi('phone', '(951) 555-0100');
+    sbm(); await wait(60);
+    var vb = vsSent[0] && vsSent[0].body;
+    ok(vsSent.length === 1 && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(vsSent[0].u) && vb.action === 'vote' && vb.kidsFav === '1' && vb.kidsRun === '2' && vb.adultFav === '11' && vb.adultRun === '12' && vb.first === 'Test' && vb.last === 'Guest' && vb.email === 'test.guest@example.com' && vb.test === 'abc123XYZ' && vb.website === '', 'vote: sends action vote with picks as strings (kidsFav, kidsRun, adultFav, adultRun), details and the test key to the Apps Script');
+    ok(!/abc123XYZ/.test(vb.page) && vb.page.indexOf('?vote') > -1, 'vote: the test key is not copied into the page field');
+    ok(/Test vote received/.test(vs.d.querySelector('#vf26 .vf-thanks').textContent) && /8:00 PM/.test(vs.d.querySelector('#vf26 .vf-thanks').textContent) && vs.d.querySelector('#vf26 .vf-thanks a').getAttribute('href') === 'https://chanukahfestival.org/support', 'vote: thank-you screen mentions the 8:00 PM winners and links to /support');
+    var vr = await load('riverside', 'https://chanukahfestival.org/?vote&test=abc123XYZ', { wait: 700 });
+    vr.w.fetch = function () { return Promise.resolve({ json: function () { return Promise.resolve({ ok: false, code: 'dup', error: 'It looks like you\u2019ve already voted. Each person can vote once. Thank you!' }); } }); };
+    vr.d.querySelectorAll('#vf26 .vf-pick .vf-btn')[0].click();
+    var rf = vr.d.querySelector('#vf26 form'); [['first', 'A'], ['last', 'B'], ['email', 'a@b.co'], ['phone', '9515550101']].forEach(function (p) { rf.querySelector('[name=' + p[0] + ']').value = p[1]; });
+    rf.dispatchEvent(new vr.w.Event('submit', { bubbles: true, cancelable: true })); await wait(60);
+    ok(/already voted/.test(vr.d.querySelector('#vf26 .vf-err').textContent) && !vr.d.querySelector('#vf26 .vf-thanks') && !vr.d.querySelector('#vf26 .vf-submit').disabled, 'vote: the Apps Script\u2019s refusal is shown and the guest can fix and try again');
+    var vOther = await load('riverside', 'https://chanukahfestival.org/?vote&test=abc123XYZ', { wait: 700 });
+    var oi = vOther.d.getElementById('vf26-other-0'); oi.value = '8'; oi.dispatchEvent(new vOther.w.Event('input', { bubbles: true }));
+    vOther.d.querySelectorAll('#vf26 .vf-ent')[5].querySelectorAll('.vf-btn')[0].click();   /* the Another menorah row of 12 and under */
+    ok(vOther.w.VF26.state.fav[0] === 8, 'vote: "Another menorah" lets a guest vote for a walk-up number (the Apps Script checks it against the Vote Entries tab)');
+    ok(await whereTo('https://chanukahfestival.org/vote', 'header.js') === 'https://chanukahfestival.org/?vote' && await whereTo('https://www.chanukahfestival.org/Vote/', 'footer.js') === 'https://www.chanukahfestival.org/?vote', 'header and footer: /vote goes to ?vote');
+    ok(await whereTo('https://chanukahfestival.org/?vote', 'header.js') === null && await whereTo('https://chanukahfestival.org/?vote', 'footer.js') === null, '?vote is not sent anywhere else');
+    var hv2 = new JSDOM('<!doctype html><html><head></head><body><h1>festival</h1></body></html>', { url: 'https://chanukahfestival.org/?vote', runScripts: 'outside-only' });
+    hv2.window.eval(fs.readFileSync(path.join(ROOT, 'header.js'), 'utf8'));
+    var hvs = hv2.window.document.getElementById('vf26-cover');
+    ok(hvs && hvs.tagName === 'STYLE' && /body\{opacity:0/.test(hvs.textContent) && !/display:none/.test(hvs.textContent), 'header.js hides ?vote with opacity (never display:none)');
+    var vJ = await load('riverside', 'https://www.jewishriverside.com/?vote', { wait: 300 });
+    ok(projectRequests(vJ).length === 0 && !vJ.d.getElementById('vf26'), 'jewishriverside.com/?vote is left alone');
+    ok(!projectRequests(vh).some(function (u) { return /vote-2026/.test(u); }) && !vh.d.getElementById('vf26'), 'festival homepage does not load the vote page');
+    var vNo = await load('riverside', 'https://chanukahfestival.org/?voter', { wait: 400 });
+    ok(!projectRequests(vNo).some(function (u) { return /vote-2026/.test(u); }) && !vNo.d.getElementById('vf26'), '?voter is not treated as the vote page');
+
     console.log('riverside: Instagram on phones opens the share sheet (draft copy)');
     var DRP = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7553387/jewish/Draft.htm';
     function phoneBefore(shareCalls, shareResult) {
