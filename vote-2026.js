@@ -44,13 +44,16 @@
       { n: 3, g: 0, name: 'Abigail' },
       { n: 4, g: 0, name: 'Leah' },
       { n: 5, g: 0, name: 'Abbey' },
+      { n: 6, g: 0, name: 'Faiga' },
       { n: 11, g: 1, name: 'Jeovanny' },
       { n: 12, g: 1, name: 'Monica' },
       { n: 13, g: 1, name: 'Carlos' },
       { n: 14, g: 1, name: 'Tzari' },
       { n: 15, g: 1, name: 'Sarah' },
       { n: 16, g: 1, name: 'Ahmad' },
-      { n: 17, g: 1, name: 'Melissa' }
+      { n: 17, g: 1, name: 'Melissa' },
+      { n: 18, g: 1, name: 'Yossi' },
+      { n: 19, g: 1, name: 'Yisroel' }
     ]
   };
 
