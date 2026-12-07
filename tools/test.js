@@ -174,15 +174,24 @@ var SITES = {
     var rsvp = [].filter.call(r.d.querySelectorAll('#cf26 a'), function (a) { return /facebook\.com\/events/.test(a.href); });
     ok(!r.d.getElementById('cf-rsvp') && rsvp.length === 1 && rsvp[0].href === 'https://www.facebook.com/events/1651125113077350/',
       'one RSVP button, to the Facebook event (brief Nov 5)');
-    ok(!/become a sponsor|your name here|grand menorah sponsors|festival sponsors/i.test(r.d.getElementById('cf26').textContent), 'no sponsor tiers or sponsor button');
-    ok(r.d.querySelectorAll('#cf-partners .cf-sp').length === 7, 'the seven community partners are shown (brief Nov 5, plus Best Best & Krieger Dec 6)');
-    ok(pImgsAlt(r.d).indexOf('City of Riverside') + 1 === pImgsAlt(r.d).indexOf('Best Best & Krieger'), 'Best Best & Krieger follows City of Riverside (Festival Sponsors)');
+    ok(!/become a sponsor|your name here|grand menorah sponsors/i.test(r.d.getElementById('cf26').textContent), 'no sponsor sign-up placeholders or sponsor button');
+    /* Sponsor levels are intentional since Dec 6: same as the festival emails (Light in the Darkness, Dec 4). */
+    var tierOf = function (id) { return [].map.call(r.d.querySelectorAll('#cf-partners .cf-tier-' + id + ' .cf-sp img'), function (i) { return i.alt.split(',')[0]; }).join(' | '); };
+    var labs = [].map.call(r.d.querySelectorAll('#cf-partners .cf-tier-lab'), function (e) { return e.textContent; }).join(' | ');
+    ok(r.d.querySelector('#cf-partners .cf-partners-h h3').textContent === 'With our generous sponsors', 'sponsors heading is With our generous sponsors');
+    ok(labs === 'Presenting Sponsor | Festival Sponsors | Community Partners | Individual Supporters', 'sponsor levels as in the emails (' + labs + ')');
+    ok(tierOf('presenting') === 'Blumenthal & Moore', 'Presenting Sponsor: Blumenthal & Moore');
+    ok(tierOf('festival') === 'City of Riverside | Riverside County District 2 | Best Best & Krieger', 'Festival Sponsors: City, Spiegel, Best Best & Krieger (' + tierOf('festival') + ')');
+    ok(tierOf('community') === 'Riverside County District 1 | Riverside Downtown Partnership | Jewish Federation of the Desert', 'Community Partners: Medina, Downtown Partnership, Federation last (' + tierOf('community') + ')');
+    ok(/Nadav Joshua, Caron Rand, Mark Easter, Charity Shiller, and David and Sandy.Dubin/.test(r.d.querySelector('#cf-partners .cf-supp').textContent), 'Individual Supporters line as in the email');
+    ok(r.d.querySelectorAll('#cf-partners .cf-sp').length === 7, 'seven sponsor cards, Chabad at UCR not among them');
     var mq = (r.d.querySelector('#cf26 .cf-marq') || { getAttribute: function () { return ''; } }).getAttribute('aria-label') || '';
-    ok(/Best Best & Krieger/.test(mq) && /Jewish Federation of the Desert$/.test(mq), 'ticker thanks Best Best & Krieger and ends with the Jewish Federation of the Desert');
+    ok(/Best Best & Krieger/.test(mq) && /Jewish Federation of the Desert$/.test(mq) && !/Chabad at UCR/.test(mq), 'ticker thanks the sponsors only (no Chabad at UCR), Federation last');
     var pImgs = [].slice.call(r.d.querySelectorAll('#cf-partners .cf-sp img'));
-    ok(pImgs.some(function (i) { return i.alt === 'Chabad at UCR'; }) && !/Chabad of UCR/.test(r.d.getElementById('cf26').textContent), 'written as Chabad at UCR');
-    ok(pImgs.length === 7 && pImgs.every(function (i) { return i.alt && fs.existsSync(path.join(ROOT, i.getAttribute('src').replace(PAGES_BASE, '').split('?')[0])); }),
-      'every partner shows its logo from the repo, with a name for screen readers');
+    var ucr = r.d.querySelector('#cf-partners .cf-org-with img');
+    ok(ucr && ucr.alt === 'Chabad at UCR' && /Presented by/i.test(r.d.querySelector('#cf-partners .cf-org .cf-kicker').textContent) && !/Chabad of UCR/.test(r.d.getElementById('cf26').textContent), 'Presented by: our logo with Chabad at UCR beside it (written as Chabad at UCR)');
+    ok(pImgs.length === 7 && pImgs.concat(ucr ? [ucr] : []).every(function (i) { return i.alt && fs.existsSync(path.join(ROOT, i.getAttribute('src').replace(PAGES_BASE, '').split('?')[0])); }),
+      'every sponsor shows its logo from the repo, with a name for screen readers');
     ok(fs.existsSync(path.join(ROOT, 'chabad-jcc-logo-white-gold.png')), 'organizer logo is in the repo');
     var front = r.d.querySelector('#cf-news .cf-front img');
     ok(front && fs.existsSync(path.join(ROOT, front.getAttribute('src').replace(PAGES_BASE, ''))) && /Press-Enterprise/.test(front.alt), 'front page feature shows the Press-Enterprise front page image from the repo');
