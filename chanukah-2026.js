@@ -190,20 +190,21 @@
       { id: 'festival', label: 'Festival Sponsors' },
       { id: 'community', label: 'Community Partners' }
     ],
-    /* Sponsor logos (Dec 6, Shmuel): the festival email footer layout, logos straight on the dark
-       background, no boxes. Full-color logos; on B&M, Spiegel, BBK and Medina the dark navy or gray
-       lettering is lifted to white, and the Federation's blue lettering lightened, so they read on the dark page.
-       h = display height in px, set for equal visual weight. Chanukah 250 sits with the Community
-       Partners before the Federation; ticker: false keeps it off the gold ticker. */
+    /* Sponsor logos (Dec 6, Shmuel chose white): the festival email footer layout, one white
+       version of every logo straight on the dark background, no boxes. h = display height in px,
+       set by eye for equal visual weight (heavy City and BBK smaller, thin B&M and Federation
+       larger); Blumenthal & Moore, the Presenting Sponsor, is the largest. Chanukah 250 is the
+       menorah and CHANUKAH 250 wordmark taken from the official mark. ticker: false keeps it off
+       the gold ticker. */
     PARTNERS: [
-      { tier: 'presenting', name: 'Blumenthal {amp} Moore', sub: 'A Professional Law Corporation', logo: 'spc-blumenthal-moore.png', h: 68 },
-      { tier: 'festival', name: 'City of Riverside', logo: 'spc-city-riverside.png', h: 60 },
-      { tier: 'festival', name: 'Riverside County District 2', sub: 'Supervisor Karen Spiegel', logo: 'spc-district2-spiegel.png', h: 39 },
-      { tier: 'festival', name: 'Best Best {amp} Krieger', logo: 'spc-bbk.png', h: 46 },
-      { tier: 'community', name: 'Riverside County District 1', sub: 'Supervisor Jose Medina', logo: 'spc-district1-medina.png', h: 34 },
-      { tier: 'community', name: 'Riverside Downtown Partnership', logo: 'spc-rdp.png', h: 41 },
-      { tier: 'community', name: 'Chanukah 250', logo: 'spc-chanukah-250.png', h: 66, ticker: false },
-      { tier: 'community', name: 'Jewish Federation of the Desert', logo: 'spc-federation-desert.png', h: 53 }
+      { tier: 'presenting', name: 'Blumenthal {amp} Moore', sub: 'A Professional Law Corporation', logo: 'spw-blumenthal-moore.png', h: 96 },
+      { tier: 'festival', name: 'City of Riverside', logo: 'spw-city-riverside.png', h: 52 },
+      { tier: 'festival', name: 'Riverside County District 2', sub: 'Supervisor Karen Spiegel', logo: 'spw-district2-spiegel.png', h: 40 },
+      { tier: 'festival', name: 'Best Best {amp} Krieger', logo: 'spw-bbk.png', h: 40 },
+      { tier: 'community', name: 'Riverside County District 1', sub: 'Supervisor Jose Medina', logo: 'spw-district1-medina.png', h: 34 },
+      { tier: 'community', name: 'Riverside Downtown Partnership', logo: 'spw-rdp.png', h: 36 },
+      { tier: 'community', name: 'Chanukah 250', logo: 'spw-chanukah-250.png', h: 58, ticker: false },
+      { tier: 'community', name: 'Jewish Federation of the Desert', logo: 'spw-federation-desert.png', h: 58 }
     ],
     /* Individual supporters line, names exactly as in the Dec 4 email. Not in the ticker. */
     SUPPORTERS: { label: 'Individual Supporters', names: 'Nadav Joshua, Caron Rand, Mark Easter, Charity and Matthew Schiller, and David\u00a0and\u00a0Sandy\u00a0Dubin' },
@@ -1084,13 +1085,14 @@
       '#cf26 .cf-sl-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 44px}',
       '#cf26 .cf-sl{display:flex;align-items:center;justify-content:center}',
       '#cf26 .cf-sl img{display:block;height:var(--h,44px);width:auto;max-width:none}',
-      '#cf26 .cf-logoline .cf-supp{color:#fff;font-size:.88rem;line-height:1.45;max-width:64ch;margin:0 auto}',
+      '#cf26 .cf-logoline .cf-supp{color:#fff;font-size:.88rem;line-height:1.45;max-width:none;margin:0 auto}',
       '@media (max-width:600px){#cf26 .cf-spons.cf-logoline{padding:34px 0 30px}#cf26 .cf-logoline .cf-org-logos{gap:22px}' +
         '#cf26 .cf-logoline .cf-org-logos .cf-org-logo img{width:128px}#cf26 .cf-logoline .cf-org-with img{height:44px}' +
         '#cf26 .cf-logoline .cf-org .cf-org-logos + p{font-size:.8rem;max-width:36ch}#cf26 .cf-sl-rule{margin-top:20px;max-width:240px}' +
         '#cf26 .cf-spons.cf-logoline .cf-tiers .cf-tier{margin-top:16px}#cf26 .cf-sl-row{gap:14px 26px}' +
-        '#cf26 .cf-sl img{height:calc(var(--h,44px) * .8)}' +
-        '#cf26 .cf-tier-community .cf-sl{flex:0 0 calc(50% - 13px)}#cf26 .cf-logoline .cf-supp{font-size:.82rem;max-width:34ch}}',
+        '#cf26 .cf-sl img{height:calc(var(--h,44px) * .8)}#cf26 .cf-tier-presenting .cf-sl img{height:calc(var(--h,44px) * .92)}' +
+        '#cf26 .cf-sl-row{gap:16px 0}#cf26 .cf-tier-festival .cf-sl,#cf26 .cf-tier-community .cf-sl{flex:0 0 50%}' +
+        '#cf26 .cf-logoline .cf-org .cf-org-logos + p{display:none}#cf26 .cf-logoline .cf-supp{font-size:.82rem;max-width:34ch}}',
       /* who we are */
       '#cf26 .cf-who{max-width:760px;margin:0 auto;text-align:center;background:' + PANEL + ';border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:34px 30px}',
       '#cf26 .cf-who h2{font-family:' + DISP + ';color:#fff;font-size:clamp(1.5rem,3.4vw,2rem);margin-bottom:10px}',
