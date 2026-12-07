@@ -14,7 +14,7 @@
   'use strict';
   if (window.VF26 && window.VF26.version) return;
 
-  var VERSION = 'vf26-2026-12-06a';
+  var VERSION = 'vf26-2026-12-07a';
   var PV = window.VF26_PREVIEW || null;
   var DEMO = !!(PV && PV.demo);
   var SELF_SRC = (document.currentScript && document.currentScript.src) || '';
@@ -42,6 +42,8 @@
     ],
     /* Menorahs on display (numbers are on the cards at table #15). A number typed in "Another menorah"
        is checked by the Apps Script against the "Vote Entries" tab, so walk-ups added there work with no page change. */
+    /* #16 removed Dec 7 (Shmuel: entry does not meet the contest rules). Other numbers unchanged. */
+    REMOVED: [16],
     ENTRIES: [
       { n: 1, g: 0, name: 'Emunah', title: '' },
       { n: 2, g: 0, name: 'Margo' },
@@ -54,7 +56,6 @@
       { n: 13, g: 1, name: 'Carlos' },
       { n: 14, g: 1, name: 'Tzari' },
       { n: 15, g: 1, name: 'Sarah' },
-      { n: 16, g: 1, name: 'Ahmad' },
       { n: 17, g: 1, name: 'Melissa' },
       { n: 18, g: 1, name: 'Yossi' },
       { n: 19, g: 1, name: 'Yisroel' }
@@ -199,7 +200,7 @@
   }
   function otherNumber(g) {
     var v = String(state.other[g] || '').replace(/\D/g, '');
-    return v && +v >= 1 && +v <= 300 ? +v : null;
+    return v && +v >= 1 && +v <= 300 && CFG.REMOVED.indexOf(+v) < 0 ? +v : null;
   }
 
   var ui = { cards: [], lists: [], sums: [], otherBtns: [], submit: null, err: null, banner: null, formBox: null, root: null };
@@ -458,7 +459,7 @@
       next = [];
       res.entries.forEach(function (e) {
         var n = Math.floor(Number(e && e.n)), g = Number(e && e.g), nm = String((e && e.name) || '').trim().slice(0, 40);
-        if (e && e.arrived === true && n >= 1 && n <= 300 && (g === 0 || g === 1) && nm) next.push({ n: n, g: g, name: nm });
+        if (e && e.arrived === true && CFG.REMOVED.indexOf(n) < 0 && n >= 1 && n <= 300 && (g === 0 || g === 1) && nm) next.push({ n: n, g: g, name: nm });
       });
     }
     var sig = JSON.stringify(next);
