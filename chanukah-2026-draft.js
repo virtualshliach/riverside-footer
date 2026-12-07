@@ -200,7 +200,7 @@
       { tier: 'community', name: 'Jewish Federation of the Desert', logo: 'partner-federation-desert.png', h: 72 }
     ],
     /* Individual supporters line, names exactly as in the Dec 4 email. Not in the ticker. */
-    SUPPORTERS: { label: 'Individual Supporters', names: 'Nadav Joshua, Caron Rand, Mark Easter, Charity Shiller, and David and Sandy\u00a0Dubin' },
+    SUPPORTERS: { label: 'Individual Supporters', names: 'Nadav Joshua, Caron Rand, Mark Easter, Charity Schiller, and David and Sandy\u00a0Dubin' },
     /* Extra names for the gold thank-you ticker only. */
     TICKER_EXTRA: [],
     /* Presented by: our logo with Chabad at UCR beside it (UCR is our campus branch, not a sponsor). */

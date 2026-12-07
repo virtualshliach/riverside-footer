@@ -183,7 +183,7 @@ var SITES = {
     ok(tierOf('presenting') === 'Blumenthal & Moore', 'Presenting Sponsor: Blumenthal & Moore');
     ok(tierOf('festival') === 'City of Riverside | Riverside County District 2 | Best Best & Krieger', 'Festival Sponsors: City, Spiegel, Best Best & Krieger (' + tierOf('festival') + ')');
     ok(tierOf('community') === 'Riverside County District 1 | Riverside Downtown Partnership | Jewish Federation of the Desert', 'Community Partners: Medina, Downtown Partnership, Federation last (' + tierOf('community') + ')');
-    ok(/Nadav Joshua, Caron Rand, Mark Easter, Charity Shiller, and David and Sandy.Dubin/.test(r.d.querySelector('#cf-partners .cf-supp').textContent), 'Individual Supporters line as in the email');
+    ok(/Nadav Joshua, Caron Rand, Mark Easter, Charity Schiller, and David and Sandy.Dubin/.test(r.d.querySelector('#cf-partners .cf-supp').textContent), 'Individual Supporters line as in the email');
     ok(r.d.querySelectorAll('#cf-partners .cf-sp').length === 7, 'seven sponsor cards, Chabad at UCR not among them');
     var mq = (r.d.querySelector('#cf26 .cf-marq') || { getAttribute: function () { return ''; } }).getAttribute('aria-label') || '';
     ok(/Best Best & Krieger/.test(mq) && /Jewish Federation of the Desert$/.test(mq) && !/Chabad at UCR/.test(mq), 'ticker thanks the sponsors only (no Chabad at UCR), Federation last');
