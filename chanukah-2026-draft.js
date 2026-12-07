@@ -188,6 +188,7 @@
       { name: 'Blumenthal {amp} Moore', sub: 'A Professional Law Corporation', logo: 'partner-blumenthal-moore.png', h: 62 },
       { name: 'Riverside County District 2', sub: 'Supervisor Karen Spiegel', logo: 'partner-district2-spiegel.png', h: 40 },
       { name: 'City of Riverside', logo: 'partner-city-riverside.png', h: 74 },
+      { name: 'Best Best {amp} Krieger', logo: 'partner-bbk.png', h: 50 },
       { name: 'Riverside Downtown Partnership', logo: 'partner-rdp.png', h: 46 },
       { name: 'Riverside County District 1', sub: 'Supervisor Jose Medina', logo: 'partner-district1-medina.png', h: 38 }
     ],
@@ -1032,6 +1033,10 @@
       /* six partners: 3 + 3, then 2 columns on phones; never one alone */
       '#cf26 .cf-lg .cf-sgrid{grid-template-columns:repeat(3,minmax(0,1fr))}',
       '@media (max-width:640px){#cf26 .cf-lg .cf-sgrid{grid-template-columns:repeat(2,minmax(0,1fr))}#cf26 .cf-lg .cf-sp b{font-size:1.05rem}}',
+      /* seven partners (BBK added Dec 6): 4 + 3 centered, phones 2 + 2 + 2 + 1 centered */
+      '#cf26 .cf-lg .cf-sgrid.cf-n7{display:flex;flex-wrap:wrap;justify-content:center}',
+      '#cf26 .cf-lg .cf-n7 .cf-sp{flex:0 0 calc((100% - 42px) / 4);min-width:0}',
+      '@media (max-width:640px){#cf26 .cf-lg .cf-n7 .cf-sp{flex-basis:calc((100% - 14px) / 2)}}',
       /* who we are */
       '#cf26 .cf-who{max-width:760px;margin:0 auto;text-align:center;background:' + PANEL + ';border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:34px 30px}',
       '#cf26 .cf-who h2{font-family:' + DISP + ';color:#fff;font-size:clamp(1.5rem,3.4vw,2rem);margin-bottom:10px}',
@@ -2682,7 +2687,7 @@
     add(ph, el('h3', null, 'Together with our community partners'), el('p', null, CFG.PARTNERS_INTRO));
     w.appendChild(ph);
     var allLogos = CFG.PARTNERS.every(function (n) { return !!n.logo; });
-    var g = el('div', 'cf-sgrid cf-reveal' + (allLogos ? ' cf-logos' : ''));
+    var g = el('div', 'cf-sgrid cf-reveal' + (allLogos ? ' cf-logos' : '') + (CFG.PARTNERS.length === 7 ? ' cf-n7' : ''));
     CFG.PARTNERS.forEach(function (n) {
       var c = el(n.url ? 'a' : 'div', 'cf-sp');
       if (n.url) { c.href = n.url; c.target = '_blank'; c.rel = 'noopener'; }

@@ -12,6 +12,7 @@ var PAGES_BASE = 'https://virtualshliach.github.io/riverside-footer/';
 
 var pass = 0, fail = 0;
 function ok(c, m) { if (c) { pass++; console.log('  ok   ' + m); } else { fail++; console.log('  FAIL ' + m); } }
+function pImgsAlt(d) { return [].map.call(d.querySelectorAll('#cf-partners .cf-sp img'), function (i) { return i.alt; }); }
 function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
 /* Serve repo files for the Pages URL; record every script URL requested. */
@@ -174,10 +175,13 @@ var SITES = {
     ok(!r.d.getElementById('cf-rsvp') && rsvp.length === 1 && rsvp[0].href === 'https://www.facebook.com/events/1651125113077350/',
       'one RSVP button, to the Facebook event (brief Nov 5)');
     ok(!/become a sponsor|your name here|grand menorah sponsors|festival sponsors/i.test(r.d.getElementById('cf26').textContent), 'no sponsor tiers or sponsor button');
-    ok(r.d.querySelectorAll('#cf-partners .cf-sp').length === 6, 'the six community partners are shown (brief Nov 5)');
+    ok(r.d.querySelectorAll('#cf-partners .cf-sp').length === 7, 'the seven community partners are shown (brief Nov 5, plus Best Best & Krieger Dec 6)');
+    ok(pImgsAlt(r.d).indexOf('City of Riverside') + 1 === pImgsAlt(r.d).indexOf('Best Best & Krieger'), 'Best Best & Krieger follows City of Riverside (Festival Sponsors)');
+    var mq = (r.d.querySelector('#cf26 .cf-marq') || { getAttribute: function () { return ''; } }).getAttribute('aria-label') || '';
+    ok(/Best Best & Krieger/.test(mq) && /Jewish Federation of the Desert$/.test(mq), 'ticker thanks Best Best & Krieger and ends with the Jewish Federation of the Desert');
     var pImgs = [].slice.call(r.d.querySelectorAll('#cf-partners .cf-sp img'));
     ok(pImgs.some(function (i) { return i.alt === 'Chabad at UCR'; }) && !/Chabad of UCR/.test(r.d.getElementById('cf26').textContent), 'written as Chabad at UCR');
-    ok(pImgs.length === 6 && pImgs.every(function (i) { return i.alt && fs.existsSync(path.join(ROOT, i.getAttribute('src').replace(PAGES_BASE, '').split('?')[0])); }),
+    ok(pImgs.length === 7 && pImgs.every(function (i) { return i.alt && fs.existsSync(path.join(ROOT, i.getAttribute('src').replace(PAGES_BASE, '').split('?')[0])); }),
       'every partner shows its logo from the repo, with a name for screen readers');
     ok(fs.existsSync(path.join(ROOT, 'chabad-jcc-logo-white-gold.png')), 'organizer logo is in the repo');
     var front = r.d.querySelector('#cf-news .cf-front img');
