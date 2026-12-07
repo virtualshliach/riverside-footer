@@ -182,17 +182,17 @@ var SITES = {
     ok(labs === 'Presenting Sponsor | Festival Sponsors | Community Partners | Individual Supporters', 'sponsor levels as in the emails (' + labs + ')');
     ok(tierOf('presenting') === 'Blumenthal & Moore', 'Presenting Sponsor: Blumenthal & Moore');
     ok(tierOf('festival') === 'City of Riverside | Riverside County District 2 | Best Best & Krieger', 'Festival Sponsors: City, Spiegel, Best Best & Krieger (' + tierOf('festival') + ')');
-    ok(tierOf('community') === 'Riverside County District 1 | Riverside Downtown Partnership | Chanukah 250 | Jewish Federation of the Desert', 'Community Partners: Medina, Downtown Partnership, Chanukah 250, Federation last (' + tierOf('community') + ')');
-    ok(/Nadav Joshua, Caron Rand, Mark Easter, Charity and Matthew Schiller, and David.and.Sandy.Dubin/.test(r.d.querySelector('#cf-partners .cf-supp').textContent), 'Individual Supporters line as in the email');
-    ok(r.d.querySelectorAll('#cf-partners .cf-sl').length === 8, 'eight sponsor logos, Chabad at UCR not among them');
+    ok(tierOf('community') === 'Riverside County District 1 | Riverside Downtown Partnership | Jewish Federation of the Desert', 'Community Partners: Medina, Downtown Partnership, Federation last, no Chanukah 250 (' + tierOf('community') + ')');
+    ok(/David.and.Sandy.Dubin, Mark.Easter, Nadav.Joshua, Caron.Rand, and.Charity.and.Matthew.Schiller/.test(r.d.querySelector('#cf-partners .cf-supp').textContent), 'Individual Supporters line alphabetical by last name');
+    ok(r.d.querySelectorAll('#cf-partners .cf-sl').length === 7, 'seven sponsor logos, Chabad at UCR not among them');
     ok(r.d.getElementById('cf-partners').classList.contains('cf-logoline') && !r.d.querySelector('#cf-partners .cf-sp') && !!r.d.querySelector('#cf-partners .cf-sl-rule') && [].every.call(r.d.querySelectorAll('#cf-partners .cf-sl img'), function (i) { return /\/spw-[a-z0-9-]+\.png$/.test(i.getAttribute('src')); }), 'email-footer sponsor layout: white logos (spw-*.png) on the dark background, no boxes, thin divider');
     var mq = (r.d.querySelector('#cf26 .cf-marq') || { getAttribute: function () { return ''; } }).getAttribute('aria-label') || '';
-    ok(!/Chanukah 250/.test(mq), 'gold ticker unchanged: Chanukah 250 is not on it');
+    ok(!/Chanukah 250/.test(mq) && !/Chanukah 250/.test(r.d.getElementById('cf-partners').innerHTML), 'Chanukah 250 is on neither the gold ticker nor the sponsor section');
     ok(/Best Best & Krieger/.test(mq) && /Jewish Federation of the Desert$/.test(mq) && !/Chabad at UCR/.test(mq), 'ticker thanks the sponsors only (no Chabad at UCR), Federation last');
     var pImgs = [].slice.call(r.d.querySelectorAll('#cf-partners .cf-sl img'));
     var ucr = r.d.querySelector('#cf-partners .cf-org-with img');
     ok(ucr && ucr.alt === 'Chabad at UCR' && /Presented by/i.test(r.d.querySelector('#cf-partners .cf-org .cf-kicker').textContent) && !/Chabad of UCR/.test(r.d.getElementById('cf26').textContent), 'Presented by: our logo with Chabad at UCR beside it (written as Chabad at UCR)');
-    ok(pImgs.length === 8 && pImgs.concat(ucr ? [ucr] : []).every(function (i) { return i.alt && fs.existsSync(path.join(ROOT, i.getAttribute('src').replace(PAGES_BASE, '').split('?')[0])); }),
+    ok(pImgs.length === 7 && pImgs.concat(ucr ? [ucr] : []).every(function (i) { return i.alt && fs.existsSync(path.join(ROOT, i.getAttribute('src').replace(PAGES_BASE, '').split('?')[0])); }),
       'every sponsor shows its logo from the repo, with a name for screen readers');
     ok(fs.existsSync(path.join(ROOT, 'chabad-jcc-logo-white-gold.png')), 'organizer logo is in the repo');
     var front = r.d.querySelector('#cf-news .cf-front img');

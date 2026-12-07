@@ -193,9 +193,8 @@
     /* Sponsor logos (Dec 6, Shmuel chose white): the festival email footer layout, one white
        version of every logo straight on the dark background, no boxes. h = display height in px,
        set by eye for equal visual weight (heavy City and BBK smaller, thin B&M and Federation
-       larger); Blumenthal & Moore, the Presenting Sponsor, is the largest. Chanukah 250 is the
-       menorah and CHANUKAH 250 wordmark taken from the official mark. ticker: false keeps it off
-       the gold ticker. */
+       larger); Blumenthal & Moore, the Presenting Sponsor, is the largest. Chanukah 250 was
+       removed (Shmuel, Dec 6). ticker: false would keep a logo off the gold ticker. */
     PARTNERS: [
       { tier: 'presenting', name: 'Blumenthal {amp} Moore', sub: 'A Professional Law Corporation', logo: 'spw-blumenthal-moore.png', h: 96 },
       { tier: 'festival', name: 'City of Riverside', logo: 'spw-city-riverside.png', h: 52 },
@@ -203,11 +202,10 @@
       { tier: 'festival', name: 'Best Best {amp} Krieger', logo: 'spw-bbk.png', h: 40 },
       { tier: 'community', name: 'Riverside County District 1', sub: 'Supervisor Jose Medina', logo: 'spw-district1-medina.png', h: 34 },
       { tier: 'community', name: 'Riverside Downtown Partnership', logo: 'spw-rdp.png', h: 36 },
-      { tier: 'community', name: 'Chanukah 250', logo: 'spw-chanukah-250.png', h: 58, ticker: false },
       { tier: 'community', name: 'Jewish Federation of the Desert', logo: 'spw-federation-desert.png', h: 58 }
     ],
-    /* Individual supporters line, names exactly as in the Dec 4 email. Not in the ticker. */
-    SUPPORTERS: { label: 'Individual Supporters', names: 'Nadav Joshua, Caron Rand, Mark Easter, Charity and Matthew Schiller, and David\u00a0and\u00a0Sandy\u00a0Dubin' },
+    /* Individual supporters line, alphabetical by last name (Shmuel, Dec 6). Not in the ticker. */
+    SUPPORTERS: { label: 'Individual Supporters', names: 'David\u00a0and\u00a0Sandy\u00a0Dubin, Mark\u00a0Easter, Nadav\u00a0Joshua, Caron\u00a0Rand, and\u00a0Charity\u00a0and\u00a0Matthew\u00a0Schiller' },
     /* Extra names for the gold thank-you ticker only. */
     TICKER_EXTRA: [],
     /* Presented by: our logo with Chabad at UCR beside it (UCR is our campus branch, not a sponsor). */
