@@ -190,19 +190,20 @@
       { id: 'festival', label: 'Festival Sponsors' },
       { id: 'community', label: 'Community Partners' }
     ],
-    /* Compact logo cards (Dec 6): the same uniform cream cards with original-color logos as the
-       5 AM sponsor thank-you graphic (festival/social-sponsor-thanks-2026), each logo fitted with
-       equal ink area. Chanukah 250 sits with the Community Partners before the Federation, as on
-       the festival screens and that graphic; ticker: false keeps it off the gold ticker. */
+    /* Sponsor logos (Dec 6, Shmuel): the festival email footer layout, logos straight on the dark
+       background, no boxes. Full-color logos; on B&M, Spiegel, BBK and Medina the dark navy or gray
+       lettering is lifted to white, and the Federation's blue lettering lightened, so they read on the dark page.
+       h = display height in px, set for equal visual weight. Chanukah 250 sits with the Community
+       Partners before the Federation; ticker: false keeps it off the gold ticker. */
     PARTNERS: [
-      { tier: 'presenting', name: 'Blumenthal {amp} Moore', sub: 'A Professional Law Corporation', logo: 'sp-blumenthal-moore.png' },
-      { tier: 'festival', name: 'City of Riverside', logo: 'sp-city-riverside.png' },
-      { tier: 'festival', name: 'Riverside County District 2', sub: 'Supervisor Karen Spiegel', logo: 'sp-district2-spiegel.png' },
-      { tier: 'festival', name: 'Best Best {amp} Krieger', logo: 'sp-bbk.png' },
-      { tier: 'community', name: 'Riverside County District 1', sub: 'Supervisor Jose Medina', logo: 'sp-district1-medina.png' },
-      { tier: 'community', name: 'Riverside Downtown Partnership', logo: 'sp-rdp.png' },
-      { tier: 'community', name: 'Chanukah 250', logo: 'sp-chanukah-250.png', ticker: false },
-      { tier: 'community', name: 'Jewish Federation of the Desert', logo: 'sp-federation-desert.png' }
+      { tier: 'presenting', name: 'Blumenthal {amp} Moore', sub: 'A Professional Law Corporation', logo: 'spc-blumenthal-moore.png', h: 68 },
+      { tier: 'festival', name: 'City of Riverside', logo: 'spc-city-riverside.png', h: 60 },
+      { tier: 'festival', name: 'Riverside County District 2', sub: 'Supervisor Karen Spiegel', logo: 'spc-district2-spiegel.png', h: 39 },
+      { tier: 'festival', name: 'Best Best {amp} Krieger', logo: 'spc-bbk.png', h: 46 },
+      { tier: 'community', name: 'Riverside County District 1', sub: 'Supervisor Jose Medina', logo: 'spc-district1-medina.png', h: 34 },
+      { tier: 'community', name: 'Riverside Downtown Partnership', logo: 'spc-rdp.png', h: 41 },
+      { tier: 'community', name: 'Chanukah 250', logo: 'spc-chanukah-250.png', h: 66, ticker: false },
+      { tier: 'community', name: 'Jewish Federation of the Desert', logo: 'spc-federation-desert.png', h: 53 }
     ],
     /* Individual supporters line, names exactly as in the Dec 4 email. Not in the ticker. */
     SUPPORTERS: { label: 'Individual Supporters', names: 'Nadav Joshua, Caron Rand, Mark Easter, Charity and Matthew Schiller, and David\u00a0and\u00a0Sandy\u00a0Dubin' },
@@ -1066,35 +1067,30 @@
       '#cf26 .cf-supp{color:#fff;font-size:1rem;line-height:1.55;max-width:72ch;margin:0 auto}',
       '@media (max-width:640px){#cf26 .cf-tiers .cf-sp{flex-basis:calc((100% - 14px) / 2)}#cf26 .cf-tier-presenting .cf-sp{flex-basis:76%}' +
         '#cf26 .cf-tiers .cf-tier-presenting .cf-sp{min-height:124px}#cf26 .cf-spons .cf-tiers .cf-tier{margin-top:28px}#cf26 .cf-supp{font-size:.95rem}}',
-      /* compact sponsors (Dec 6, Shmuel: much smaller). Small inline level labels, uniform 150 x 72 cream
-         cards with color logos (as the 5 AM sponsor thank-you graphic), one tight row per level. */
-      '#cf26 .cf-spons.cf-compact{padding:44px 0 40px}',
-      '#cf26 .cf-compact .cf-org{flex-direction:row;flex-wrap:wrap;justify-content:center;column-gap:22px;row-gap:8px}',
-      '#cf26 .cf-compact .cf-org .cf-kicker{margin:0;font-size:.68rem}',
-      '#cf26 .cf-compact .cf-org-logos{gap:16px}',
-      '#cf26 .cf-compact .cf-org-logos .cf-org-logo img{width:150px}',
-      '#cf26 .cf-compact .cf-org-with img{height:48px}',
-      '#cf26 .cf-compact .cf-org-div{margin:4px 0}',
-      '#cf26 .cf-compact .cf-org .cf-org-logos + p{flex:0 0 100%;margin:6px auto 0;max-width:none;font-size:.85rem;line-height:1.45}',
-      '#cf26 .cf-compact .cf-partners-h{margin-top:26px}',
-      '#cf26 .cf-compact .cf-partners-h h3{font-size:1.05rem}',
-      '#cf26 .cf-compact .cf-tiers{display:table;margin:14px auto 0;max-width:none}',
-      '#cf26 .cf-spons.cf-compact .cf-tiers .cf-tier{display:table-row;margin:0;text-align:left}',
-      '#cf26 .cf-compact .cf-tier-lab{display:table-cell;vertical-align:middle;text-align:right;white-space:nowrap;font-size:.66rem;letter-spacing:.2em;margin:0;padding:5px 16px 5px 0}',
-      '#cf26 .cf-compact .cf-tiers .cf-sgrid{display:table-cell;vertical-align:middle;padding:5px 0;gap:0;font-size:0;white-space:nowrap}',
-      '#cf26 .cf-compact .cf-tiers .cf-sp{display:inline-block;vertical-align:middle;width:150px;height:72px;min-height:0;padding:6px;margin:0 10px 0 0;border:0;border-radius:11px;background:#DAD6CA;box-sizing:border-box}',
-      '#cf26 .cf-compact .cf-tiers .cf-sp:last-child{margin-right:0}',
-      '#cf26 .cf-compact .cf-tiers .cf-tier-presenting .cf-sp{width:180px;height:86px;min-height:0;padding:7px}',
-      '#cf26 .cf-compact .cf-tiers .cf-sp img{display:block;width:100%;height:100%;max-width:none;max-height:none;margin:0;object-fit:contain}',
-      '#cf26 .cf-compact .cf-supp{font-size:.92rem;line-height:1.4;max-width:none;margin:0;white-space:normal;color:#fff}',
-      '@media (max-width:820px){#cf26 .cf-compact .cf-tiers{display:block;margin-top:10px}' +
-        '#cf26 .cf-spons.cf-compact .cf-tiers .cf-tier{display:block;text-align:center;margin-top:12px}' +
-        '#cf26 .cf-compact .cf-tier-lab{display:block;text-align:center;padding:0 0 6px}' +
-        '#cf26 .cf-compact .cf-tiers .cf-sgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:0;white-space:normal}' +
-        '#cf26 .cf-compact .cf-tiers .cf-sp{margin:0;flex:0 0 auto;width:150px;height:72px}#cf26 .cf-compact .cf-tiers .cf-tier-presenting .cf-sp{width:170px;height:82px}' +
-        '#cf26 .cf-compact .cf-supp{font-size:.88rem;max-width:34ch;margin:0 auto}}',
-      '@media (max-width:600px){#cf26 .cf-spons.cf-compact{padding:34px 0 30px}#cf26 .cf-compact .cf-tiers .cf-sgrid{gap:6px}#cf26 .cf-compact .cf-tiers .cf-sp{width:144px;height:66px;padding:5px}#cf26 .cf-compact .cf-tiers .cf-tier-presenting .cf-sp{width:164px;height:76px}#cf26 .cf-spons.cf-compact .cf-tiers .cf-tier{margin-top:10px}#cf26 .cf-compact .cf-org-logos .cf-org-logo img{width:128px}#cf26 .cf-compact .cf-org-with img{height:42px}' +
-        '#cf26 .cf-compact .cf-org .cf-org-logos + p{font-size:.8rem;max-width:36ch}#cf26 .cf-compact .cf-partners-h{margin-top:20px}}',
+      /* sponsors as in the festival email footer (Dec 6): centered, label above each row, logos on the
+         dark background, no boxes. Logo heights come from CFG (--h); phones scale them to 80 percent. */
+      '#cf26 .cf-spons.cf-logoline{padding:46px 0 42px}',
+      '#cf26 .cf-logoline .cf-org .cf-kicker{margin-bottom:12px;font-size:.68rem}',
+      '#cf26 .cf-logoline .cf-org-logos{gap:30px}',
+      '#cf26 .cf-logoline .cf-org-logos .cf-org-logo img{width:150px}',
+      '#cf26 .cf-logoline .cf-org-with img{height:52px}',
+      '#cf26 .cf-logoline .cf-org .cf-org-logos + p{margin-top:12px;max-width:62ch;font-size:.84rem;line-height:1.45}',
+      '#cf26 .cf-sl-rule{height:1px;max-width:560px;margin:26px auto 0;background:rgba(255,255,255,.16)}',
+      '#cf26 .cf-logoline .cf-partners-h{margin-top:22px}',
+      '#cf26 .cf-logoline .cf-partners-h h3{font-size:1.05rem}',
+      '#cf26 .cf-logoline .cf-tiers{max-width:none;margin:0 auto}',
+      '#cf26 .cf-spons.cf-logoline .cf-tiers .cf-tier{margin-top:20px;text-align:center}',
+      '#cf26 .cf-logoline .cf-tier-lab{font-size:.64rem;letter-spacing:.22em;margin:0 0 10px}',
+      '#cf26 .cf-sl-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 44px}',
+      '#cf26 .cf-sl{display:flex;align-items:center;justify-content:center}',
+      '#cf26 .cf-sl img{display:block;height:var(--h,44px);width:auto;max-width:none}',
+      '#cf26 .cf-logoline .cf-supp{color:#fff;font-size:.88rem;line-height:1.45;max-width:64ch;margin:0 auto}',
+      '@media (max-width:600px){#cf26 .cf-spons.cf-logoline{padding:34px 0 30px}#cf26 .cf-logoline .cf-org-logos{gap:22px}' +
+        '#cf26 .cf-logoline .cf-org-logos .cf-org-logo img{width:128px}#cf26 .cf-logoline .cf-org-with img{height:44px}' +
+        '#cf26 .cf-logoline .cf-org .cf-org-logos + p{font-size:.8rem;max-width:36ch}#cf26 .cf-sl-rule{margin-top:20px;max-width:240px}' +
+        '#cf26 .cf-spons.cf-logoline .cf-tiers .cf-tier{margin-top:16px}#cf26 .cf-sl-row{gap:14px 26px}' +
+        '#cf26 .cf-sl img{height:calc(var(--h,44px) * .8)}' +
+        '#cf26 .cf-tier-community .cf-sl{flex:0 0 calc(50% - 13px)}#cf26 .cf-logoline .cf-supp{font-size:.82rem;max-width:34ch}}',
       /* who we are */
       '#cf26 .cf-who{max-width:760px;margin:0 auto;text-align:center;background:' + PANEL + ';border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:34px 30px}',
       '#cf26 .cf-who h2{font-family:' + DISP + ';color:#fff;font-size:clamp(1.5rem,3.4vw,2rem);margin-bottom:10px}',
@@ -2729,9 +2725,11 @@
   }
 
   /* ---------- sponsors ---------- */
+  /* Layout of the festival email footer: Presented by, thin divider, With our generous sponsors,
+     then each level's label centered above one row of logos, no boxes. */
   function buildPartners() {
     if (!CFG.PARTNERS.length) return null;
-    var s = section('partners', 'cf-spons cf-compact');
+    var s = section('partners', 'cf-spons cf-logoline');
     var w = el('div', 'cf-wrap');
     var O = CFG.ORGANIZER;
     var org = el('div', 'cf-org cf-reveal');
@@ -2743,7 +2741,6 @@
     la.appendChild(lg);
     logos.appendChild(la);
     if (O.with) {
-      logos.appendChild(el('i', 'cf-org-div'));
       var ub = el('div', 'cf-org-with');
       var ui = document.createElement('img');
       ui.src = asset(O.with.logo); ui.alt = O.with.name; ui.width = 382; ui.height = 360; ui.loading = 'lazy';
@@ -2752,6 +2749,7 @@
     }
     add(org, logos, el('p', null, O.caption));
     w.appendChild(org);
+    w.appendChild(el('div', 'cf-sl-rule'));
     var ph = el('div', 'cf-center cf-partners-h');
     ph.appendChild(el('h3', null, CFG.PARTNERS_TITLE || 'With our generous sponsors'));
     w.appendChild(ph);
@@ -2759,30 +2757,29 @@
     (CFG.TIERS || [{ id: null, label: '' }]).forEach(function (tr) {
       var list = CFG.PARTNERS.filter(function (n) { return !tr.id || n.tier === tr.id; });
       if (!list.length) return;
-      var allLogos = list.every(function (n) { return !!n.logo; });
       var tier = el('div', 'cf-tier cf-tier-' + (tr.id || 'all'));
-      tier.appendChild(el('div', 'cf-kicker cf-tier-lab', tr.label || ''));
-      var g = el('div', 'cf-sgrid' + (allLogos ? ' cf-logos' : ''));
+      if (tr.label) tier.appendChild(el('div', 'cf-kicker cf-tier-lab', tr.label));
+      var row = el('div', 'cf-sl-row');
       list.forEach(function (n) {
-        var c = el(n.url ? 'a' : 'div', 'cf-sp');
+        var c = el(n.url ? 'a' : 'div', 'cf-sl');
         if (n.url) { c.href = n.url; c.target = '_blank'; c.rel = 'noopener'; }
-        if (allLogos) {
+        if (n.logo) {
           var im = document.createElement('img');
           im.src = asset(n.logo); im.loading = 'lazy';
           im.alt = T(n.name) + (n.sub ? ', ' + T(n.sub) : '');
-          if (n.h) im.style.height = n.h + 'px';
+          if (n.h) im.style.setProperty('--h', n.h + 'px');
           c.appendChild(im);
         } else {
-          add(c, el('b', null, n.name), n.sub ? el('span', null, n.sub) : null);
+          c.appendChild(el('b', null, n.name));
         }
-        g.appendChild(c);
+        row.appendChild(c);
       });
-      tier.appendChild(g);
+      tier.appendChild(row);
       tiers.appendChild(tier);
     });
     if (CFG.SUPPORTERS && CFG.SUPPORTERS.names) {
       var sp = el('div', 'cf-tier cf-tier-supporters');
-      add(sp, el('div', 'cf-kicker cf-tier-lab', CFG.SUPPORTERS.label), add(el('div', 'cf-sgrid'), el('p', 'cf-supp', CFG.SUPPORTERS.names)));
+      add(sp, el('div', 'cf-kicker cf-tier-lab', CFG.SUPPORTERS.label), el('p', 'cf-supp', CFG.SUPPORTERS.names));
       tiers.appendChild(sp);
     }
     w.appendChild(tiers);
