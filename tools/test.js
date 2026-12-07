@@ -716,9 +716,9 @@ var SITES = {
     ok(vt.d.getElementById('vf26') && !vt.d.getElementById('cf26') && !vt.errors.length, '?vote shows the vote page, not the festival page, no errors' + (vt.errors.length ? ' (' + vt.errors.join(' | ') + ')' : ''));
     ok(!vt.d.getElementById('vf26-cover') && !vt.d.getElementById('cf26-cover') && vt.d.querySelector('meta[name="robots"]').getAttribute('content') === 'noindex, nofollow' && !vt.d.querySelector('link[rel="canonical"]'), 'vote: cover removed; noindex; no canonical');
     var vtNums = [].map.call(vt.d.querySelectorAll('#vf26 .vf-num'), function (n) { return n.textContent; }).join(',');
-    ok(vtNums === '#1,#2,#3,#4,#5,#6,#11,#12,#13,#14,#15,#17,#18,#19', 'vote: the 14 menorahs are listed by number, #16 removed (Dec 7) (' + vtNums + ')');
+    ok(vtNums === '#1,#2,#3,#4,#5,#6,#11,#12,#13,#14,#15,#17', 'vote: the 12 menorahs are listed by number, #16, #18, #19 removed (Dec 7) (' + vtNums + ')');
     var vtNames = [].map.call(vt.d.querySelectorAll('#vf26 .vf-nm'), function (n) { return n.textContent; }).join(',');
-    ok(vtNames === 'Emunah,Margo,Abigail,Leah,Abbey,Faiga,Jeovanny,Monica,Carlos,Tzari,Sarah,Melissa,Yossi,Yisroel', 'vote: first names only, in order');
+    ok(vtNames === 'Emunah,Margo,Abigail,Leah,Abbey,Faiga,Jeovanny,Monica,Carlos,Tzari,Sarah,Melissa', 'vote: first names only, in order');
     ok([].map.call(vt.d.querySelectorAll('#vf26 .vf-gt'), function (n) { return n.textContent; }).join('|') === 'Ages 12 and under|Ages 13 and up', 'vote: two age groups');
     var vtEarly = Date.UTC(2026, 11, 8, 1, 45) > Date.now();
     ok(vt.d.querySelector('#vf26 .vf-banner').style.display !== 'none' === (vtEarly || Date.now() > Date.UTC(2026, 11, 8, 3, 50)) && vt.d.querySelector('#vf26 .vf-submit').disabled === (vtEarly || Date.now() > Date.UTC(2026, 11, 8, 3, 50)), 'vote: before 5:45 PM or after 7:50 PM PT on Dec 7 the page says so and the button is off');

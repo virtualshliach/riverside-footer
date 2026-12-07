@@ -14,7 +14,7 @@
   'use strict';
   if (window.VF26 && window.VF26.version) return;
 
-  var VERSION = 'vf26-2026-12-07a';
+  var VERSION = 'vf26-2026-12-07b';
   var PV = window.VF26_PREVIEW || null;
   var DEMO = !!(PV && PV.demo);
   var SELF_SRC = (document.currentScript && document.currentScript.src) || '';
@@ -42,8 +42,8 @@
     ],
     /* Menorahs on display (numbers are on the cards at table #15). A number typed in "Another menorah"
        is checked by the Apps Script against the "Vote Entries" tab, so walk-ups added there work with no page change. */
-    /* #16 removed Dec 7 (Shmuel: entry does not meet the contest rules). Other numbers unchanged. */
-    REMOVED: [16],
+    /* Removed Dec 7 by Shmuel: #16 (entry does not meet the contest rules), #18 and #19 (Fuss family). Other numbers unchanged. */
+    REMOVED: [16, 18, 19],
     ENTRIES: [
       { n: 1, g: 0, name: 'Emunah', title: '' },
       { n: 2, g: 0, name: 'Margo' },
@@ -56,9 +56,7 @@
       { n: 13, g: 1, name: 'Carlos' },
       { n: 14, g: 1, name: 'Tzari' },
       { n: 15, g: 1, name: 'Sarah' },
-      { n: 17, g: 1, name: 'Melissa' },
-      { n: 18, g: 1, name: 'Yossi' },
-      { n: 19, g: 1, name: 'Yisroel' }
+      { n: 17, g: 1, name: 'Melissa' }
     ]
   };
 
