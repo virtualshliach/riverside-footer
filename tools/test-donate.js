@@ -218,7 +218,7 @@ function headerOnly(url) {
   var f1 = await full(SHORT);
   ok(f1.before && f1.before.style && f1.before.op === '0', 'jewishriverside.com/donation: old page hidden before footer.js runs (body opacity ' + (f1.before && f1.before.op) + ')');
   ok(f1.d.getElementById('dn26') && f1.covers === 0 && f1.opacity !== '0', 'form drawn, every cover removed, page visible');
-  ok(f1.requests.some(function (u) { return /donate-2026\.js\?v=2026-12-06g$/.test(u); }), 'footer.js loads donate-2026.js with the new version stamp');
+  ok(f1.requests.some(function (u) { return /donate-2026\.js\?v=2026-12-11a$/.test(u); }), 'footer.js loads donate-2026.js with the new version stamp');
   ok(f1.errors.length === 0, 'no script errors (' + f1.errors.join('; ') + ')');
   var f2 = await full(MATCHP);
   ok(f2.before.op === '0' && f2.d.getElementById('dn26') && f2.covers === 0 && f2.opacity !== '0', 'matching page 7642564: hidden first, then drawn and uncovered');
@@ -373,13 +373,13 @@ function headerOnly(url) {
   console.log('2026 Matching Campaign page (7642564)');
   var m = await page(MATCHP);
   ok(m.d.getElementById('co_content_container').contains(m.d.getElementById('dn26')), 'form sits inside the article');
-  ok(m.d.querySelector('h1').textContent === '2026 Annual Matching Campaign' && m.d.querySelector('#dn26 .dn-hd h2').textContent === 'Invest in a Vibrant Jewish Future', 'matching page: H1 2026 Annual Matching Campaign, H2 Invest in a Vibrant Jewish Future');
+  ok(m.d.querySelector('h1').textContent === '2026 Annual Matching Campaign' && m.d.querySelector('#dn26 .dn-hd h2').textContent === 'Building Jewish Life, One Light at a Time', 'matching page: H1 2026 Annual Matching Campaign, H2 the campaign theme (Rabbi Fuss, Dec 11)');
   ok([a, m].every(function (p) { var h = p.d.querySelector('#dn26 .dn-hd'); return /\bdn-hx dn-hxA\b/.test(h.className) && !h.querySelector('i') && /chabad-jcc-logo-navy-gold\.png$/.test(h.querySelector('img').src) && h.querySelector('img').alt === 'Chabad Jewish Community Center of Riverside'; }), 'both pages: light header (option A), navy logo with the full name as alt text, no gold kicker line');
   ok(fs.existsSync(path.join(ROOT, 'chabad-jcc-logo-navy-gold.png')), 'navy and gold logo file is in the repo');
   ok(chosen(m) === 'Annual Matching Campaign', 'preset fund: Annual Matching Campaign');
   ok(labels(m).join('|') === LABELS.join('|'), 'same 10 choices');
   ok(m.d.querySelector('h1').textContent === '2026 Annual Matching Campaign', 'page title: 2026 Annual Matching Campaign');
-  ok(m.d.querySelector('#dn26 .dn-hd span').textContent === 'Give now to our 2026 Annual Matching Campaign. ' + 'Every act of goodness and kindness starts a ripple. Yours will touch lives across Riverside and beyond.', 'matching subtitle: campaign lead-in, then the ripple sentence');
+  ok(m.d.querySelector('#dn26 .dn-hd span').textContent === 'Give now to our 2026 Annual Matching Campaign. Every gift is doubled: one light becomes two.', 'matching subtitle: campaign lead-in, every gift doubled');
   ok(!/Jewish life growing|for every age/.test(m.d.querySelector('#dn26 .dn-hd').textContent), 'matching subtitle: old sentence gone');
   ok(m.d.title === '2026 Annual Matching Campaign - Chabad Jewish Community Center of Riverside', 'browser tab title');
   ok(!/\d+\s*(x|:1|%)|match(es|ed)? (by|up to)|\$\d/i.test(m.d.querySelector('#dn26 .dn-hd').textContent), 'no match ratio or dollar amount in the header');
@@ -754,10 +754,10 @@ function headerOnly(url) {
   console.log('header polish (Nov 27, 2026): wording, card logo vs. site logo, headline size');
   var RIPPLE = 'Every act of goodness and kindness starts a ripple. Yours will touch lives across Riverside and beyond.';
   ok(a.d.querySelector('#dn26 .dn-hd span').textContent === RIPPLE, 'Donate page: new sentence exactly ("Riverside and beyond.")');
-  ok(m.d.querySelector('#dn26 .dn-hd span').textContent === 'Give now to our 2026 Annual Matching Campaign. ' + RIPPLE, 'Matching page: new sentence exactly');
+  ok(m.d.querySelector('#dn26 .dn-hd span').textContent === 'Give now to our 2026 Annual Matching Campaign. Every gift is doubled: one light becomes two.', 'Matching page: campaign sentence exactly');
   ok(!/far beyond/.test(SRC) && !/far beyond/.test(a.d.body.textContent + m.d.body.textContent), '"far beyond" is gone from the file and both pages');
   var sa = await page(DONATE, { siteLogo: true }), sm = await page(MATCHP, { siteLogo: true });
-  ok([sa, sm].every(function (p) { var h = p.d.querySelector('#dn26 .dn-hd'); return !h.querySelector('img') && /\bdn-nologo\b/.test(h.className) && h.querySelector('h2').textContent === 'Invest in a Vibrant Jewish Future' && h.firstElementChild === h.querySelector('h2').parentNode; }), 'under the site header logo (both pages): no second logo in the card, the headline leads');
+  ok([sa, sm].every(function (p) { var h = p.d.querySelector('#dn26 .dn-hd'); return !h.querySelector('img') && /\bdn-nologo\b/.test(h.className) && /^(Invest in a Vibrant Jewish Future|Building Jewish Life, One Light at a Time)$/.test(h.querySelector('h2').textContent) && h.firstElementChild === h.querySelector('h2').parentNode; }), 'under the site header logo (both pages): no second logo in the card, the headline leads');
   ok([sa, sm].every(function (p) { return p.d.querySelectorAll('#header_branding img').length === 1; }), 'the site header logo itself is left alone');
   ok([a, m].every(function (p) { var h = p.d.querySelector('#dn26 .dn-hd'); return h.firstElementChild.tagName === 'IMG' && !/\bdn-nologo\b/.test(h.className); }), 'no site logo on the page (other embeds): the card keeps its own logo');
   var hcss = [].map.call(a.d.querySelectorAll('style'), function (s) { return s.textContent; }).join('\n');
@@ -986,8 +986,8 @@ function headerOnly(url) {
   console.log('versions and keys');
   var V = /var V = '([^']+)'/.exec(FOOTER)[1];
   ok(/^\d{4}-\d{2}-\d{2}[a-z]$/.test(V) && V > '2026-11-25b', 'footer.js V bumped (' + V + ')');
-  ok(/VERSION = 'donate-2026 2026-11-27h'/.test(SRC), 'donate-2026.js VERSION 2026-11-27h');
-  ok(V === '2026-12-06g', 'footer.js V 2026-12-06g');
+  ok(/VERSION = 'donate-2026 2026-12-11a'/.test(SRC), 'donate-2026.js VERSION 2026-12-11a');
+  ok(V === '2026-12-11a', 'footer.js V 2026-12-11a');
   var live = fs.readFileSync(path.join(ROOT, 'donate-2026.js'), 'utf8');
   ok(/PUBLISHABLE_KEY: 'pk_live_/.test(live) && !/sk_live_|sk_test_|rk_live_/.test(live), 'only a publishable key in the file, no secret key');
 

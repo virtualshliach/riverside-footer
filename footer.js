@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var SITE = 'riverside-footer';
-  var V = '2026-12-07b';
+  var V = '2026-12-11a';
 
   /* page id (aid) -> project. file: name in this folder.
      cover: background color to hold the page while the project loads (optional).
@@ -33,7 +33,12 @@
     '7643000': { file: 'donate-2026.js', cover: '#ffffff', coverId: 'dn26-cover' },
     /* 2026 Matching Campaign "Give Now" (hidden page): the same donate form, preset to "Annual Matching Campaign".
        No ChabadOne form of its own; gifts go to the Donate 2.0 page's ChabadOne form. */
-    '7642564': { file: 'donate-2026.js', cover: '#ffffff', coverId: 'dn26-cover' }
+    '7642564': { file: 'donate-2026.js', cover: '#ffffff', coverId: 'dn26-cover' },
+    /* 2026 Annual Matching Campaign page (its own ChabadOne form). matching-2026.js draws the campaign page
+       and loads donate-2026.js for the gift form (split payments, donor wall name, anonymous). */
+    '7739262': { file: 'matching-2026.js', cover: '#082739', coverId: 'amc26-cover' },
+    /* Campaign Office (hidden page, not in menus or search): the office's password-protected campaign admin. */
+    '7739373': { file: 'campaign-admin-2026.js', cover: '#ffffff', coverId: 'amca-cover' }
   };
 
   /* domain roots that should load a project without an aid in the URL */

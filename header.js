@@ -13,7 +13,9 @@
     '7553387': { coverId: 'cf26-cover', cover: '#0f2936' },   /* Chanukah Festival 2026 (draft page) */
     '7621668': { coverId: 'ig26-cover', cover: '#042a34' },   /* Ignite Riverside year-end campaign mockup */
     '7643000': { coverId: 'dn26-cover', cover: '#ffffff' },   /* Donate 2.0 (also jewishriverside.com/donation, see PATHS) */
-    '7642564': { coverId: 'dn26-cover', cover: '#ffffff' }    /* 2026 Matching Campaign Give Now (same donate form) */
+    '7642564': { coverId: 'dn26-cover', cover: '#ffffff' },   /* 2026 Matching Campaign Give Now (same donate form) */
+    '7739262': { coverId: 'amc26-cover', cover: '#082739' },  /* 2026 Annual Matching Campaign page (matching-2026.js) */
+    '7739373': { coverId: 'amca-cover', cover: '#ffffff' }    /* Campaign Office, hidden admin page (campaign-admin-2026.js) */
   };
   var HOSTS = { 'chanukahfestival.org': '4949424', '12899.centers.clhosting.org': '4949424' };
   /* ChabadOne short addresses on jewishriverside.com that show a page without its id in the address.

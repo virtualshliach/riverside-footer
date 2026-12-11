@@ -1,0 +1,292 @@
+/* Tests for the Annual Matching Campaign page (7739262): matching-2026.js (the campaign page) and the
+   campaign options in donate-2026.js (split payments, donor wall name, anonymous). Also checks that the
+   regular Donate page (7643000) shows none of the campaign options.
+   Fake Stripe.js, fake Apps Scripts and a fake ChabadOne form. Nothing real is called.
+   Run from the repo root: node tools/test-campaign.js */
+'use strict';
+var fs = require('fs'), path = require('path');
+var jsdom = require('jsdom');
+var JSDOM = jsdom.JSDOM;
+var ROOT = path.join(__dirname, '..');
+var PAGES_BASE = 'https://virtualshliach.github.io/riverside-footer/';
+function testSrc(s) {
+  return s.replace(/ENDPOINT: '[^']*',/, "ENDPOINT: 'https://script.google.com/macros/s/TESTDEPLOY/exec',")
+    .replace(/PUBLISHABLE_KEY: '[^']*',/, "PUBLISHABLE_KEY: 'pk_test_abc',")
+    .replace(/CAMPAIGN_API: '[^']*'/, "CAMPAIGN_API: 'https://script.google.com/macros/s/CAMPAIGN/exec'");
+}
+var DONATE = testSrc(fs.readFileSync(path.join(ROOT, 'donate-2026.js'), 'utf8'));
+var MATCHING = fs.readFileSync(path.join(ROOT, 'matching-2026.js'), 'utf8').replace(/API: '[^']*'/, "API: 'https://script.google.com/macros/s/CAMPAIGN/exec'");
+var HEADER = fs.readFileSync(path.join(ROOT, 'header.js'), 'utf8');
+var FOOTER = fs.readFileSync(path.join(ROOT, 'footer.js'), 'utf8');
+
+var pass = 0, fail = 0;
+function ok(c, m) { if (c) { pass++; console.log('  ok   ' + m); } else { fail++; console.log('  FAIL ' + m); } }
+function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+var CAMP = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7739262/jewish/2026-Annual-Matching-Campaign.htm';
+var DON = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7643000/jewish/Donate-20.htm';
+var FIELDS = [1, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15];
+function coForm(id) {
+  return '<div id="formContainer"><form id="' + id + '" class="userform-form"><ul>' +
+    FIELDS.map(function (i) { return '<li><input id="input_' + i + '" type="text"></li>'; }).join('') +
+    '<li><button id="input_2" type="button">Submit</button></li></ul></form></div>';
+}
+function shell(aid, head, tail) {
+  return '<!doctype html><html><head>' + (head || '') + '</head><body><div id="co_content_container"><div class="clearfix">' +
+    '<div class="article-header"><h1 class="article-header__title">2026 Annual Matching Campaign</h1></div>' + coForm(aid) +
+    '</div></div><script>window.Co = { ArticleId: ' + aid + ' };</script>' + (tail || '') + '</body></html>';
+}
+var STATS = { ok: true, goal: 772000, raised: 1000, donors: 3, match: 2, start: '2026-12-15T10:00:00-08:00', end: '2026-12-17T22:00:00-08:00',
+  matchers: [{ level: 'Partner', names: ['The Gold Family'] }, { level: 'Visionary', names: [] }],
+  wall: [{ n: 'Anonymous', a: 720, k: '' }, { n: 'The Cohen Family', a: 864, k: 'monthly', d: 'In honor of Sam' }] };
+
+function fakes(w, T) {
+  w.HTMLElement.prototype.scrollIntoView = function () {};
+  w.fetch = function (u, o) {
+    var b = o && o.body ? JSON.parse(o.body) : { action: 'GET' };
+    T.posts.push({ url: String(u), body: b });
+    var r = { ok: true };
+    if (/CAMPAIGN/.test(u) && b.action === 'campaignStats') r = STATS;
+    else if (b.action === 'start') r = { ok: true, id: 'pi_T1', clientSecret: 'pi_T1_secret_x', mode: b.mode, features: ['fee', 'address', 'note', 'optin', 'split', 'wall'] };
+    else if (b.action === 'finish') r = { ok: true, status: 'succeeded', receipt: true, method: 'Visa ending 4242' };
+    return Promise.resolve({ json: function () { return Promise.resolve(r); } });
+  };
+  w.Stripe = function () {
+    return {
+      elements: function () { return { fetchUpdates: function () { return Promise.resolve({}); },
+        create: function () { var h = {}; return { on: function (ev, fn) { h[ev] = fn; }, mount: function () { setTimeout(function () { h.ready && h.ready(); }, 5); }, destroy: function () {} }; } }; },
+      confirmPayment: function () { return Promise.resolve({ paymentIntent: { id: 'pi_T1', status: 'succeeded' } }); }
+    };
+  };
+  /* the hidden ChabadOne copy: give it the form and record what was sent */
+  new w.MutationObserver(function (ms) {
+    ms.forEach(function (m) {
+      [].forEach.call(m.addedNodes, function (n) {
+        if (n.tagName !== 'IFRAME') return;
+        setTimeout(function () {
+          var d = n.contentDocument;
+          if (!d.documentElement) d.appendChild(d.createElement('html'));
+          if (!d.body) d.documentElement.appendChild(d.createElement('body'));
+          d.body.innerHTML = coForm('x');
+          d.getElementById('input_2').addEventListener('click', function () {
+            T.co = {};
+            FIELDS.forEach(function (i) { T.co['input_' + i] = d.getElementById('input_' + i).value; });
+          });
+          n.onload && n.onload();
+        }, 10);
+      });
+    });
+  }).observe(w.document.body || w.document, { childList: true, subtree: true });
+}
+function unit(url, aid, scripts) {
+  var dom = new JSDOM(shell(aid), { url: url, runScripts: 'dangerously', pretendToBeVisual: true });
+  var w = dom.window, T = { posts: [], errors: [] };
+  w.console.log = function () {};
+  w.console.error = function () { T.errors.push([].join.call(arguments, ' ')); };
+  w.addEventListener('error', function (e) { T.errors.push(e.message); });
+  fakes(w, T);
+  scripts.forEach(function (src) { var s = w.document.createElement('script'); s.textContent = src; w.document.body.appendChild(s); });
+  return wait(60).then(function () { return { w: w, d: w.document, T: T }; });
+}
+function btn(p, text) { return [].filter.call(p.d.querySelectorAll('#dn26 button'), function (b) { return b.textContent.trim() === text; })[0]; }
+async function details(p) {
+  [['first', 'Test'], ['last', 'Donor'], ['email', 'test@example.com'], ['addr1', '1 Main St'], ['city', 'Riverside'], ['state', 'CA'], ['zip', '92501']]
+    .forEach(function (f) { p.d.getElementById('dn26-' + f[0]).value = f[1]; });
+}
+function startOf(p) { return p.T.posts.filter(function (x) { return x.body.action === 'start'; })[0]; }
+
+/* the whole page: real header.js, footer.js, matching-2026.js and donate-2026.js served from this repo */
+function full(url, aid) {
+  var errors = [], requests = [];
+  class RepoLoader extends jsdom.ResourceLoader {
+    fetch(u) {
+      requests.push(u);
+      if (u.indexOf(PAGES_BASE) === 0) {
+        var rel = decodeURIComponent(u.slice(PAGES_BASE.length).split('?')[0]);
+        var file = path.join(ROOT, rel);
+        if (rel === 'donate-2026.js') return Promise.resolve(Buffer.from(DONATE));
+        if (rel === 'matching-2026.js') return Promise.resolve(Buffer.from(MATCHING));
+        if (file.indexOf(ROOT) === 0 && fs.existsSync(file)) return Promise.resolve(Buffer.from(fs.readFileSync(file, 'utf8')));
+        return Promise.reject(new Error('404 ' + u));
+      }
+      return Promise.resolve(Buffer.from(''));
+    }
+  }
+  var T = { posts: [] };
+  var dom = new JSDOM(shell(aid, '<script src="' + PAGES_BASE + 'header.js"></script>',
+    '<script>window.__before = getComputedStyle(document.body).opacity;</script><script src="' + PAGES_BASE + 'footer.js"></script>'), {
+    url: url, runScripts: 'dangerously', resources: new RepoLoader(), pretendToBeVisual: true,
+    beforeParse: function (w) {
+      w.console.log = function () {};
+      w.console.error = function () { errors.push([].join.call(arguments, ' ')); };
+      w.addEventListener('error', function (e) { errors.push(e.message); });
+      fakes(w, T);
+    }
+  });
+  return wait(900).then(function () { return { w: dom.window, d: dom.window.document, errors: errors, requests: requests, T: T }; });
+}
+
+(async function () {
+  console.log('loader: footer.js and header.js');
+  ok(/'7739262': \{ file: 'matching-2026\.js', cover: '#082739', coverId: 'amc26-cover' \}/.test(FOOTER), 'footer.js loads matching-2026.js on 7739262 (navy cover amc26-cover)');
+  ok(/'7739262': \{ coverId: 'amc26-cover', cover: '#082739' \}/.test(HEADER), 'header.js covers 7739262 the same way');
+  ok(!/7739262/.test(FOOTER.replace(/'7739262': \{ file: 'matching-2026\.js'[^}]*\}/, '').replace(/\/\*[\s\S]*?\*\//g, '')), 'no other footer.js entry for 7739262');
+  var PV = /var V = '([0-9-]+[a-z])'/.exec(FOOTER);
+  ok(/VERSION = 'matching-2026 2026-12-1\d[a-z]'/.test(MATCHING), 'matching-2026.js has a VERSION');
+  ok(!/sk_live_|sk_test_|rk_live_/.test(MATCHING + DONATE), 'no secret keys in the campaign files');
+  ok(!/7-Seventy|7-70|CAMP_ADMIN_PASSWORD\s*[:=]\s*'/.test(fs.readFileSync(path.join(ROOT, 'matching-2026.js'), 'utf8')), 'no admin password in the page code');
+
+  console.log('regular Donate page (7643000) has none of the campaign options');
+  var d1 = await unit(DON, '7643000', [DONATE]);
+  ok(d1.d.getElementById('dn26'), 'Donate form drawn');
+  ok(!d1.d.querySelector('#dn26 .dn-split') && !d1.d.querySelector('#dn26 .dn-splitrow'), 'no Split payments');
+  ok(!d1.d.getElementById('dn26-wall') && !d1.d.getElementById('dn26-anon'), 'no donor wall name or anonymous');
+  ok(d1.d.querySelector('#dn26 .dn-funds'), '"Apply my gift to" still there');
+  ok(btn(d1, '$18') && btn(d1, '$500'), 'its own amounts ($18 ... $500)');
+  btn(d1, '$100').click(); btn(d1, 'Continue').click(); await details(d1);
+  d1.d.querySelector('#dn26 .dn-gold').click(); await wait(80);
+  var s1 = startOf(d1);
+  ok(s1 && s1.body.installments === undefined && s1.body.wall === undefined && s1.body.anon === undefined, 'start sends no installments, wall or anon');
+  d1.d.querySelector('#dn26 .dn-gold').click(); await wait(400);
+  ok(d1.T.co && d1.T.co.input_13 === '' && d1.T.co.input_14 === '' && d1.T.co.input_15 === '', 'ChabadOne copy leaves input_13 to input_15 alone');
+  ok(!d1.T.posts.some(function (x) { return x.body.action === 'campaignPaid'; }), 'the campaign Apps Script is not told');
+  ok(d1.T.errors.length === 0, 'no errors (' + d1.T.errors.join(' | ') + ')');
+
+  console.log('campaign page form (7739262): split payments');
+  var c1 = await unit(CAMP, '7739262', [DONATE]);
+  ok(!c1.d.querySelector('#dn26 .dn-funds'), 'no "Apply my gift to" (every gift goes to the campaign)');
+  ok(btn(c1, '$180') && btn(c1, '$3,600'), 'campaign amounts $180 ... $3,600');
+  var sp = c1.d.querySelector('#dn26 .dn-split');
+  ok(sp && c1.d.querySelector('#dn26 .dn-splitrow').hidden, 'Split button there, payment counts hidden until picked');
+  sp.click();
+  ok(!c1.d.querySelector('#dn26 .dn-splitrow').hidden, 'Split shows 3 / 6 / 10 / 12');
+  c1.d.querySelector('#dn26 .dn-splitrow button[data-n="6"]').click();
+  btn(c1, '$1,800').click();
+  var yl = [].filter.call(c1.d.querySelectorAll('#dn26 *'), function (e) { return /6 monthly payments of \$300/.test(e.textContent) && !e.children.length; })[0];
+  ok(yl && /doubled to \$3,600/.test(yl.textContent), 'shows "$1,800 in 6 monthly payments of $300 · doubled to $3,600"');
+  c1.d.querySelector('#dn26 .dn-chk input, #dn26 input[type=checkbox]').click();
+  var dn = c1.d.querySelector('#dn26 input[placeholder="Full name"]');
+  ok(dn, 'dedication field on the campaign form');
+  dn.value = 'Grandma Ruth';
+  btn(c1, 'Continue').click();
+  ok(c1.d.getElementById('dn26-wall') && c1.d.getElementById('dn26-anon'), 'step 2 has donor wall name and anonymous');
+  await details(c1);
+  c1.d.getElementById('dn26-wall').value = 'The Test Family';
+  c1.d.querySelector('#dn26 .dn-gold').click(); await wait(80);
+  var s2 = startOf(c1);
+  ok(s2 && s2.body.mode === 'monthly' && Number(s2.body.amount) === 300, 'Stripe: a $300 monthly gift (' + (s2 && s2.body.mode + ' ' + s2.body.amount) + ')');
+  ok(s2 && Number(s2.body.installments) === 6, 'installments 6 sent (the Apps Script ends it after 6 payments)');
+  ok(s2 && s2.body.wall === 'The Test Family' && s2.body.anon === false && s2.body.tag === 'matching-2026', 'wall name, anon false and tag matching-2026 sent');
+  ok(/In honor of Grandma Ruth|Grandma Ruth/.test(JSON.stringify(s2 && s2.body)), 'dedication sent');
+  c1.d.querySelector('#dn26 .dn-gold').click(); await wait(500);
+  ok(c1.T.co && /Split - 6 monthly payments of 300(\.00)? \(1800(\.00)? total\)/.test(c1.T.co.input_7), 'ChabadOne Frequency: "' + (c1.T.co && c1.T.co.input_7) + '"');
+  ok(c1.T.co && c1.T.co.input_13 === 'The Test Family' && c1.T.co.input_15 === '6' && /no|^$/i.test(c1.T.co.input_14), 'ChabadOne wall name, installments 6, anonymous no');
+  ok(c1.T.co && /Grandma Ruth/.test(c1.T.co.input_9), 'ChabadOne dedication: "' + (c1.T.co && c1.T.co.input_9) + '"');
+  var cp = c1.T.posts.filter(function (x) { return x.body.action === 'campaignPaid'; })[0];
+  ok(cp && /CAMPAIGN/.test(cp.url) && cp.body.id === 'pi_T1' && cp.body.installments === 6 && cp.body.wall === 'The Test Family', 'campaign Apps Script told: campaignPaid pi_T1, 6 payments, wall name');
+  var th = c1.d.getElementById('dn26').textContent;
+  ok(/6 monthly payments of \$300/.test(th) && /counts as \$3,600/.test(th), 'thank-you: 6 payments of $300, counts as $3,600');
+  ok(c1.T.errors.length === 0, 'no errors (' + c1.T.errors.join(' | ') + ')');
+
+  console.log('campaign page form: anonymous and one-time');
+  var c2 = await unit(CAMP, '7739262', [DONATE]);
+  btn(c2, '$360').click(); btn(c2, 'Continue').click(); await details(c2);
+  c2.d.getElementById('dn26-wall').value = 'Should not be used';
+  c2.d.getElementById('dn26-anon').click();
+  ok(c2.d.getElementById('dn26-wall').disabled, 'anonymous turns off the wall name');
+  c2.d.querySelector('#dn26 .dn-gold').click(); await wait(80);
+  var s3 = startOf(c2);
+  ok(s3 && s3.body.mode !== 'monthly' && Number(s3.body.amount) === 360 && s3.body.anon === true && s3.body.wall === '' && s3.body.installments === undefined, 'one-time $360, anon true, no wall name, no installments');
+  var c3 = await unit(CAMP, '7739262', [DONATE]);
+  c3.d.querySelector('#dn26 .dn-split').click();
+  c3.d.querySelector('#dn26 .dn-splitrow button[data-n="12"]').click();
+  c3.d.getElementById('dn26-other').value = '30';   /* 12 payments of $2.50 */
+  c3.d.getElementById('dn26-other').dispatchEvent(new c3.w.Event('input', { bubbles: true }));
+  btn(c3, 'Continue').click();
+  ok(/at least/.test(c3.d.getElementById('dn26').textContent), 'a split with payments under the minimum is stopped');
+
+  console.log('campaign page (header.js + footer.js + matching-2026.js + donate-2026.js)');
+  var f = await full(CAMP, '7739262');
+  var root = f.d.getElementById('amc26');
+  ok(f.w.__before === '0', 'old page hidden before footer.js runs');
+  ok(root && root.parentNode === f.d.getElementById('co_content_container'), 'campaign page drawn at the top of the content');
+  ok(!f.d.getElementById('amc26-cover') && f.w.getComputedStyle(f.d.body).opacity !== '0', 'cover removed, page visible');
+  ok(f.d.getElementById('dn26') && f.d.getElementById('dn26').parentNode.className === 'am-formslot', 'gift form moved into the "Give" section');
+  ok(f.requests.some(function (u) { return /donate-2026\.js\?v=/.test(u); }), 'matching-2026.js loaded donate-2026.js with the version stamp');
+  var park = f.d.getElementById('formContainer');
+  ok(park && /dn26-park/.test(park.className) && f.w.getComputedStyle(park).display !== 'none', 'ChabadOne form parked off-screen, never display:none');
+  ok(/\$1,000/.test(root.querySelector('.am-raised').textContent) && /\$772,000/.test(root.querySelector('.am-of').textContent), 'progress from the Sheet: $1,000 raised of $772,000');
+  ok(/3/.test(root.querySelector('.am-sub').textContent), 'donor count shown');
+  var lv = [].map.call(root.querySelectorAll('.am-lv h3'), function (h) { return h.firstChild.textContent; });
+  ok(lv.join(',') === 'Partner,Guardian,Builder,Pillar,Founder,Visionary', 'matcher levels in order: ' + lv.join(', '));
+  ok(/The Gold Family/.test(root.querySelector('.am-levels').textContent) && /Coming soon/.test(root.querySelector('.am-levels').textContent), 'matcher names by level, "Coming soon" when empty');
+  ok(/Installment plans available/.test(root.textContent), '"(Installment plans available)" note');
+  ok(!root.querySelector('.am-sec[hidden]') && /The Cohen Family/.test(root.textContent) && /In honor of Sam/.test(root.textContent), 'donor wall with dedication');
+  ok(/1,500\+ Hours of Being There/.test(root.querySelector('.am-impact img').alt) && /2,054\+ UCR Student Engagements/.test(root.querySelector('.am-impact img').alt), 'impact graphic with its words in the alt text');
+  var txt = root.textContent;
+  ok(!/year-end|year end|Pacific|in need|keep our doors open|personal care/i.test(txt + root.innerHTML), 'none of the words Rabbi Fuss asked to avoid');
+  ok(/Building Jewish Life/.test(txt) && /One Light at a Time/.test(txt) && /20-3027497/.test(txt), 'theme and Tax ID on the page');
+  ok(f.errors.length === 0, 'no errors (' + f.errors.join(' | ') + ')');
+
+  console.log('office admin page (7739373)');
+  var ADMIN = fs.readFileSync(path.join(ROOT, 'campaign-admin-2026.js'), 'utf8');
+  ok(/'7739373': \{ file: 'campaign-admin-2026\.js', cover: '#ffffff', coverId: 'amca-cover' \}/.test(FOOTER) &&
+    /'7739373': \{ coverId: 'amca-cover', cover: '#ffffff' \}/.test(HEADER), 'footer.js and header.js list the admin page');
+  ok(!/7-Seventy|7-70|password\s*[:=]\s*'[^']+'/i.test(ADMIN), 'no password in the admin page code');
+  ok(/noindex/.test(ADMIN), 'admin page asks search engines not to index it');
+  var AURL = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7739373/jewish/Campaign-Office.htm';
+  var DATA = { settings: { goal: 772000, start: '2026-12-15T10:00:00-08:00', end: '2026-12-17T22:00:00-08:00', match: 2, months: 12, extra: 0 },
+    totals: { raised: 2000, online: 0, manual: 2000, count: 1, monthly: 0, split: 0 },
+    levels: [['Visionary', 50000], ['Partner', 3600]], methods: ['Check', 'Cash', 'Pledge', 'Other'], schedules: ['One time', 'Monthly', 'Split'],
+    gifts: [{ src: 'Manual', key: 'M1', row: 2, date: '2026-12-11 12:00', day: '2026-12-11', type: 'One time', method: 'Check', payments: 1, amount: 1000, pledge: 1000, counts: 2000, name: 'A B', shown: 'A B', email: '', ded: 'In honor of C' }],
+    matchers: [] };
+  var adom = new JSDOM('<!doctype html><html><head></head><body><div id="co_content_container"><div class="article-header"><h1>Campaign Office</h1></div></div><script>window.Co={ArticleId:7739373};</script></body></html>',
+    { url: AURL, runScripts: 'dangerously', pretendToBeVisual: true });
+  var aw = adom.window, AP = [];
+  aw.console.log = function () {};
+  aw.fetch = function (u, o) {
+    var b = JSON.parse(o.body); AP.push(b);
+    var r = b.pw !== 'right' ? { ok: false, auth: false, error: 'Wrong password.' } : { ok: true, data: DATA };
+    return Promise.resolve({ json: function () { return Promise.resolve(r); } });
+  };
+  aw.open = function (u) { AP.push({ opened: u }); };
+  var as = aw.document.createElement('script'); as.textContent = ADMIN.replace(/var API = '[^']*'/, "var API = 'https://script.google.com/macros/s/CAMPAIGN/exec'"); aw.document.body.appendChild(as);
+  await wait(50);
+  var ad = aw.document;
+  ok(ad.getElementById('amca-pw') && !ad.querySelector('#amca .a-kpis'), 'asks for the password first, shows nothing else');
+  ad.getElementById('amca-pw').value = 'nope'; ad.querySelector('#amca .a-login .a-btn').click(); await wait(50);
+  ok(/Wrong password/.test(ad.getElementById('amca').textContent) && !ad.querySelector('#amca .a-kpis'), 'wrong password: refused by the Apps Script, stays on sign-in');
+  ok(!aw.sessionStorage.getItem('amca-pw'), 'a wrong password is not kept');
+  ad.getElementById('amca-pw').value = 'right'; ad.querySelector('#amca .a-login .a-btn').click(); await wait(50);
+  ok(ad.querySelector('#amca .a-kpis') && /\$2,000/.test(ad.querySelector('#amca .a-kpis').textContent), 'right password: dashboard with totals');
+  var sels = ad.querySelectorAll('#amca .a-card select');
+  var methodSel = sels[0], schedSel = sels[1], dedSel = sels[2];
+  ok([].map.call(methodSel.options, function (o) { return o.value; }).join(',') === 'Card,Check,Cash,Pledge,Other', 'payment methods: card plus the offline ones');
+  function setv(elm, v) { elm.value = v; elm.dispatchEvent(new aw.Event('change', { bubbles: true })); }
+  setv(methodSel, 'Card');
+  ok(/Open the gift form/.test(ad.getElementById('amca').textContent), 'Credit card shows "Open the gift form to charge a card"');
+  [].filter.call(ad.querySelectorAll('#amca button'), function (b) { return /Open the gift form/.test(b.textContent); })[0].click();
+  ok(AP.some(function (x) { return x.opened && /aid\/7739262\/.*#amc26-give$/.test(x.opened); }), 'it opens the campaign gift form (Stripe + ChabadOne + Sheet)');
+  setv(methodSel, 'Check'); setv(schedSel, 'Split');
+  var ins = ad.querySelectorAll('#amca .a-card input.a-in');
+  function byPh(ph) { return [].filter.call(ins, function (i) { return i.placeholder === ph; })[0]; }
+  var txt = [].filter.call(ins, function (i) { return i.type === 'text' && !i.placeholder; });
+  txt[0].value = 'Dan'; txt[1].value = 'Levi';
+  byPh('0.00').value = '250'; byPh('0.00').dispatchEvent(new aw.Event('input', { bubbles: true }));
+  ad.querySelector('#amca input[type=number]').value = '4';
+  setv(dedSel, 'In memory of'); byPh('Name').value = 'Esther Levi';
+  byPh('Name').dispatchEvent(new aw.Event('input', { bubbles: true }));
+  ok(/\$250 × 4 payments = \$1,000 → counts as \$2,000/.test(ad.querySelector('#amca .a-sum').textContent), 'shows how it counts: $250 × 4 = $1,000 → $2,000');
+  [].filter.call(ad.querySelectorAll('#amca button'), function (b) { return b.textContent === 'Add this gift'; })[0].click(); await wait(50);
+  var addG = AP.filter(function (x) { return x.op === 'addGift'; })[0];
+  ok(addG && addG.pw === 'right' && addG.data.method === 'Check' && addG.data.schedule === 'Split' && Number(addG.data.payments) === 4 && addG.data.amount === 250,
+    'addGift: Check, Split × 4, $250 each');
+  ok(addG && addG.data.ded === 'In memory of Esther Levi' && addG.data.first === 'Dan' && addG.data.matched === 'yes', 'addGift carries the dedication, name and matched');
+  ad.querySelector('#amca .a-tab[data-t=gifts]').click();
+  ok(/In honor of C/.test(ad.getElementById('amca').textContent), 'All gifts shows the dedication column');
+  ad.querySelector('#amca .a-tab[data-t=reports]').click();
+  ok(/By day/.test(ad.getElementById('amca').textContent) && /By donor/.test(ad.getElementById('amca').textContent), 'reports by day, method, type and donor');
+
+  console.log('\n' + pass + ' passed, ' + fail + ' failed');
+  process.exit(fail ? 1 : 0);
+})();

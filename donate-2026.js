@@ -71,7 +71,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'donate-2026 2026-11-27h';
+  var VERSION = 'donate-2026 2026-12-11a';
   var MATCH = 'Annual Matching Campaign';
   var MATCH_TAG = 'matching-2026';
   var COVER_ID = 'dn26-cover';
@@ -81,8 +81,14 @@
   var PAGES = {
     '7643000': { key: 'donate', fund: 'General', h2: 'Invest in a Vibrant Jewish Future', intro: 'Every act of goodness and kindness starts a ripple. Yours will touch lives across Riverside and beyond.',
       h1From: /donate 2\.0/i, h1: 'Donate', docTitle: 'Donate', co: '', tag: '' },
-    '7642564': { key: 'matching', fund: MATCH, h2: 'Invest in a Vibrant Jewish Future', intro: 'Give now to our 2026 Annual Matching Campaign. Every act of goodness and kindness starts a ripple. Yours will touch lives across Riverside and beyond.',
-      h1From: /./, h1: '2026 Annual Matching Campaign', docTitle: '2026 Annual Matching Campaign', co: DONATE20, tag: MATCH_TAG }
+    '7642564': { key: 'matching', fund: MATCH, h2: 'Building Jewish Life, One Light at a Time', intro: 'Give now to our 2026 Annual Matching Campaign. Every gift is doubled: one light becomes two.',
+      h1From: /./, h1: '2026 Annual Matching Campaign', docTitle: '2026 Annual Matching Campaign', co: DONATE20, tag: MATCH_TAG },
+    /* Annual Matching Campaign page (Dec 11, 2026): its OWN ChabadOne form (fields input_1 ... input_15). matching-2026.js draws
+       the campaign page and shows this form in its "Give today" section. campaign: split payments, donor wall name, anonymous,
+       the fund fixed to the campaign, larger amounts. */
+    '7739262': { key: 'campaign', campaign: true, fund: MATCH, h2: 'Give today. Your gift is doubled.',
+      intro: 'One light becomes two. Every gift to our Annual Matching Campaign is matched.', h1From: /./, h1: 'Annual Matching Campaign', docTitle: 'Annual Matching Campaign',
+      co: '', tag: MATCH_TAG, amounts: [180, 360, 500, 1000, 1800, 3600], splits: [3, 6, 10, 12] }
   };
   /* ChabadOne short addresses on jewishriverside.com with no page id in them. Same list as header.js and footer.js. */
   var PATHS = { '/donation': '7643000' };
@@ -166,7 +172,12 @@
       ['ZA', 'South Africa'], ['RU', 'Russia'], ['UA', 'Ukraine'], ['IT', 'Italy'], ['ES', 'Spain'], ['NZ', 'New Zealand'], ['IN', 'India']],
     /* ChabadOne form fields on page 7643000 (read from the live page, Nov 25 2026) */
     CO: { first: 'input_1', last: 'input_3', email: 'input_4', phone: 'input_5', amount: 'input_6', frequency: 'input_7',
-      fund: 'input_8', dedication: 'input_9', method: 'input_10', stripeId: 'input_11', status: 'input_12', submit: 'input_2' }
+      fund: 'input_8', dedication: 'input_9', method: 'input_10', stripeId: 'input_11', status: 'input_12', submit: 'input_2',
+      /* only on the campaign page's form (7739262, read from the live page Dec 11, 2026) */
+      wall: 'input_13', anon: 'input_14', installments: 'input_15' },
+    /* the campaign's own Apps Script (Sheet "Annual Matching Campaign 2026"): told about each campaign gift right away,
+       with the donor wall name, anonymous and split payments. Empty: not told (its 5-minute sync still finds the gift). */
+    CAMPAIGN_API: 'https://script.google.com/macros/s/AKfycbx3Z5vbbWZe9Up8Mqhmb6VO43123zp5NSJ612cavhiTP1mqftf-0gAnmUvhUx-4njA/exec'
   };
 
   var PV = window.CFDONATE_PREVIEW || null;     /* Claude preview only: { demo: true } */
@@ -207,6 +218,14 @@
   var SITE_LOGO = '#header_branding .site-logo-wrapper img, #header_branding img, .site-logo-wrapper img';
 
   /* ---------- styles ---------- */
+  function cssCampaign() {
+    return '#dn26 .dn-seg3 button{flex:1 1 0;white-space:nowrap}' +
+      '#dn26 .dn-splitrow[hidden]{display:none}#dn26 .dn-seg button.dn-split::before{content:none}' +
+      '@media (max-width:480px){#dn26 .dn-seg3 .dn-wide{display:none}#dn26 .dn-seg3 button{padding-left:6px;padding-right:6px}}' +
+      '#dn26 .dn-splitrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 4px;font-size:14px;color:#4a5d64}' +
+      '#dn26 .dn-splitrow .dn-chip{min-width:52px;padding:8px 12px}' +
+      '#dn26 .dn-wallbox{margin-top:16px}#dn26 .dn-doubled{font-weight:700;color:#9a6b2f}';
+  }
   function css() {
     if (document.getElementById('dn26-css')) return;
     if (!document.getElementById('dn26-fonts')) {
@@ -446,7 +465,7 @@
     ];
     var st = document.createElement('style');
     st.id = 'dn26-css';
-    st.textContent = rules.join('\n');
+    st.textContent = rules.join('\n') + (PAGE.campaign ? '\n' + cssCampaign() : '');
     (document.head || document.documentElement).appendChild(st);
   }
 
@@ -470,6 +489,18 @@
     return fetch(CFG.ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), redirect: 'follow' })
       .then(function (r) { return r.json(); });
   }
+  /* campaign page: tell the campaign's own Apps Script about the gift (donor wall name, anonymous, split payments) */
+  function campaignPaid(g, tries) {
+    tries = tries || 0;
+    if (!CFG.CAMPAIGN_API || DEMO || !g || !/^pi_/.test(g.id || '')) return Promise.resolve(null);
+    if (window.CFCampaign && window.CFCampaign.paid) { try { window.CFCampaign.paid(g); } catch (e) {} }
+    return fetch(CFG.CAMPAIGN_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
+      body: JSON.stringify({ action: 'campaignPaid', id: g.id, wall: g.wall || '', anon: !!g.anon, installments: g.split || '' }) })
+      .then(function (r) { return r.json(); }, function (e) {
+        if (tries < 2) return new Promise(function (res) { setTimeout(res, 3000); }).then(function () { return campaignPaid(g, tries + 1); });
+        log('campaign not told about ' + g.id + ' (its sync will find it): ' + e); return null;
+      });
+  }
   function finish(id, tries) {
     tries = tries || 0;
     return api({ action: 'finish', id: id }).then(function (r) { return r; }, function (e) {
@@ -483,10 +514,14 @@
   function coValues(g, method, status) {
     return {
       first: g.first, last: g.last, email: g.email, phone: g.phone || '',
-      amount: Number(g.amount).toFixed(2), frequency: g.monthly ? 'Monthly' : 'One-time', fund: g.fund || 'General',
+      amount: Number(g.amount).toFixed(2),
+      frequency: g.split ? 'Split - ' + g.split + ' monthly payments of ' + Number(g.amount).toFixed(2) + ' (' + Number(g.pledge).toFixed(2) + ' total)' : g.monthly ? 'Monthly' : 'One-time',
+      fund: g.fund || 'General',
       dedication: [g.ded && g.dedname ? (g.ded === 'memory' ? 'In memory of ' : 'In honor of ') + g.dedname + (g.tr && g.tr.email ? '. eCard to ' + g.tr.email : '') : '',
         kidText(g.kiddush), g.note ? 'Note: ' + g.note : '', g.fee > 0 ? 'Fee covered: ' + Number(g.fee).toFixed(2) : ''].filter(Boolean).join('. '),
-      method: method || '', stripeId: g.id, status: status
+      method: method || '', stripeId: g.id, status: status,
+      wall: PAGE.campaign ? (g.wall || '') : undefined, anon: PAGE.campaign ? (g.anon ? 'Yes' : 'No') : undefined,
+      installments: PAGE.campaign ? (g.split ? String(g.split) : '') : undefined
     };
   }
   /* "Kiddush Sponsor ($500). Shabbat / in honor of: ..." (only the parts present), the same words as the Apps Script's CRM memo */
@@ -539,7 +574,7 @@
             if (++tries > 40) return end(false, 'form not found');
             return setTimeout(fill, 250);
           }
-          for (var k in vals) setField(d, CFG.CO[k], vals[k]);
+          for (var k in vals) if (vals[k] !== undefined) setField(d, CFG.CO[k], vals[k]);
           /* if the fund field is a list without this choice: General there, and the real fund in the dedication field */
           var ff = d.getElementById(CFG.CO.fund);
           if (ff && vals.fund && String(ff.value) !== String(vals.fund)) {
@@ -590,7 +625,10 @@
 
   function build(host) {
     css();
-    var st = { step: 1, amount: 0, monthly: false, fund: 'General', ded: '', busy: false, sig: '', start: null, attempt: '', feeOn: false, pm: 'card' };
+    var st = { step: 1, amount: 0, monthly: false, split: 0, fund: 'General', ded: '', busy: false, sig: '', start: null, attempt: '', feeOn: false, pm: 'card' };
+    var CAMPAIGN = !!PAGE.campaign;
+    /* split payments (campaign page): st.amount is the whole gift; each monthly payment is inst() */
+    function inst() { return st.split ? Math.round(st.amount / st.split * 100) / 100 : st.amount; }
     var root = el('div'); root.id = 'dn26';
     var card = el('div', 'dn-card');
 
@@ -618,21 +656,56 @@
     var bOnce = el('button', 'on', 'One time'); bOnce.type = 'button';
     var bMon = el('button', 'dn-mon', 'Monthly'); bMon.type = 'button';
     add(seg, bOnce, bMon);
+    /* campaign: "Split payments", then how many (each a monthly payment that stops on its own after the last one) */
+    var bSplit = null, splitRow = null, splitBtns = [];
+    if (CAMPAIGN) {
+      bSplit = el('button', 'dn-mon dn-split', 'Split'); bSplit.type = 'button'; bSplit.setAttribute('aria-pressed', 'false');
+      bSplit.appendChild(el('span', 'dn-wide', ' payments'));
+      seg.appendChild(bSplit); seg.className = 'dn-seg dn-seg3';
+      splitRow = el('div', 'dn-splitrow'); splitRow.hidden = true;
+      splitRow.appendChild(el('span', null, 'Split into'));
+      (PAGE.splits || [3, 6, 10, 12]).forEach(function (n) {
+        var b = el('button', 'dn-chip', String(n)); b.type = 'button'; b.setAttribute('data-n', String(n));
+        b.addEventListener('click', function () { st.split = n; paintSplit(); sumLine(); });
+        splitBtns.push(b); splitRow.appendChild(b);
+      });
+      splitRow.appendChild(el('span', null, 'monthly payments'));
+    }
+    function paintSplit() {
+      if (!CAMPAIGN) return;
+      var on = st.split > 0;
+      bSplit.className = on ? 'dn-mon dn-split on' : 'dn-mon dn-split'; bSplit.setAttribute('aria-pressed', on ? 'true' : 'false');
+      splitRow.hidden = !on;
+      splitBtns.forEach(function (b) { b.className = 'dn-chip' + (Number(b.getAttribute('data-n')) === st.split ? ' on' : ''); });
+    }
     var mNote = el('p', 'dn-mnote', 'A monthly gift helps us plan for the future. You can change or stop it any time.');
     mNote.style.display = 'none';
     bOnce.setAttribute('aria-pressed', 'true'); bMon.setAttribute('aria-pressed', 'false');
     /* monthly with an amount: "$36/month = $432 a year of impact" (live with Other amount) */
     var yearly = el('p', 'dn-yearly'); yearly.id = 'dn26-yearly'; yearly.setAttribute('aria-live', 'polite');
     function yearLine() {
-      yearly.textContent = st.monthly && st.amount > 0 ? money(st.amount) + '/month = ' + money(Math.round(st.amount * 1200) / 100) + ' a year of\u00a0impact' : '';   /* no lone last word */
+      if (st.split && st.amount > 0) {
+        yearly.textContent = money(st.amount) + ' in ' + st.split + ' monthly payments of ' + money(inst()) + (CAMPAIGN ? ' \u00b7 doubled to\u00a0' + money(Math.round(inst() * st.split * 200) / 100) : '');
+        return;
+      }
+      yearly.textContent = st.monthly && st.amount > 0 ? money(st.amount) + '/month = ' + money(Math.round(st.amount * 1200) / 100) + ' a year of\u00a0impact' +
+        (CAMPAIGN ? ', doubled to\u00a0' + money(Math.round(st.amount * 2400) / 100) : '') : '';   /* no lone last word */
     }
     function setMonthly(on) {
       st.monthly = on; bOnce.className = on ? '' : 'on'; bMon.className = on ? 'dn-mon on' : 'dn-mon';
       bOnce.setAttribute('aria-pressed', on ? 'false' : 'true'); bMon.setAttribute('aria-pressed', on ? 'true' : 'false');
       mNote.style.display = on ? '' : 'none'; sumLine();
     }
-    bOnce.addEventListener('click', function () { setMonthly(false); });
-    bMon.addEventListener('click', function () { setMonthly(true); });
+    /* one time, monthly or (campaign) split: a split gift is a monthly subscription with a set number of payments */
+    function setSchedule(k) {
+      st.split = k === 'split' ? (st.split || (PAGE.splits || [12])[PAGE.splits ? PAGE.splits.length - 1 : 0]) : 0;
+      setMonthly(k !== 'once');
+      if (k === 'split') { bMon.className = 'dn-mon'; bMon.setAttribute('aria-pressed', 'false'); mNote.style.display = 'none'; }
+      paintSplit(); sumLine();
+    }
+    bOnce.addEventListener('click', function () { setSchedule('once'); });
+    bMon.addEventListener('click', function () { setSchedule('monthly'); });
+    if (bSplit) bSplit.addEventListener('click', function () { setSchedule('split'); });
 
     var chips = el('div', 'dn-chips');
     var other = document.createElement('input');
@@ -645,7 +718,7 @@
       kidSync();
       sumLine();
     }
-    CFG.AMOUNTS.forEach(function (a) {
+    (PAGE.amounts || CFG.AMOUNTS).forEach(function (a) {
       var b = el('button', 'dn-chip', money(a)); b.type = 'button';
       b.addEventListener('click', function () { pickAmt(a, b); });
       chips.appendChild(b);
@@ -813,7 +886,9 @@
       if (dedChk.checked) setTimeout(function () { try { dedName.focus(); } catch (e) {} }, 30);
     });
 
-    add(p1, el('h3', null, 'Choose your gift'), seg, chips, otherW, yearly, mNote,
+    /* campaign: every gift goes to the campaign, so no "Apply my gift to" */
+    if (CAMPAIGN) add(p1, el('h3', null, 'Choose your gift'), seg, splitRow, chips, otherW, yearly, mNote, chkW, dedBox);
+    else add(p1, el('h3', null, 'Choose your gift'), seg, chips, otherW, yearly, mNote,
       el('h3', 'dn-sp', 'Apply my gift to'), funds, kidBox,
       chkW, dedBox);
 
@@ -868,7 +943,18 @@
     /* "Send me the weekly newsletter": stored only; the office adds people by hand */
     var optin = document.createElement('input'); optin.type = 'checkbox'; optin.id = 'dn26-optin';
     var optW = add(el('label', 'dn-opt'), optin, el('span', null, 'Send me the weekly newsletter')); optW.setAttribute('for', optin.id);
-    add(p2, el('h3', null, 'Your details'), grid, el('h4', 'dn-sub', 'Billing address'), agrid, noteW, optW, trap,
+    /* campaign: how the gift shows on the donor wall */
+    var wallIn = null, anonChk = null, wallBox = null;
+    if (CAMPAIGN) {
+      wallIn = document.createElement('input'); wallIn.type = 'text'; wallIn.className = 'dn-in'; wallIn.id = 'dn26-wall';
+      wallIn.maxLength = 80; wallIn.autocomplete = 'off'; wallIn.placeholder = 'e.g. The Cohen Family (leave empty to use your name)';
+      var wallW = add(el('label', 'dn-fld'), el('span', null, 'Name on the donor wall (optional)'), wallIn); wallW.setAttribute('for', wallIn.id);
+      anonChk = document.createElement('input'); anonChk.type = 'checkbox'; anonChk.id = 'dn26-anon';
+      var anonW = add(el('label', 'dn-opt'), anonChk, el('span', null, 'Give anonymously (show “Anonymous” on the donor wall)')); anonW.setAttribute('for', anonChk.id);
+      anonChk.addEventListener('change', function () { wallIn.disabled = anonChk.checked; wallW.style.opacity = anonChk.checked ? '.5' : ''; });
+      wallBox = add(el('div', 'dn-wallbox'), el('h4', 'dn-sub', 'Donor wall'), wallW, anonW);
+    }
+    add(p2, el('h3', null, 'Your details'), grid, el('h4', 'dn-sub', 'Billing address'), agrid, wallBox, noteW, optW, trap,
       el('p', 'dn-secure', 'We’ll email your confirmation and tax receipt to this address.'));
     function v(k) { return String(inputs[k].el.value || '').trim(); }
 
@@ -906,7 +992,7 @@
     add(root, card, foot);
     host.parentNode.insertBefore(root, host);
 
-    function giftLine() { return st.amount > 0 ? money(st.amount) + (st.monthly ? ' / month' : '') : ''; }
+    function giftLine() { return st.amount > 0 ? (st.split ? money(st.amount) + ' (' + st.split + ' × ' + money(inst()) + ')' : money(st.amount) + (st.monthly ? ' / month' : '')) : ''; }
     /* the fee for this gift: monthly uses the card rate; one-time follows the method picked in Stripe's box */
     function feeFor(amount, bank) {
       var F = CFG.FEE;
@@ -915,13 +1001,13 @@
       return Math.round(amount * F.CARD_PCT + F.CARD_FIXED * 100) / 100;
     }
     function feeOffered() { return !!(st.start && st.start.features && st.start.features.indexOf('fee') > -1); }
-    function feeWanted() { return st.feeOn ? feeFor(st.amount, !st.monthly && st.pm === 'us_bank_account') : 0; }
+    function feeWanted() { return st.feeOn ? feeFor(inst(), !st.monthly && st.pm === 'us_bank_account') : 0; }
     function totalLine() {
-      var t = st.amount + (feeOffered() || st.monthly ? feeWanted() : 0);
-      return t > 0 ? money(Math.round(t * 100) / 100) + (st.monthly ? ' / month' : '') : '';
+      var t = inst() + (feeOffered() || st.monthly ? feeWanted() : 0);
+      return t > 0 ? money(Math.round(t * 100) / 100) + (st.split ? ' today' : st.monthly ? ' / month' : '') : '';
     }
     function feeLine() {
-      var f = feeFor(st.amount, !st.monthly && st.pm === 'us_bank_account');
+      var f = feeFor(inst(), !st.monthly && st.pm === 'us_bank_account');
       feeT.textContent = 'Add ' + money(f) + (st.monthly ? ' a month' : '') + ' to cover processing\u00a0fees';
       feeW.className = 'dn-fee' + (st.feeOn ? ' on' : '');
     }
@@ -933,11 +1019,12 @@
       feeLine();
       var t = giftLine() + (st.fund && st.fund !== 'General' ? ' · ' + fundLabel(st.fund) : '');
       if (st.ded && v2('dedname')) t += ' · ' + (st.ded === 'memory' ? 'In memory of ' : 'In honor of ') + v2('dedname');
-      mon3.hidden = !st.monthly;
+      mon3.hidden = !st.monthly || !!st.split;
       if (st.monthly && st.amount > 0) {
         /* monthly: "$36 every month, starting today" on its own line, then the fund and dedication */
         var extra = t.slice(giftLine().length).replace(/^ · /, '');
-        sum3.textContent = money(st.amount) + ' every month, starting\u00a0today';
+        sum3.textContent = st.split ? money(inst()) + ' a month for ' + st.split + ' months (' + money(st.amount) + '), starting\u00a0today'
+          : money(st.amount) + ' every month, starting\u00a0today';
         if (extra) sum3.appendChild(el('span', 'dn-sum3x', ' ' + extra));
       } else sum3.textContent = t;
       if (st.feeOn && feeOffered() && st.amount > 0) {
@@ -969,6 +1056,7 @@
       if (!(st.amount > 0)) return 'Please choose an amount.';
       if (st.amount < CFG.MIN) return 'The smallest gift is ' + money(CFG.MIN) + '.';
       if (st.amount > CFG.MAX) return 'For gifts over ' + money(CFG.MAX) + ', please call us at ' + CFG.PHONE + '.';
+      if (st.split && inst() < CFG.MIN) return 'Each payment needs to be at least ' + money(CFG.MIN) + '. Please choose fewer payments.';
       if (st.ded && !v2()) { dedName.focus(); return 'Please enter the name for your dedication.'; }
       var tv = trVal();
       if (tv && !tv.email) { trE[1].focus(); return 'Please enter their email address, so we can send the card.'; }
@@ -1001,7 +1089,9 @@
       return { line1: v('addr1'), line2: v('addr2'), city: v('city'), state: v('state'), zip: v('zip'), country: country.value || 'US' };
     }
     function gift() {
-      return { amount: st.amount, monthly: st.monthly, fund: st.fund, ded: st.ded, dedname: st.ded ? v2() : '', tr: trVal(),
+      return { amount: inst(), monthly: st.monthly, split: st.split || 0, pledge: st.split ? Math.round(inst() * st.split * 100) / 100 : st.amount,
+        wall: CAMPAIGN && !anonChk.checked ? String(wallIn.value || '').replace(/\s+/g, ' ').trim().slice(0, 80) : '', anon: CAMPAIGN && !!anonChk.checked,
+        fund: CAMPAIGN ? MATCH : st.fund, ded: st.ded, dedname: st.ded ? v2() : '', tr: trVal(),
         first: v('first'), last: v('last'), email: v('email'), phone: v('phone'), addr: addr(),
         note: String(note.value || '').replace(/\s+/g, ' ').trim().slice(0, CFG.NOTE_MAX), optin: !!optin.checked, fee: feeWanted(), kiddush: kidVal() };
     }
@@ -1011,7 +1101,7 @@
       var g = gift();
       var sig = [g.amount, g.monthly ? 'm' : 'o', g.fund, g.ded, g.dedname, g.first, g.last, g.email, g.phone, g.tr ? [g.tr.email, g.tr.name, g.tr.msg].join('/') : '',
         [g.addr.line1, g.addr.line2, g.addr.city, g.addr.state, g.addr.zip, g.addr.country].join('/'), g.note, g.optin ? 1 : 0, g.monthly ? g.fee : '',
-        g.kiddush ? g.kiddush.tier + '/' + g.kiddush.note : ''].join('|');
+        g.kiddush ? g.kiddush.tier + '/' + g.kiddush.note : '', g.split, g.wall, g.anon ? 1 : 0].join('|');
       if (st.start && st.sig === sig && (pe || DEMO)) { show(3); return; }
       if (st.sig !== sig) st.attempt = rid();
       peHost.innerHTML = '';
@@ -1027,6 +1117,7 @@
         optin: g.optin, fee: g.monthly ? g.fee : 0,
         page: location.href.split('#')[0].slice(0, 300) };
       if (ff.tag) req.tag = ff.tag;
+      if (CAMPAIGN) { req.tag = MATCH_TAG; req.wall = g.wall; req.anon = g.anon; if (g.split) req.installments = g.split; }
       if (g.kiddush) { req.kiddush_tier = g.kiddush.tier; req.kiddush_note = g.kiddush.note; }
       /* tribute eCard: only when "Let them know" is on (the live Apps Script ignores these fields) */
       if (g.tr) { req.tribute_email = g.tr.email; req.tribute_name = g.tr.name; req.tribute_msg = g.tr.msg; }
@@ -1142,18 +1233,21 @@
         el('h3', null, 'Thank you' + (g.first ? ', ' + g.first : '') + '!'),
         el('p', null, bank
           ? 'Your gift of ' + amt + dedTxt + ' is on its way. Bank payments take up to ' + CFG.BANK_DAYS + ' to clear.'
-          : (g.monthly ? 'Your monthly gift of ' + money(g.amount) + dedTxt + ' is set up.' : 'Your gift of ' + amt + dedTxt + ' has been received.')),
+          : (g.split ? 'Your gift of ' + money(g.pledge) + dedTxt + ' is set up: ' + g.split + ' monthly payments of ' + money(g.amount) + ', starting today.'
+            : g.monthly ? 'Your monthly gift of ' + money(g.amount) + dedTxt + ' is set up.' : 'Your gift of ' + amt + dedTxt + ' has been received.')),
         el('p', null, bank
           ? 'Your bank payment is processing. A confirmation has been emailed to you.'
           : 'A confirmation has been emailed to you.'));
+      if (CAMPAIGN) p4.appendChild(el('p', 'dn-doubled', 'Thanks to our matchers, your gift is doubled: it counts as ' +
+        money(Math.round((g.split ? g.pledge : g.monthly ? g.amount * 12 : g.amount) * 200) / 100) + ' toward the\u00a0campaign.'));
       if (g.fee > 0) p4.appendChild(el('p', null, 'Thank you for also covering the ' + money(g.fee) + ' processing fee' + (g.monthly ? ' each month.' : '.')));
       if (g.tr && g.tr.email) {
         var who = g.tr.name || g.tr.email;
         p4.appendChild(el('p', 'dn-trdone', bank ? 'Your card to ' + who + ' will be emailed once your bank payment\u00a0clears.' : 'We’re emailing your card to ' + who + '.'));
       }
-      var homeA = el('a', 'dn-btn dn-gold', 'Back to JewishRiverside.com'); homeA.href = '/';
+      var homeA = el('a', 'dn-btn dn-gold', CAMPAIGN ? 'Back to the campaign' : 'Back to JewishRiverside.com'); homeA.href = CAMPAIGN ? location.pathname : '/';
       /* "Make it monthly": once per session, only after a one-time gift we have the full details for */
-      if (!g.monthly && g.first && g.email && g.amount > 0 && !sget(CFG.MM_KEY)) {
+      if (!CAMPAIGN && !g.monthly && g.first && g.email && g.amount > 0 && !sget(CFG.MM_KEY)) {
         sset(CFG.MM_KEY);
         var mm = el('div', 'dn-mm'); mm.id = 'dn26-mm';
         mm.setAttribute('role', 'region'); mm.setAttribute('aria-label', 'Make it monthly');
@@ -1191,6 +1285,7 @@
       try { sessionStorage.setItem(CFG.GAVE_KEY, '1'); } catch (e) {}
       if (nudge) nudge.close();
       thanks(pi.status, g);
+      if (CAMPAIGN) campaignPaid(g);
       var status = pi.status === 'processing' ? 'Processing (bank payment)' : 'Paid';
       finish(pi.id).then(function (r) {
         var method = (r && r.method) || (pi.status === 'processing' ? 'Bank account' : 'Online payment');
