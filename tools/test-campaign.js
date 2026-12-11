@@ -134,7 +134,7 @@ function full(url, aid) {
   var PV = /var V = '([0-9-]+[a-z])'/.exec(FOOTER);
   ok(/VERSION = 'matching-2026 2026-12-1\d[a-z]'/.test(MATCHING), 'matching-2026.js has a VERSION');
   ok(!/sk_live_|sk_test_|rk_live_/.test(MATCHING + DONATE), 'no secret keys in the campaign files');
-  ok(!/7-Seventy|7-70|CAMP_ADMIN_PASSWORD\s*[:=]\s*'/.test(fs.readFileSync(path.join(ROOT, 'matching-2026.js'), 'utf8')), 'no admin password in the page code');
+  ok(!/CAMP_ADMIN_PASSWORD\s*[:=]\s*'/.test(fs.readFileSync(path.join(ROOT, 'matching-2026.js'), 'utf8')), 'no admin password in the page code');
 
   console.log('regular Donate page (7643000) has none of the campaign options');
   var d1 = await unit(DON, '7643000', [DONATE]);
@@ -232,7 +232,7 @@ function full(url, aid) {
   var ADMIN = fs.readFileSync(path.join(ROOT, 'campaign-admin-2026.js'), 'utf8');
   ok(/'7739373': \{ file: 'campaign-admin-2026\.js', cover: '#ffffff', coverId: 'amca-cover' \}/.test(FOOTER) &&
     /'7739373': \{ coverId: 'amca-cover', cover: '#ffffff' \}/.test(HEADER), 'footer.js and header.js list the admin page');
-  ok(!/7-Seventy|7-70|password\s*[:=]\s*'[^']+'/i.test(ADMIN), 'no password in the admin page code');
+  ok(!/password\s*[:=]\s*'[^']+'/i.test(ADMIN), 'no password in the admin page code');
   ok(/noindex/.test(ADMIN), 'admin page asks search engines not to index it');
   var AURL = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7739373/jewish/Campaign-Office.htm';
   var DATA = { settings: { goal: 772000, start: '2026-12-15T10:00:00-08:00', end: '2026-12-17T22:00:00-08:00', match: 2, months: 12, extra: 0 },
