@@ -2,26 +2,37 @@
    "Building Jewish Life, One Light at a Time". 60 hours: Tuesday Dec 15, 10 AM to Thursday Dec 17, 10 PM.
 
    Loaded by footer.js (PAGES '7739262'), the campaign's own ChabadOne Web Form page.
-   This file draws the campaign page (banner, progress, countdown, impact, matchers, donor wall) and
-   loads donate-2026.js, which draws the gift form (Stripe + this page's own ChabadOne form) and parks
-   the ChabadOne form off-screen. The gift form is moved into the "Give" section here.
+   Layout and style follow Yudell's original campaign mockup (ignite/index.html): banner with the
+   countdown, teal progress bar with Donate Now, matchers, donor wall, why it matters, giving levels,
+   share, footer, a sticky bar, and the gift form in a branded pop-up. Teams are left out.
+   Content is Rabbi Fuss's (Dec 11 email): theme, dates, $772,000, impact numbers and graphic,
+   matcher levels. The banner is his "#1 Menorah Glow" photo with him and the menorah cut out over a
+   designed backdrop (the pop-out style he pointed to).
 
-   Numbers come from the campaign's own Apps Script (Sheet "Annual Matching Campaign 2026", admin-assist
-   account): POST { action: 'campaignStats' } -> goal, raised (already doubled), donors, matchers by level, donor wall.
-   Dates and goal are set in that Sheet's "Campaign Settings" tab (or on the admin page); the values here
-   are only used when the Sheet can't be reached.
+   The site's own header, menus and footer are hidden on this page; the ChabadOne form is only parked
+   off-screen by donate-2026.js (never display:none). donate-2026.js draws the gift form (Stripe + this
+   page's ChabadOne form; split payments, donor wall name, anonymous), and this file moves it into the pop-up.
 
-   Tone (Rabbi Fuss, Dec 11): "Annual Matching Campaign" (never "year-end"), "our community",
+   Numbers come from the campaign's Apps Script (Sheet "Annual Matching Campaign 2026", admin-assist
+   account): POST { action: 'campaignStats' } -> goal, raised (already doubled), donors, matchers by
+   level, donor wall. Never GET ?c=...: Apps Script reserves the parameter name "c".
+
+   Tone (Rabbi Fuss): "Annual Matching Campaign" (never "year-end"), "our community",
    "Hours of Being There", "college students". No time-zone names. */
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-11a';
+  var VERSION = 'matching-2026 2026-12-13a';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
   var CFG = {
-    /* the campaign's Apps Script web app ("Annual Matching Campaign 2026" project, deployed Dec 11, 2026) */
+    /* banner photos (Riverside community members), shown in turn every 7 seconds */
+    CUTS: [
+      { src: 'campaign/hero-elders.webp', cls: 'elders', w: 1632, h: 1104, alt: 'Three smiling women at the Chabad Jewish Community Center Rosh Hashana dinner' },
+      { src: 'campaign/hero-young.webp', cls: 'young', w: 1195, h: 715, alt: 'Young adults holding a smiling toddler at a Chabad Jewish Community Center event' }
+    ],
+    /* the campaign's Apps Script web app (bound to the "Annual Matching Campaign 2026" Sheet) */
     API: 'https://script.google.com/macros/s/AKfycbx3Z5vbbWZe9Up8Mqhmb6VO43123zp5NSJ612cavhiTP1mqftf-0gAnmUvhUx-4njA/exec',
     GOAL: 772000,
     START: '2026-12-15T10:00:00-08:00',
@@ -33,7 +44,9 @@
     TAX_ID: '20-3027497',
     LEVELS: [['Partner', 3600, false], ['Guardian', 5000, false], ['Builder', 10000, false],
       ['Pillar', 18000, false], ['Founder', 25000, false], ['Visionary', 50000, true]],
-    WALL_PAGE: 30
+    /* giving levels: amount, and the split shown under it */
+    TIERS: [[3600, 12], [1800, 12], [1000, 10], [500, 10], [360, 12], [180, 6]],
+    WALL_PAGE: 12
   };
 
   /* Claude preview only: window.AMC26_PREVIEW = { stats: {...}, now: 'ISO' } */
@@ -67,254 +80,478 @@
   function add(p) { for (var i = 1; i < arguments.length; i++) if (arguments[i]) p.appendChild(arguments[i]); return p; }
   function money(n) { return '$' + Math.round(Number(n) || 0).toLocaleString('en-US'); }
   function log(m) { if (window.console) console.log('[' + VERSION + '] ' + m); }
-  function now() { return PV && PV.now ? new Date(PV.now).getTime() + (Date.now() - T0) : Date.now(); }
   var T0 = Date.now();
+  function now() { return PV && PV.now ? new Date(PV.now).getTime() + (Date.now() - T0) : Date.now(); }
+  function initials(n) {
+    var w = String(n || '').replace(/^(the|in memory of|in honor of)\s+/i, '').split(/\s+/).filter(function (x) { return /^[A-Za-z]/.test(x) && !/^(and|&|family|of|mr\.?|mrs\.?|dr\.?)$/i.test(x); });
+    return ((w[0] || '?').charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase();
+  }
+  function ago(t) {
+    var m = Math.max(0, Math.round((now() - t) / 60000));
+    if (m < 2) return 'just now';
+    if (m < 60) return m + ' min ago';
+    var h = Math.round(m / 60);
+    if (h < 24) return h + (h === 1 ? ' hr ago' : ' hrs ago');
+    var d = Math.round(h / 24);
+    return d + (d === 1 ? ' day ago' : ' days ago');
+  }
 
   var S = { goal: CFG.GOAL, raised: null, donors: null, start: CFG.START, end: CFG.END, match: CFG.MATCH, matchers: null, wall: [] };
 
-  /* ---------- styles ---------- */
-  var NAVY = '#082739', DEEP = '#061d2b', TEAL = '#0a4356', GOLD = '#e8b863', GOLD2 = '#d4a64c', CREAM = '#faf5ea', INK = '#14303d', MUTE = '#5c7480';
-  var FONT = '"Montserrat","Helvetica Neue",Arial,sans-serif';
+  /* ---------- styles (the mockup's palette and type) ---------- */
+  var C = { teal: '#0a5769', tealD: '#063b48', tealDD: '#042a34', tealL: '#e6f0f2', gold: '#b08141', goldL: '#e2b866', goldLL: '#f7e2b0',
+    cream: '#fbf6ee', ink: '#1d2a2f', muted: '#5d6b70', line: '#e3e7e8' };
   function css() {
     if (document.getElementById('amc26-css')) return;
     if (!document.getElementById('amc26-fonts')) {
       var l = document.createElement('link'); l.id = 'amc26-fonts'; l.rel = 'stylesheet';
-      l.href = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800' + String.fromCharCode(38) + 'display=swap';
+      l.href = 'https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800;900' + String.fromCharCode(38) +
+        'family=Frank+Ruhl+Libre:wght@500;700' + String.fromCharCode(38) + 'display=swap';
       (document.head || document.documentElement).appendChild(l);
     }
     var R = '#amc26 ';
     var rules = [
-      /* the page's own title and side tools are replaced by the banner (the ChabadOne form itself is only parked, never hidden) */
+      /* the campaign stands on its own: no site header, menus or footer on this page. Only boxes with no
+         form in them are hidden; the ChabadOne form (in #co_body_container) stays parked off-screen. */
       'body.amc26-on .article-header,body.amc26-on .page-tools-sidebar,body.amc26-on #co_content_container > .clearfix > h1{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}',
-      '#amc26{font-family:' + FONT + ';color:' + INK + ';line-height:1.5;-webkit-font-smoothing:antialiased;margin:0 0 40px;text-align:left}',
+      'body.amc26-on #header,body.amc26-on #footer,body.amc26-on #co_ads_container,body.amc26-on .sidebar-local-navigation{display:none!important}',
+      'body.amc26-on .master-content-wrapper{height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}',
+      'body.amc26-on #co_content_container,body.amc26-on #content,body.amc26-on .body_wrapper,body.amc26-on #co_body_container{margin-top:0!important;padding-top:0!important;padding-bottom:0!important;min-height:0!important}',
+      'body.amc26-on{background:#fff!important}',
+      'body.amc26-lock{overflow:hidden!important}',
+
+      '#amc26{font-family:Mulish,Arial,sans-serif;color:' + C.ink + ';line-height:1.55;-webkit-font-smoothing:antialiased;text-align:left;margin:0}',
       R + '*{box-sizing:border-box}',
-      R + 'h1,' + R + 'h2,' + R + 'h3,' + R + 'p{margin:0}',
+      R + 'h1,' + R + 'h2,' + R + 'h3,' + R + 'h4,' + R + 'p{margin:0}',
+      R + 'img{max-width:100%;display:block}',
+      R + 'button{font-family:inherit;cursor:pointer}',
       R + '.am-sr{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}',
-      R + '.am-wrap{max-width:1160px;margin:0 auto;padding:0 20px}',
-      /* banner */
-      R + '.am-hero{background:' + NAVY + ';background:linear-gradient(90deg,#0b2f44 0%,' + NAVY + ' 45%,#0a3a4f 100%)}',
-      R + '.am-hero img{display:block;width:100%;max-width:1200px;height:auto;margin:0 auto}',
-      /* progress band */
-      R + '.am-band{background:' + DEEP + ';color:#fff;padding:26px 0 30px}',
-      R + '.am-band .am-wrap{display:grid;grid-template-columns:1fr auto;gap:28px;align-items:center}',
-      R + '.am-live{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:' + GOLD + ';margin-bottom:10px}',
-      R + '.am-dot{width:9px;height:9px;border-radius:50%;background:' + GOLD + ';box-shadow:0 0 0 0 rgba(232,184,99,.7);animation:am-pulse 1.8s infinite}',
-      '@keyframes am-pulse{0%{box-shadow:0 0 0 0 rgba(232,184,99,.6)}70%{box-shadow:0 0 0 10px rgba(232,184,99,0)}100%{box-shadow:0 0 0 0 rgba(232,184,99,0)}}',
-      R + '.am-nums{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px}',
-      R + '.am-raised{font-size:44px;font-weight:800;line-height:1.05;color:#fff;letter-spacing:-.01em}',
-      R + '.am-of{font-size:17px;color:#c4d3da;font-weight:500}',
-      R + '.am-bar{height:14px;border-radius:999px;background:rgba(255,255,255,.12);margin:14px 0 10px;overflow:hidden}',
-      R + '.am-fill{height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,' + GOLD2 + ',' + GOLD + ' 60%,#f6d79a);transition:width 1.2s ease}',
-      R + '.am-sub{display:flex;flex-wrap:wrap;gap:4px 22px;font-size:14.5px;color:#c4d3da}',
-      R + '.am-sub b{color:#fff;font-weight:700}',
-      R + '.am-side{text-align:center;min-width:300px}',
-      R + '.am-clockL{font-size:12.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#c4d3da;margin-bottom:8px}',
-      R + '.am-clock{display:flex;gap:8px;justify-content:center;margin-bottom:16px}',
-      R + '.am-clock div{background:rgba(255,255,255,.07);border:1px solid rgba(232,184,99,.28);border-radius:10px;min-width:64px;padding:8px 6px 6px}',
-      R + '.am-clock b{display:block;font-size:26px;font-weight:800;line-height:1.1;color:#fff;font-variant-numeric:tabular-nums}',
-      R + '.am-clock span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#a9bcc5}',
-      R + '.am-btn{display:inline-block;border:0;cursor:pointer;font:700 16px/1 ' + FONT + ';padding:16px 34px;border-radius:999px;background:' + GOLD + ';color:' + NAVY + ';text-decoration:none;box-shadow:0 6px 18px rgba(232,184,99,.25);transition:transform .15s,background .15s}',
-      R + '.am-btn:hover{background:#f0c878;transform:translateY(-1px)}',
+      R + '.am-wrap{max-width:1140px;margin:0 auto;padding:0 22px}',
+
+      /* top bar */
+      R + '.am-top{background:' + C.tealDD + ';border-bottom:1px solid rgba(226,184,102,.22);position:relative;z-index:3}',
+      R + '.am-top .am-wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px}',
+      R + '.am-top img{height:50px;width:auto}',
+      R + '.am-top a.am-home{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#cfe2e6;text-decoration:none;white-space:nowrap}',
+      R + '.am-top a.am-home:hover{color:#fff}',
+
+      /* banner: designed backdrop + Rabbi Fuss and the menorah cut out in front */
+      R + '.am-bn{position:relative;overflow:hidden;background:' + C.tealDD + '}',
+      R + '.am-bg{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse 60% 95% at 70% 50%,#0d6a7e 0%,' + C.tealD + ' 40%,' + C.tealDD + ' 78%)}',
+      R + '.am-rays{position:absolute;left:calc(50% + 300px);top:44%;width:1800px;height:1800px;margin:-900px 0 0 -900px;' +
+        'background:repeating-conic-gradient(from 0deg,rgba(226,184,102,.20) 0deg 2.2deg,transparent 2.2deg 9deg);' +
+        '-webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.85) 18%,transparent 52%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.85) 18%,transparent 52%)}',
+      R + '.am-sun{position:absolute;left:calc(50% + 300px);top:44%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;' +
+        'background:radial-gradient(circle,rgba(255,214,140,.55) 0%,rgba(226,184,102,.28) 35%,rgba(226,184,102,.08) 62%,transparent 70%)}',
+      R + '.am-ring{position:absolute;left:calc(50% + 300px);top:44%;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;' +
+        'border:2px solid rgba(226,184,102,.55);box-shadow:0 0 40px rgba(226,184,102,.25),inset 0 0 40px rgba(226,184,102,.15)}',
+      R + '.am-dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.5) 1px,transparent 1.5px);background-size:46px 46px;opacity:.12;' +
+        '-webkit-mask:linear-gradient(90deg,#000,transparent 60%);mask:linear-gradient(90deg,#000,transparent 60%)}',
+      R + '.am-bn .am-wrap{position:relative;height:470px;display:flex;align-items:center}',
+      R + '.am-tx{position:relative;z-index:3;max-width:640px;color:#fff}',
+      R + '.am-tags{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}',
+      R + '.am-tag{display:inline-block;background:' + C.goldL + ';color:' + C.tealDD + ';font-weight:900;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:7px 15px;border-radius:999px;margin:0;vertical-align:middle;white-space:nowrap}',
+      R + '.am-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.55);border-radius:30px;padding:5px 12px;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:rgba(255,255,255,.08);margin:0;vertical-align:middle;white-space:nowrap}',
+      R + '.am-pill i{width:8px;height:8px;border-radius:50%;background:#58e08a;box-shadow:0 0 0 0 rgba(88,224,138,.7);animation:am-pulse 1.8s infinite}',
+      '@keyframes am-pulse{70%{box-shadow:0 0 0 9px rgba(88,224,138,0)}100%{box-shadow:0 0 0 0 rgba(88,224,138,0)}}',
+      R + '.am-bn h1{font-weight:900;font-size:50px;line-height:1.05;letter-spacing:-.005em;color:#fff}',
+      R + '.am-bn h1 span{display:block;color:' + C.goldL + '}',
+      R + '.am-sub{margin-top:14px;font-family:"Frank Ruhl Libre",Georgia,serif;font-style:italic;font-size:20px;color:#f1e9da}',
+      R + '.am-cd{margin-top:22px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}',
+      R + '.am-cdl{font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;opacity:.9}',
+      R + '.am-count{display:flex;gap:8px}',
+      R + '.am-count div{background:rgba(4,42,52,.45);border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:6px 0;width:58px;text-align:center}',
+      R + '.am-count b{display:block;font-size:21px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}',
+      R + '.am-count small{font-size:8px;letter-spacing:.15em;text-transform:uppercase;opacity:.8}',
+      /* people cut-outs: they take turns; on desktop they stand on the bottom edge of the banner (no fade) */
+      R + '.am-cuts{position:absolute;z-index:1;right:calc(50% - 600px);bottom:0;width:660px;height:450px;pointer-events:none}',
+      R + '.am-cut{position:absolute;right:0;bottom:0;width:auto;max-width:none;opacity:0;transition:opacity 1.2s ease;filter:drop-shadow(0 6px 24px rgba(0,0,0,.4))}',
+      R + '.am-cut.on{opacity:1}',
+      R + '.am-cut.elders{height:440px}' + R + '.am-cut.young{height:380px}',
+
+      /* stats bar */
+      R + '.am-stats{background:' + C.teal + ';color:#fff}',
+      R + '.am-stats .am-wrap{display:grid;grid-template-columns:auto 1fr auto auto;gap:22px;align-items:center;padding-top:22px;padding-bottom:22px}',
+      R + '.am-raised{font-size:40px;font-weight:900;line-height:1;white-space:nowrap}',
+      R + '.am-raised small{display:block;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;opacity:.75;margin-top:6px}',
+      R + '.am-bar{height:16px;background:rgba(255,255,255,.18);border-radius:10px;position:relative}',
+      R + '.am-fill{height:100%;border-radius:10px;background:linear-gradient(90deg,' + C.gold + ',' + C.goldL + ');width:0;transition:width 1.6s cubic-bezier(.2,.8,.2,1);position:relative}',
+      R + '.am-fill:after{content:"";position:absolute;right:-6px;top:50%;width:22px;height:22px;margin-top:-11px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(226,184,102,.45)}',
+      R + '.am-meta{display:flex;justify-content:space-between;font-size:12px;margin-top:9px;opacity:.85}',
+      R + '.am-pct{text-align:right;justify-self:end;font-size:34px;font-weight:900;line-height:1}',
+      R + '.am-pct small{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;opacity:.8;margin-top:4px}',
+      R + '.am-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:40px;padding:15px 30px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;font-size:14px;text-decoration:none;transition:transform .15s,box-shadow .15s}',
+      R + '.am-btn:hover{transform:translateY(-1px)}',
       R + '.am-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}',
-      /* doubled strip */
-      R + '.am-strip{background:' + CREAM + ';border-bottom:1px solid #eadfc6}',
-      R + '.am-strip .am-wrap{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 30px;padding-top:14px;padding-bottom:14px;font-size:15px;color:' + INK + ';text-align:center}',
-      R + '.am-strip b{color:#9a6b2f}',
+      R + '.am-gold{background:' + C.gold + ';color:#fff;box-shadow:0 8px 20px rgba(176,129,65,.35)}',
+      R + '.am-gold:hover{background:#9f733a}',
+      R + '.am-mcd{display:none}',
+      R + '.am-nw{white-space:nowrap}',
+      R + '.am-fade{display:none}',
+      R + '.am-note{background:' + C.tealD + ';color:#bcd7dd;font-size:12px;text-align:center;padding:8px 14px}',
+      R + '.am-note b{color:' + C.goldLL + '}',
+
       /* sections */
-      R + '.am-sec{padding:52px 0 8px}',
-      R + '.am-eyebrow{font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#9a6b2f;margin-bottom:8px}',
-      R + '.am-h2{font-size:32px;font-weight:800;line-height:1.15;color:' + NAVY + ';margin-bottom:12px;text-wrap:balance}',
-      R + '.am-lead{font-size:17px;color:' + MUTE + ';max-width:680px}',
-      R + '.am-center{text-align:center}' + R + '.am-center .am-lead{margin:0 auto}',
-      /* give */
-      R + '.am-give{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:36px;align-items:start}',
-      R + '.am-formslot{min-width:0}',
-      R + '.am-formslot #dn26{margin:0}',
-      R + '.am-why{background:' + CREAM + ';border:1px solid #eadfc6;border-radius:16px;padding:24px 24px 20px;position:sticky;top:20px}',
-      R + '.am-why h3{font-size:19px;font-weight:800;color:' + NAVY + ';margin-bottom:12px}',
-      R + '.am-why ul{list-style:none;margin:0 0 14px;padding:0}',
-      R + '.am-why li{position:relative;padding:0 0 12px 30px;font-size:15px;color:' + INK + '}',
-      R + '.am-why li::before{content:"";position:absolute;left:0;top:3px;width:18px;height:18px;border-radius:50%;background:' + GOLD + ' url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 20 20%27%3E%3Cpath d=%27M5 10.5l3 3 7-7%27 fill=%27none%27 stroke=%27%23082739%27 stroke-width=%272.4%27 stroke-linecap=%27round%27 stroke-linejoin=%27round%27/%3E%3C/svg%3E") center/14px no-repeat}',
-      R + '.am-why li b{color:' + NAVY + '}',
-      R + '.am-why p{font-size:13.5px;color:' + MUTE + ';border-top:1px solid #eadfc6;padding-top:12px}',
-      R + '.am-why a{color:#9a6b2f;font-weight:600}',
-      R + '.am-wait{border:1px dashed #cfdbe0;border-radius:16px;padding:40px 20px;text-align:center;color:' + MUTE + '}',
-      /* impact */
-      R + '.am-impact{display:grid;grid-template-columns:minmax(0,520px) minmax(0,1fr);gap:40px;align-items:center;margin-top:26px}',
-      R + '.am-impact img{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 18px 40px rgba(6,29,43,.22)}',
-      R + '.am-chips{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:22px}',
-      R + '.am-chip{background:' + NAVY + ';color:#fff;border-radius:14px;padding:18px 18px 16px}',
-      R + '.am-chip b{display:block;font-size:32px;font-weight:800;color:' + GOLD + ';line-height:1.1}',
-      R + '.am-chip span{font-size:14.5px;color:#d6e2e7}',
+      R + 'section{padding:72px 0}',
+      R + '.am-eyebrow{color:' + C.gold + ';font-weight:900;letter-spacing:.2em;text-transform:uppercase;font-size:12px;text-align:center}',
+      R + 'h2{font-size:clamp(28px,3.6vw,40px);font-weight:900;color:' + C.teal + ';text-align:center;margin:8px 0 10px;letter-spacing:.01em;line-height:1.15;text-wrap:balance}',
+      R + '.am-rule{width:60px;height:3px;background:' + C.gold + ';margin:12px auto 18px;border-radius:2px}',
+      R + '.am-lead{text-align:center;color:' + C.muted + ';max-width:640px;margin:0 auto 34px}',
+
       /* matchers */
-      R + '.am-levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}',
-      R + '.am-lv{border:1px solid #e2e9ec;border-radius:16px;padding:20px 20px 18px;background:#fff;box-shadow:0 4px 14px rgba(6,29,43,.05)}',
-      R + '.am-lv h3{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:18px;font-weight:800;color:' + NAVY + ';border-bottom:2px solid ' + GOLD + ';padding-bottom:10px;margin-bottom:10px}',
-      R + '.am-lv h3 span{font-size:15px;font-weight:700;color:#9a6b2f;white-space:nowrap}',
-      R + '.am-lv ul{list-style:none;margin:0;padding:0;font-size:15px}',
-      R + '.am-lv li{padding:4px 0;border-bottom:1px solid #f0f3f4}',
-      R + '.am-lv li:last-child{border-bottom:0}',
-      R + '.am-lv .am-none{color:#9aabb2;font-size:14px}',
-      R + '.am-note{font-size:14px;color:' + MUTE + ';margin-top:14px}',
-      /* donor wall */
-      R + '.am-wall{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:24px}',
-      R + '.am-d{background:#fff;border:1px solid #e2e9ec;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;gap:12px;align-items:flex-start}',
-      R + '.am-d b{display:block;font-size:15.5px;color:' + NAVY + ';overflow-wrap:anywhere}',
-      R + '.am-d i{display:block;font-style:normal;font-size:13px;color:' + MUTE + ';margin-top:2px;overflow-wrap:anywhere}',
-      R + '.am-d em{font-style:normal;font-size:15px;font-weight:700;color:#9a6b2f;white-space:nowrap}',
-      R + '.am-d small{display:block;font-size:11.5px;font-weight:600;color:' + MUTE + ';text-align:right;letter-spacing:.04em;text-transform:uppercase}',
-      R + '.am-more{text-align:center;margin-top:18px}',
-      R + '.am-ghost{background:transparent;border:2px solid ' + NAVY + ';color:' + NAVY + ';box-shadow:none;padding:12px 26px;font-size:15px}',
-      R + '.am-ghost:hover{background:' + NAVY + ';color:#fff}',
-      /* closing */
-      R + '.am-close{margin-top:56px;background:' + NAVY + ';color:#fff;border-radius:20px;padding:40px 28px;text-align:center}',
-      R + '.am-close h2{font-size:28px;font-weight:800;margin-bottom:10px;color:#fff}',
-      R + '.am-close h2 span{color:' + GOLD + '}',
-      R + '.am-close p{color:#c4d3da;font-size:16px;margin:0 auto 22px;max-width:620px}',
-      R + '.am-legal{font-size:13px;color:' + MUTE + ';text-align:center;margin-top:22px}',
-      R + '.am-legal a{color:inherit}',
+      R + '.am-matchers{background:' + C.cream + '}',
+      R + '.am-mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}',
+      R + '.am-mcard{background:#fff;border-radius:14px;padding:20px;border:1px solid #efe6d6;display:flex;gap:14px;align-items:center}',
+      R + '.am-av{flex:0 0 52px;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:900;color:#fff;background:' + C.teal + ';font-size:18px}',
+      R + '.am-av.g{background:' + C.gold + '}',
+      R + '.am-mcard b{display:block;color:' + C.teal + ';font-size:15px;line-height:1.25}',
+      R + '.am-mcard span{font-size:13px;color:' + C.muted + '}',
+      R + '.am-mnote{text-align:center;font-size:13px;color:' + C.muted + ';margin-top:20px}',
+
+      /* donors */
+      R + '.am-donors{background:#f6f8f8}',
+      R + '.am-dnote{text-align:center;font-size:12px;color:' + C.muted + ';margin:-18px 0 22px}',
+      R + '.am-dtools{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}',
+      R + '.am-dtools input,' + R + '.am-dtools select{border:1px solid ' + C.line + ';background:#fff;border-radius:30px;padding:11px 18px;font:inherit;font-size:14px;min-width:200px;color:' + C.ink + '}',
+      R + '.am-dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}',
+      R + '.am-donor{background:#fff;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;gap:10px;border:1px solid #edf0f0}',
+      R + '.am-donor b{display:block;font-size:14px;overflow-wrap:anywhere}',
+      R + '.am-donor small{color:' + C.muted + ';font-size:12px}',
+      R + '.am-donor .am-ded{font-size:12px;color:' + C.gold + ';font-style:italic;margin-top:3px;overflow-wrap:anywhere}',
+      R + '.am-amt{font-weight:900;color:' + C.teal + ';font-size:17px;white-space:nowrap;text-align:right}',
+      R + '.am-amt small{display:block;font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:' + C.muted + '}',
+      R + '.am-more{display:block;margin:20px auto 0;background:none;border:0;color:' + C.teal + ';font-weight:900;letter-spacing:.12em;font-size:12px;text-transform:uppercase}',
+      R + '.am-empty{text-align:center;color:' + C.muted + ';padding:10px 0 4px}',
+
+      /* why it matters */
+      R + '.am-intro{font-family:"Frank Ruhl Libre",Georgia,serif;font-size:22px;line-height:1.6;color:' + C.tealD + ';text-align:center;max-width:800px;margin:0 auto 46px}',
+      R + '.am-why{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:start}',
+      R + '.am-why > img{width:100%;height:auto;border-radius:14px;box-shadow:0 18px 40px rgba(4,42,52,.18)}',
+      R + '.am-imps{display:grid;gap:22px}',
+      R + '.am-imp{border-radius:14px;overflow:hidden;background:#fff;border:1px solid ' + C.line + '}',
+      R + '.am-imp .am-ph{aspect-ratio:16/9;background-size:cover;background-position:center 30%}',
+      R + '.am-imp .am-itx{padding:16px 20px 20px}',
+      R + '.am-imp h4{margin:0 0 4px;color:' + C.teal + ';font-size:17px}',
+      R + '.am-imp h4 b{font-size:30px;font-weight:900;color:' + C.gold + ';margin-right:8px;vertical-align:-2px}',
+      R + '.am-imp p{font-size:14px;color:' + C.muted + '}',
+      R + '.am-whycta{text-align:center;margin-top:36px}',
+
+      /* giving levels */
+      R + '.am-tiers{background:linear-gradient(160deg,' + C.tealD + ',' + C.teal + ');color:#fff}',
+      R + '.am-tiers h2{color:#fff}',
+      R + '.am-tiers .am-lead{color:#cfe2e6}',
+      R + '.am-tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}',
+      R + '.am-tier{display:flex;gap:14px;align-items:center;text-align:left;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:14px;padding:16px 18px;color:#fff;transition:background .2s;width:100%}',
+      R + '.am-tier:hover{background:rgba(255,255,255,.14)}',
+      R + '.am-tier .am-ic{flex:0 0 46px;height:46px;border-radius:50%;border:2px solid ' + C.goldL + ';display:grid;place-items:center;color:' + C.goldLL + '}',
+      R + '.am-tier .am-ic svg{width:20px;height:20px}',
+      R + '.am-tier b{display:block;font-size:20px;font-weight:900}',
+      R + '.am-tier .am-p{color:' + C.goldLL + ';font-weight:800;font-size:14px}',
+      R + '.am-tier small{display:block;opacity:.75;font-size:12px}',
+
+      /* share */
+      R + '.am-share{text-align:center;padding:56px 0}',
+      R + '.am-share h3{font-size:26px;font-weight:900;color:' + C.teal + '}',
+      R + '.am-share p{color:' + C.muted + ';margin-top:6px}',
+      R + '.am-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}',
+      R + '.am-row a,' + R + '.am-row button{border:1px solid ' + C.line + ';background:#fff;border-radius:30px;padding:10px 20px;font-weight:800;font-size:13px;text-decoration:none;color:' + C.teal + '}',
+      R + '.am-row a:hover,' + R + '.am-row button:hover{border-color:' + C.teal + '}',
+
+      /* footer */
+      R + '.am-foot{background:' + C.tealDD + ';color:#bcd2d7;padding:44px 0 90px;font-size:14px}',
+      R + '.am-foot .am-wrap{display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:center}',
+      R + '.am-foot img{height:70px;width:auto}',
+      R + '.am-foot b{color:#fff}',
+      R + '.am-foot a{color:#fff;text-decoration:none}',
+      R + '.am-foot small{display:block;opacity:.8;margin-top:4px}',
+
+      /* sticky bar */
+      R + '.am-sticky{position:fixed;left:0;right:0;bottom:0;z-index:9990;visibility:hidden;background:' + C.tealD + ';color:#fff;transform:translateY(110%);transition:transform .35s,visibility .35s;box-shadow:0 -6px 24px rgba(0,0,0,.2)}',
+      R + '.am-sticky.on{transform:none;visibility:visible}',
+      R + '.am-sticky .am-wrap{display:flex;align-items:center;gap:18px;padding-top:10px;padding-bottom:10px}',
+      R + '.am-sraised{font-weight:900;font-size:20px;white-space:nowrap}',
+      R + '.am-sraised small{display:block;font-size:10px;font-weight:700;letter-spacing:.08em;opacity:.75;text-transform:uppercase}',
+      R + '.am-sticky .am-bar{flex:1;height:8px}',
+      R + '.am-sticky .am-fill:after{display:none}',
+      R + '.am-stime{font-size:12px;opacity:.85;white-space:nowrap}',
+      R + '.am-sticky .am-btn{padding:12px 22px;font-size:13px}',
+
+      /* gift pop-up */
+      '#amc26-ov{position:fixed;inset:0;z-index:9999;background:rgba(4,30,37,.62);display:none;align-items:flex-start;justify-content:center;padding:28px 12px;overflow:auto;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);font-family:Mulish,Arial,sans-serif}',
+      '#amc26-ov.on{display:flex}',
+      '#amc26-ov .am-modal{background:#fff;border-radius:18px;width:100%;max-width:640px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:am-pop .25s ease}',
+      '@keyframes am-pop{from{transform:translateY(14px);opacity:0}}',
+      '#amc26-ov .am-mh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:' + C.tealDD + ';color:#fff;border-bottom:3px solid ' + C.gold + '}',
+      '#amc26-ov .am-mbrand{display:flex;align-items:center;gap:14px;min-width:0}',
+      '#amc26-ov .am-mbrand img{height:44px;width:auto;flex:none}',
+      '#amc26-ov .am-mbrand small{display:block;font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:' + C.goldL + '}',
+      '#amc26-ov .am-mbrand h3{margin:0;color:#fff;font-weight:900;letter-spacing:.04em;text-transform:uppercase;font-size:18px;line-height:1.15}',
+      '#amc26-ov .am-x{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;font-size:20px;line-height:1;color:#fff;cursor:pointer}',
+      '#amc26-ov .am-mbanner{background:' + C.teal + ';color:#fff;text-align:center;padding:10px 18px;font-size:14px}',
+      '#amc26-ov .am-mbanner b{color:' + C.goldLL + '}',
+      '#amc26-ov .am-mbody{padding:4px 6px 10px}',
+      '#amc26-ov #dn26{margin:0!important;box-shadow:none!important;border:0!important;max-width:none!important}',
+      '#amc26-ov #dn26 .dn-hd{display:none!important}',
+      '#amc26-ov .am-wait{padding:40px 20px;text-align:center;color:' + C.muted + '}',
+
       /* tablet */
-      '@media (max-width:980px){' + R + '.am-give{grid-template-columns:1fr}' + R + '.am-why{position:static}' +
-        R + '.am-impact{grid-template-columns:1fr}' + R + '.am-impact img{max-width:560px;margin:0 auto}' +
-        R + '.am-levels,' + R + '.am-wall{grid-template-columns:repeat(2,minmax(0,1fr))}}',
-      '@media (max-width:820px){' + R + '.am-band .am-wrap{grid-template-columns:1fr;gap:22px}' + R + '.am-side{min-width:0}}',
-      /* phone */
-      '@media (max-width:620px){' + R + '.am-wrap{padding:0 16px}' + R + '.am-raised{font-size:36px}' + R + '.am-h2{font-size:26px}' +
-        R + '.am-lead{font-size:16px}' + R + '.am-sec{padding-top:40px}' +
-        R + '.am-levels,' + R + '.am-wall{grid-template-columns:1fr}' +
-        R + '.am-clock div{min-width:0;flex:1 1 0}' + R + '.am-clock b{font-size:22px}' +
-        R + '.am-btn{width:100%;padding:16px 20px}' + R + '.am-more .am-btn{width:auto}' +
-        R + '.am-chip b{font-size:26px}' + R + '.am-close{padding:32px 20px}' + R + '.am-close h2{font-size:23px}}',
-      '@media (prefers-reduced-motion:reduce){' + R + '.am-dot{animation:none}' + R + '.am-fill{transition:none}}'
+      '@media (max-width:1240px){' + R + '.am-cuts{right:0}' + R + '.am-rays,' + R + '.am-sun,' + R + '.am-ring{left:calc(100% - 300px)}}',
+      '@media (max-width:980px){' + R + '.am-why{grid-template-columns:1fr}' + R + '.am-why > img{max-width:560px;margin:0 auto}' + R + '.am-imps{grid-template-columns:1fr 1fr}}',
+      '@media (max-width:900px){' + R + '.am-stats .am-wrap{grid-template-columns:1fr 1fr}' + R + '.am-barw{grid-column:1/-1;order:-1}' +
+        R + '.am-donw{grid-column:1/-1}' + R + '.am-donw .am-btn{width:100%}' + R + '.am-tgrid{grid-template-columns:1fr 1fr}' +
+        R + '.am-bn h1{font-size:40px}' + R + '.am-cuts{width:520px;height:380px}' + R + '.am-cut.elders{height:360px}' + R + '.am-cut.young{height:310px}}',
+      /* phone: text first, the cut-out below it */
+      /* phone: tags, headline, line, a smaller cut-out, then the total and Donate within the first screen;
+         the countdown moves to one line under the Donate button */
+      '@media (max-width:760px){' + R + '.am-top .am-wrap{padding-top:9px;padding-bottom:9px}' + R + '.am-top img{height:38px}' +
+        R + '.am-bn .am-wrap{height:auto;flex-direction:column;align-items:flex-start;padding-top:18px;padding-bottom:0}' +
+        R + '.am-tags{gap:8px;margin-bottom:10px}' + R + '.am-tag{font-size:10px;padding:6px 12px;letter-spacing:.14em}' + R + '.am-pill{padding:5px 10px}' +
+        R + '.am-bn h1{font-size:29px}' + R + '.am-sub{font-size:16px;margin-top:8px}' + R + '.am-cd{display:none}' +
+        R + '.am-cuts{position:relative;right:auto;bottom:auto;width:100%;height:190px;margin:6px 0 -26px}' +
+        R + '.am-cut{right:auto;left:50%;transform:translateX(-50%)}' + R + '.am-cut.elders{height:190px}' + R + '.am-cut.young{height:165px}' +
+        R + '.am-fade{display:block;position:absolute;z-index:2;left:0;right:0;bottom:0;height:80px;background:linear-gradient(180deg,rgba(10,87,105,0) 0%,rgba(10,87,105,.35) 40%,rgba(10,87,105,.8) 75%,' + C.teal + ' 100%)}' +
+        /* like desktop's dark side behind the text, but from the top down */
+        R + '.am-bg{background:linear-gradient(180deg,' + C.tealDD + ' 0%,rgba(4,42,52,.94) 34%,rgba(4,42,52,.55) 52%,rgba(4,42,52,0) 72%),radial-gradient(ellipse 95% 55% at 50% 78%,#0d6a7e 0%,' + C.tealD + ' 50%,' + C.tealDD + ' 90%)}' +
+        R + '.am-dots{-webkit-mask:linear-gradient(180deg,#000,transparent 55%);mask:linear-gradient(180deg,#000,transparent 55%)}' +
+        R + '.am-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,' + C.tealDD + ' 0%,rgba(4,42,52,.92) 30%,rgba(4,42,52,.6) 46%,rgba(4,42,52,0) 64%)}' +
+        R + '.am-rays,' + R + '.am-sun,' + R + '.am-ring{left:50%;top:auto}' + R + '.am-sun,' + R + '.am-ring{width:210px;height:210px;margin:0 0 0 -105px;bottom:10px}' +
+        R + '.am-rays{bottom:-785px}' +
+        R + '.am-stats .am-wrap{grid-template-columns:1fr auto;gap:10px 14px;padding-top:14px;padding-bottom:14px}' +
+        R + '.am-barw{grid-column:1/-1;order:1}' + R + '.am-donw{order:2}' + R + '.am-mcd{order:3}' + R + '.am-raised{font-size:30px}' + R + '.am-raised small{font-size:10.5px;margin-top:4px}' + R + '.am-pct{font-size:26px}' +
+        R + '.am-bar{height:12px}' + R + '.am-fill:after{width:18px;height:18px;margin-top:-9px}' + R + '.am-meta{margin-top:6px}' +
+        R + '.am-donw .am-btn{padding:14px 20px}' +
+        R + '.am-mcd{display:flex;grid-column:1/-1;justify-content:center;align-items:baseline;gap:8px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.92}' +
+        R + '.am-mcd b{font-size:15px;letter-spacing:.04em;font-variant-numeric:tabular-nums;text-transform:none}}',
+      '@media (max-width:600px){' + R + 'section{padding:52px 0}' + R + '.am-tgrid,' + R + '.am-imps{grid-template-columns:1fr}' +
+        R + '.am-raised{font-size:34px}' + R + '.am-pct{font-size:28px}' + R + '.am-intro{font-size:19px}' +
+        R + '.am-sticky .am-bar,' + R + '.am-stime{display:none}' + R + '.am-sticky .am-wrap{justify-content:space-between}' +
+        R + '.am-foot .am-wrap{grid-template-columns:1fr;text-align:center}' + R + '.am-foot img{margin:0 auto}' +
+        R + '.am-dtools input,' + R + '.am-dtools select{min-width:0;flex:1 1 140px}' + R + '.am-count div{width:54px}' +
+        '#amc26-ov{padding:0}#amc26-ov .am-modal{border-radius:0;min-height:100%}#amc26-ov .am-mbrand img{height:36px}#amc26-ov .am-mbrand h3{font-size:15px}}',
+      '@media (prefers-reduced-motion:reduce){' + R + '.am-pill i{animation:none}' + R + '.am-fill{transition:none}' + '#amc26-ov .am-modal{animation:none}}'
     ];
     var st = document.createElement('style'); st.id = 'amc26-css'; st.textContent = rules.join('\n');
     (document.head || document.documentElement).appendChild(st);
   }
 
+  /* small line icons for the giving levels */
+  var ICONS = [
+    '<path d="M12 3c2 3 4 4.5 4 8a4 4 0 0 1-8 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-5 0-7z"/>',
+    '<path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.3 7.2 18.9l.9-5.4-3.9-3.8 5.4-.8z"/>',
+    '<path d="M12 21s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.6-7 10-7 10z"/>',
+    '<path d="M12 3l8 9-8 9-8-9z"/>',
+    '<circle cx="12" cy="12" r="7"/><path d="M12 8v8M8 12h8"/>',
+    '<path d="M5 12h14M12 5v14"/>'
+  ];
+  function icon(i) {
+    var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor');
+    s.setAttribute('stroke-width', '1.8'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('stroke-linecap', 'round');
+    s.innerHTML = ICONS[i % ICONS.length];
+    return s;
+  }
+
   /* ---------- page ---------- */
   var UI = {};
+  function giveBtn(text, cls) {
+    var b = el('button', 'am-btn am-gold' + (cls ? ' ' + cls : ''), text || 'Donate now'); b.type = 'button';
+    b.addEventListener('click', function () { openGive(); });
+    return b;
+  }
+  function section(cls, eyebrow, title) {
+    var s = el('section', cls);
+    var w = el('div', 'am-wrap');
+    if (eyebrow) w.appendChild(el('div', 'am-eyebrow', eyebrow));
+    if (title) { var h = el('h2', null, title); w.appendChild(h); w.appendChild(el('div', 'am-rule')); }
+    s.appendChild(w);
+    return { s: s, w: w };
+  }
   function build(host) {
     var root = el('div'); root.id = 'amc26';
 
-    /* banner (Rabbi Fuss's "#1 Original Nov 27 Menorah Glow"; the words are in the picture, so also in a real h1) */
-    var hero = el('div', 'am-hero');
-    var img = el('img'); img.src = asset('campaign/hero.jpg'); img.width = 1200; img.height = 500;
-    img.alt = 'Annual Matching Campaign: Building Jewish Life, One Light at a Time';
-    add(hero, el('h1', 'am-sr', 'Annual Matching Campaign: Building Jewish Life, One Light at a Time'), img);
+    /* top bar */
+    var topLogo = el('img'); topLogo.src = asset('chabad-jcc-logo-white-gold.png'); topLogo.alt = CFG.ORG; topLogo.width = 160; topLogo.height = 50;
+    var homeA = add(el('a'), topLogo); homeA.href = 'https://www.jewishriverside.com/';
+    var homeT = el('a', 'am-home', 'JewishRiverside.com'); homeT.href = 'https://www.jewishriverside.com/';
+    var top = add(el('div', 'am-top'), add(el('div', 'am-wrap'), homeA, homeT));
 
-    /* progress band */
-    var band = el('div', 'am-band'), bw = el('div', 'am-wrap');
-    var left = el('div');
-    UI.status = add(el('div', 'am-live'), el('span', 'am-dot'), (UI.statusT = el('span', null, '')));
-    UI.raised = el('span', 'am-raised', '');
-    UI.of = el('span', 'am-of', '');
-    var nums = add(el('div', 'am-nums'), UI.raised, UI.of);
-    UI.fill = el('div', 'am-fill');
-    var bar = add(el('div', 'am-bar'), UI.fill);
-    bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-label', 'Raised toward the goal');
-    UI.bar = bar;
-    UI.pct = el('span'); UI.donors = el('span');
-    var sub = add(el('div', 'am-sub'), UI.pct, UI.donors, el('span', null, 'Every gift doubled'));
-    add(left, UI.status, nums, bar, sub);
-
-    var side = el('div', 'am-side');
-    UI.clockL = el('div', 'am-clockL', '');
-    UI.clock = el('div', 'am-clock');
+    /* banner */
+    var bn = el('div', 'am-bn');
+    var bg = add(el('div', 'am-bg'), el('div', 'am-rays'), el('div', 'am-sun'), el('div', 'am-ring'), el('div', 'am-dots'));
+    UI.pill = el('span', 'am-pill');
+    var tx = el('div', 'am-tx');
+    var h1 = el('h1'); h1.appendChild(document.createTextNode('Building Jewish Life, '));
+    h1.appendChild(el('span', null, 'One Light at a Time'));
+    UI.cdl = el('div', 'am-cdl', '');
+    UI.count = el('div', 'am-count'); UI.count.setAttribute('aria-hidden', 'true');
     UI.cv = {};
     [['d', 'Days'], ['h', 'Hours'], ['m', 'Min'], ['s', 'Sec']].forEach(function (u) {
       UI.cv[u[0]] = el('b', null, '0');
-      add(UI.clock, add(el('div'), UI.cv[u[0]], el('span', null, u[1])));
+      add(UI.count, add(el('div'), UI.cv[u[0]], el('small', null, u[1])));
     });
-    UI.clock.setAttribute('aria-hidden', 'true');
-    var giveTop = el('a', 'am-btn', 'Double my gift'); giveTop.href = '#amc26-give';
-    add(side, UI.clockL, UI.clock, giveTop);
-    add(band, add(bw, left, side));
+    UI.cd = add(el('div', 'am-cd'), UI.cdl, UI.count);
+    add(tx, add(el('div', 'am-tags'), el('span', 'am-tag', 'Annual Matching Campaign'), UI.pill), h1,
+      el('p', 'am-sub', 'Every gift is doubled. One light becomes two.'), UI.cd);
+    /* the people in the banner take turns (CFG.CUTS); add or remove photos there */
+    var cuts = el('div', 'am-cuts'), imgs = [];
+    CFG.CUTS.forEach(function (c, i) {
+      var im = el('img', 'am-cut ' + c.cls + (i ? '' : ' on')); im.src = asset(c.src); im.alt = c.alt;
+      im.width = c.w; im.height = c.h; imgs.push(im); add(cuts, im);
+    });
+    if (imgs.length > 1) {
+      var cur = 0;
+      setInterval(function () { imgs[cur].classList.remove('on'); cur = (cur + 1) % imgs.length; imgs[cur].classList.add('on'); }, 7000);
+    }
+    add(bn, bg, add(el('div', 'am-wrap'), tx), cuts, el('div', 'am-fade'));   /* desktop: a clean edge into the progress bar; phones: a soft fade */
 
-    /* doubled strip */
-    var strip = add(el('div', 'am-strip'), add(el('div', 'am-wrap'),
-      add(el('span'), el('b', null, 'One light becomes two: '), document.createTextNode('every gift is doubled by our matchers')),
-      add(el('span'), el('b', null, 'Monthly gifts '), document.createTextNode('count for a full year'))));
+    /* stats bar */
+    UI.raised = el('div', 'am-raised', '');
+    UI.raisedS = el('small', null, 'Raised of ' + money(CFG.GOAL));
+    UI.fill = el('div', 'am-fill');
+    UI.bar = add(el('div', 'am-bar'), UI.fill);
+    UI.bar.setAttribute('role', 'progressbar'); UI.bar.setAttribute('aria-valuemin', '0'); UI.bar.setAttribute('aria-label', 'Raised toward the goal');
+    UI.donorsM = el('span', null, ''); UI.goalM = el('span', null, 'Goal ' + money(CFG.GOAL));
+    UI.pct = el('div', 'am-pct', '');
+    var stats = add(el('div', 'am-stats'), add(el('div', 'am-wrap'),
+      add(el('div'), UI.raised),
+      add(el('div', 'am-barw'), UI.bar, add(el('div', 'am-meta'), UI.donorsM, UI.goalM)),
+      UI.pct,
+      add(el('div', 'am-donw'), giveBtn('Donate now')),
+      (UI.mcd = add(el('div', 'am-mcd'), (UI.mcdL = el('span', null, '')), (UI.mcdT = el('b', null, ''))))));
+    var note = el('div', 'am-note');
+    add(note, document.createTextNode('Tuesday, December 15 at 10\u00a0AM \u2192 '), el('span', 'am-nw', 'Thursday, December 17 at 10\u00a0PM'));
 
-    var wrap = el('div', 'am-wrap');
+    /* matchers */
+    var mat = section('am-matchers', 'Our matchers', 'Every dollar you give is doubled');
+    UI.mgrid = el('div', 'am-mgrid');
+    add(mat.w, UI.mgrid, el('p', 'am-mnote', 'Our matchers give their full match up front. (Installment plans available.)'));
 
-    /* give */
-    var give = el('section', 'am-sec'); give.id = 'amc26-give';
-    UI.slot = add(el('div', 'am-formslot'), el('div', 'am-wait', 'Loading the gift form…'));
-    var why = add(el('aside', 'am-why'), el('h3', null, 'How your gift grows'),
-      add(el('ul'),
-        add(el('li'), el('b', null, 'One time: '), document.createTextNode('your gift is doubled.')),
-        add(el('li'), el('b', null, 'Monthly: '), document.createTextNode('12 months of your gift count today, doubled.')),
-        add(el('li'), el('b', null, 'Split payments: '), document.createTextNode('give a larger gift in 3 to 12 monthly payments. The whole gift is doubled.')),
-        add(el('li'), el('b', null, 'Dedicate it: '), document.createTextNode('in honor or in memory of someone special.'))),
-      (UI.whyP = el('p')));
-    var tel = el('a', null, CFG.PHONE); tel.href = 'tel:' + CFG.PHONE.replace(/\D/g, '');
-    add(UI.whyP, document.createTextNode('Prefer to give by check, stock or donor-advised fund, or to pledge? Call us at '), tel,
-      document.createTextNode('. Tax ID ' + CFG.TAX_ID + '.'));
-    add(give, add(el('div', 'am-give'), UI.slot, why));
+    /* donors */
+    var don = section('am-donors', 'Our community', null);
+    UI.dTitle = el('h2', null, 'Lighting the way together');
+    UI.search = document.createElement('input'); UI.search.type = 'search'; UI.search.placeholder = 'Search donors'; UI.search.setAttribute('aria-label', 'Search donors');
+    UI.sort = document.createElement('select'); UI.sort.setAttribute('aria-label', 'Sort donors');
+    [['new', 'Newest'], ['big', 'Largest']].forEach(function (o) { var op = document.createElement('option'); op.value = o[0]; op.textContent = o[1]; UI.sort.appendChild(op); });
+    UI.dgrid = el('div', 'am-dgrid');
+    UI.more = el('button', 'am-more', 'Load more ▾'); UI.more.type = 'button';
+    UI.dEmpty = el('p', 'am-empty', 'Be one of the first to light the way.');
+    UI.shown = CFG.WALL_PAGE;
+    UI.search.addEventListener('input', function () { UI.shown = CFG.WALL_PAGE; paintWall(); });
+    UI.sort.addEventListener('change', function () { UI.shown = CFG.WALL_PAGE; paintWall(); });
+    UI.more.addEventListener('click', function () { UI.shown += CFG.WALL_PAGE; paintWall(); });
+    add(don.w, UI.dTitle, el('div', 'am-rule'), el('p', 'am-dnote', 'Amounts shown include the 2× match.'),
+      add(el('div', 'am-dtools'), UI.search, UI.sort), UI.dgrid, UI.dEmpty, UI.more);
 
-    /* impact (Rabbi Fuss's "First Look at Our 2026 Impact"; all its words are in the alt text) */
-    var imp = el('section', 'am-sec');
+    /* why it matters (Rabbi Fuss's impact graphic carries the four numbers, in his words) */
+    var why = section('am-story', 'Why it matters', 'One community. One light.');
+    var intro = el('p', 'am-intro', 'From the college students who find a home away from home at our Shabbat table, to the families we stand beside through illness, grief and tough times, to the 2,500 neighbors who lit up Downtown Riverside together, our community grows one light at a time. For 60 hours, every gift is doubled.');
     var impImg = el('img'); impImg.src = asset('campaign/impact.jpg'); impImg.width = 1080; impImg.height = 1156; impImg.loading = 'lazy';
     impImg.alt = 'First look at our 2026 impact. 1,500+ Hours of Being There: wrapping our community in love through illness, grief, loneliness, and tough times, with personal check-ins, counseling, visits, and homemade meals. ' +
       '2,054+ UCR Student Engagements: 100+ Jewish students finding friendship, support, and a home away from home for Shabbat, holidays, and everyday life. ' +
       '2,500+ Joined Our 22nd Festival: Downtown Riverside lit up at the Historic Courthouse with music, latkes, kids’ crafts, and our community celebrating together. ' +
       '13,415 sq ft of Building Space: expanding into our next-door building across 2.7 acres to welcome more young families, kids, teens, and college students.';
-    var impText = add(el('div'), el('div', 'am-eyebrow', 'A first look at our 2026 impact'),
-      el('h2', 'am-h2', 'What your gift builds'),
-      el('p', 'am-lead', 'This year our community grew in every direction: more Hours of Being There, more college students finding a home away from home, a festival that lit up Downtown Riverside, and room to welcome even more young families.'),
-      add(el('div', 'am-chips'),
-        add(el('div', 'am-chip'), el('b', null, '12'), el('span', null, 'new babies welcomed into our community')),
-        add(el('div', 'am-chip'), el('b', null, '33'), el('span', null, 'families who give monthly'))));
-    add(imp, add(el('div', 'am-impact'), impImg, impText));
+    function imp(photo, n, label, text) {
+      var ph = el('div', 'am-ph'); ph.style.backgroundImage = 'url("' + asset(photo) + '")';
+      var h4 = el('h4'); add(h4, el('b', null, n), document.createTextNode(label));
+      return add(el('div', 'am-imp'), ph, add(el('div', 'am-itx'), h4, el('p', null, text)));
+    }
+    add(why.w, intro, add(el('div', 'am-why'), impImg, add(el('div', 'am-imps'),
+      imp('campaign/babies.jpg', '12', 'new babies', 'in our community families in the last two years.'),
+      imp('campaign/families.jpg', '33', 'families who give every month', 'Partners whose monthly gifts keep the light burning all year long.'))),
+      add(el('div', 'am-whycta'), giveBtn('Double my gift')));
 
-    /* matchers by level (filled from the Sheet; empty for now) */
-    var mat = el('section', 'am-sec am-center');
-    add(mat, el('div', 'am-eyebrow', 'Our matchers'),
-      el('h2', 'am-h2', 'The partners who double every gift'),
-      el('p', 'am-lead', 'With deep gratitude to the families and friends whose generosity makes every gift count twice.'));
-    UI.levels = el('div', 'am-levels');
-    UI.lvl = {};
-    CFG.LEVELS.forEach(function (l) {
-      var ul = el('ul');
-      UI.lvl[l[0].toLowerCase()] = ul;
-      add(UI.levels, add(el('div', 'am-lv'), add(el('h3'), document.createTextNode(l[0]), el('span', null, money(l[1]) + (l[2] ? '+' : ''))), ul));
+    /* giving levels */
+    var tiers = section('am-tiers', 'Light the way', 'Choose your gift');
+    add(tiers.w, el('p', 'am-lead', 'Give at once, monthly, or split your gift into easy payments. Every level is doubled by our matchers.'));
+    var tg = el('div', 'am-tgrid');
+    CFG.TIERS.forEach(function (t, i) {
+      var b = el('button', 'am-tier'); b.type = 'button';
+      var ic = add(el('span', 'am-ic'), icon(i));
+      var per = Math.round(t[0] / t[1] * 100) / 100;
+      add(b, ic, add(el('span'), el('b', null, money(t[0])), el('span', 'am-p', 'Doubled to ' + money(t[0] * CFG.MATCH)),
+        el('small', null, 'or ' + t[1] + ' × ' + (per % 1 ? '$' + per.toFixed(2) : money(per)))));
+      b.addEventListener('click', function () { openGive(t[0]); });
+      tg.appendChild(b);
     });
-    add(mat, UI.levels, el('p', 'am-note', 'Matching gifts are given up front. (Installment plans available.)'));
-    mat.style.textAlign = 'center';
-    UI.levels.style.textAlign = 'left';
+    tiers.w.appendChild(tg);
 
-    /* donor wall */
-    UI.wallSec = el('section', 'am-sec am-center');
-    UI.wallSec.hidden = true;
-    UI.wall = el('div', 'am-wall'); UI.wall.style.textAlign = 'left';
-    UI.more = el('button', 'am-btn am-ghost', 'Show more'); UI.more.type = 'button';
-    UI.more.addEventListener('click', function () { UI.wallShown += CFG.WALL_PAGE; paintWall(); });
-    UI.wallShown = CFG.WALL_PAGE;
-    add(UI.wallSec, el('div', 'am-eyebrow', 'Our community'),
-      el('h2', 'am-h2', 'Lighting the way together'), UI.wall, add(el('div', 'am-more'), UI.more));
-
-    /* closing */
-    var close = add(el('div', 'am-close'),
-      add(el('h2'), document.createTextNode('Building Jewish Life, '), el('span', null, 'One Light at a Time')),
-      el('p', null, 'Every gift is doubled. One light becomes two. Thank you for being part of our community.'));
-    var giveEnd = el('a', 'am-btn', 'Double my gift'); giveEnd.href = '#amc26-give';
-    close.appendChild(giveEnd);
-    var legal = el('p', 'am-legal', CFG.ORG + ' is a 501(c)(3) nonprofit, Tax ID ' + CFG.TAX_ID + '. Gifts are tax-deductible as allowed by law.');
-
-    add(wrap, give, imp, mat, UI.wallSec, close, legal);
-    add(root, hero, band, strip, wrap);
-
-    [giveTop, giveEnd].forEach(function (a) {
-      a.addEventListener('click', function (e) {
-        var t = document.getElementById('amc26-give'); if (!t) return;
-        e.preventDefault();
-        try { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (x) { t.scrollIntoView(); }
-        if (window.gtag) try { window.gtag('event', 'cta_click', { cta: 'campaign_give' }); } catch (x) {}
-      });
+    /* share */
+    var share = el('div', 'am-share');
+    var url = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/' + AID + '/jewish/2026-Annual-Matching-Campaign.htm';
+    var msg = 'Every gift to the Chabad of Riverside Annual Matching Campaign is doubled. One light becomes two! ';
+    var row = el('div', 'am-row');
+    function shareA(text, h) { var a = el('a', null, text); a.href = h; a.target = '_blank'; a.rel = 'noopener'; return a; }
+    var enc = encodeURIComponent;
+    add(row, shareA('WhatsApp', 'https://wa.me/?text=' + enc(msg + url)),
+      shareA('Text', 'sms:?' + String.fromCharCode(38) + 'body=' + enc(msg + url)),
+      shareA('Email', 'mailto:?subject=' + enc('Every gift doubled: Annual Matching Campaign') + String.fromCharCode(38) + 'body=' + enc(msg + '\n\n' + url)),
+      shareA('Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url)));
+    var copy = el('button', null, 'Copy link'); copy.type = 'button';
+    copy.addEventListener('click', function () {
+      function done() { copy.textContent = 'Copied!'; setTimeout(function () { copy.textContent = 'Copy link'; }, 1800); }
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); });
+      else window.prompt('Copy this link:', url);
     });
+    row.appendChild(copy);
+    add(share, add(el('div', 'am-wrap'), el('h3', null, 'Help spread the light'), el('p', null, 'Sharing this with one friend does more than you think.'), row));
 
+    /* footer */
+    var fLogo = el('img'); fLogo.src = asset('chabad-jcc-logo-white-gold.png'); fLogo.alt = CFG.ORG; fLogo.loading = 'lazy';
+    var ftel = el('a', null, CFG.PHONE); ftel.href = 'tel:' + CFG.PHONE.replace(/\D/g, '');
+    var fweb = el('a', null, 'JewishRiverside.com'); fweb.href = 'https://www.jewishriverside.com/';
+    var foot = add(el('div', 'am-foot'), add(el('div', 'am-wrap'), fLogo,
+      add(el('div'), el('b', null, CFG.ORG), add(el('div'), fweb, document.createTextNode(' · '), ftel),
+        el('small', null, 'A 501(c)(3) nonprofit, Tax ID ' + CFG.TAX_ID + '. Gifts are tax-deductible as allowed by law.'))));
+
+    /* sticky bar */
+    UI.sRaised = el('div', 'am-sraised', '');
+    UI.sFill = el('div', 'am-fill');
+    UI.sTime = el('div', 'am-stime', '');
+    UI.sticky = add(el('div', 'am-sticky'), add(el('div', 'am-wrap'), UI.sRaised, add(el('div', 'am-bar'), UI.sFill), UI.sTime, giveBtn('Donate')));
+    UI.sticky.setAttribute('aria-hidden', 'true');
+
+    add(root, top, bn, stats, note, mat.s, don.s, why.s, tiers.s, share, foot, UI.sticky);
     host.insertBefore(root, host.firstChild);
+    UI.stats = stats;
+
+    /* the gift pop-up (outside #amc26 so it sits above everything) */
+    var ov = el('div'); ov.id = 'amc26-ov';
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-labelledby', 'amc26-mt');
+    var mLogo = el('img'); mLogo.src = asset('chabad-jcc-logo-white-gold.png'); mLogo.alt = CFG.ORG;
+    var mt = el('h3', null, 'Double your gift'); mt.id = 'amc26-mt';
+    var x = el('button', 'am-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    UI.slot = add(el('div', 'am-mbody'), el('div', 'am-wait', 'Loading the gift form…'));
+    var mban = el('div', 'am-mbanner');
+    add(mban, el('b', null, 'Every gift is doubled. '), document.createTextNode('One light becomes two.'));
+    add(ov, add(el('div', 'am-modal'), add(el('div', 'am-mh'),
+      add(el('div', 'am-mbrand'), mLogo, add(el('div'), el('small', null, 'Annual Matching Campaign'), mt)), x), mban, UI.slot));
+    document.body.appendChild(ov);
+    UI.ov = ov;
+    x.addEventListener('click', closeGive);
+    ov.addEventListener('click', function (e) { if (e.target === ov) closeGive(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.className === 'on') closeGive(); });
     return root;
+  }
+
+  /* ---------- pop-up ---------- */
+  var lastFocus = null;
+  function openGive(amount) {
+    if (!UI.ov) return;
+    lastFocus = document.activeElement;
+    UI.ov.className = 'on';
+    document.body.classList.add('amc26-lock');
+    if (amount && window.CFDonate && window.CFDonate.ui && window.CFDonate.ui.preset) {
+      try { window.CFDonate.ui.preset(amount); } catch (e) { log('preset: ' + e); }
+    }
+    UI.ov.scrollTop = 0;
+    setTimeout(function () { var x = UI.ov.querySelector('.am-x'); if (x) try { x.focus(); } catch (e) {} }, 30);
+    if (window.gtag) try { window.gtag('event', 'cta_click', { cta: 'campaign_give', amount: amount || '' }); } catch (e) {}
+  }
+  function closeGive() {
+    if (!UI.ov) return;
+    UI.ov.className = '';
+    document.body.classList.remove('amc26-lock');
+    if (lastFocus && lastFocus.focus) try { lastFocus.focus(); } catch (e) {}
   }
 
   /* ---------- numbers ---------- */
@@ -325,63 +562,80 @@
   }
   function paintNums() {
     var goal = Number(S.goal) || CFG.GOAL;
-    if (S.raised == null) {
-      UI.raised.textContent = money(goal);
-      UI.of.textContent = 'goal';
-      UI.pct.textContent = ''; UI.donors.textContent = '';
-      UI.fill.style.width = '0%';
-      return;
-    }
-    var r = Math.max(0, Number(S.raised) || 0), p = goal > 0 ? r / goal * 100 : 0;
+    UI.raisedS.textContent = 'Raised of ' + money(goal);
+    UI.goalM.textContent = 'Goal ' + money(goal);
+    var r = S.raised == null ? 0 : Math.max(0, Number(S.raised) || 0), p = goal > 0 ? r / goal * 100 : 0;
     UI.raised.textContent = money(r);
-    UI.of.textContent = 'raised of ' + money(goal) + ' goal';
-    UI.fill.style.width = Math.min(100, p).toFixed(1) + '%';
+    UI.raised.appendChild(UI.raisedS);
+    var w = Math.min(100, p).toFixed(1) + '%';
+    UI.fill.style.width = w; UI.sFill.style.width = w;
     UI.bar.setAttribute('aria-valuemax', String(goal)); UI.bar.setAttribute('aria-valuenow', String(Math.round(r)));
-    UI.pct.textContent = '';
-    add(UI.pct, el('b', null, (p >= 10 ? Math.floor(p) : Math.round(p * 10) / 10) + '%'), document.createTextNode(' of our goal'));
-    UI.donors.textContent = '';
-    if (S.donors > 0) add(UI.donors, el('b', null, Number(S.donors).toLocaleString('en-US')), document.createTextNode(S.donors === 1 ? ' donor' : ' donors'));
+    UI.pct.textContent = (p >= 10 ? Math.floor(p) : Math.round(p * 10) / 10) + '%';
+    UI.pct.appendChild(el('small', null, 'of goal'));
+    UI.donorsM.textContent = S.donors > 0 ? Number(S.donors).toLocaleString('en-US') + (S.donors === 1 ? ' donor' : ' donors') : '';
+    UI.sRaised.textContent = money(r);
+    UI.sRaised.appendChild(el('small', null, 'of ' + money(goal)));
+    UI.dTitle.textContent = S.donors > 0 ? Number(S.donors).toLocaleString('en-US') + (S.donors === 1 ? ' Donor' : ' Donors') : 'Lighting the way together';
   }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   function tick() {
     var ph = phase(), t = now();
     var target = ph === 'before' ? tsOf(S.start, CFG.START) : tsOf(S.end, CFG.END);
     var left = Math.max(0, Math.floor((target - t) / 1000));
-    UI.cv.d.textContent = String(Math.floor(left / 86400));
-    UI.cv.h.textContent = pad(Math.floor(left % 86400 / 3600));
-    UI.cv.m.textContent = pad(Math.floor(left % 3600 / 60));
-    UI.cv.s.textContent = pad(left % 60);
+    var d = Math.floor(left / 86400), h = Math.floor(left % 86400 / 3600), m = Math.floor(left % 3600 / 60);
+    UI.cv.d.textContent = pad(d); UI.cv.h.textContent = pad(h); UI.cv.m.textContent = pad(m); UI.cv.s.textContent = pad(left % 60);
+    UI.mcdT.textContent = (d ? d + 'd ' : '') + pad(h) + 'h ' + pad(m) + 'm ' + pad(left % 60) + 's';
+    UI.sTime.textContent = ph === 'after' ? 'Thank you!' : (d ? d + 'd ' : '') + h + 'h ' + pad(m) + 'm ' + (ph === 'before' ? 'until we go live' : 'left');
     if (ph !== UI.ph) {
       UI.ph = ph;
-      UI.statusT.textContent = ph === 'before' ? 'Goes live Tuesday, December 15 at 10 AM' : ph === 'live' ? 'Live now · every gift doubled' : 'Thank you, our community!';
-      UI.status.firstChild.style.display = ph === 'live' ? '' : 'none';
-      UI.clockL.textContent = ph === 'before' ? 'The campaign starts in' : ph === 'live' ? 'Time left to double your gift' : 'The campaign has ended';
-      UI.clock.style.display = ph === 'after' ? 'none' : '';
+      UI.pill.textContent = '';
+      if (ph === 'live') add(UI.pill, el('i'), document.createTextNode('Live now'));
+      else UI.pill.textContent = ph === 'before' ? 'Goes live Tue, Dec 15 \u00b7 10 AM' : 'Thank you!';
+      UI.mcdL.textContent = ph === 'before' ? 'Starts in' : 'Left in the campaign';
+      UI.mcd.style.display = ph === 'after' ? 'none' : '';
+      UI.cdl.textContent = ph === 'before' ? 'The campaign starts in' : 'Left in the campaign';
+      UI.cd.style.display = ph === 'after' ? 'none' : '';
     }
   }
 
+  function card(name, sub, gold) {
+    return add(el('div', 'am-mcard'), el('div', 'am-av' + (gold ? ' g' : ''), initials(name)), add(el('div'), el('b', null, name), el('span', null, sub)));
+  }
   function paintMatchers() {
-    if (!S.matchers) return;
-    Object.keys(UI.lvl).forEach(function (k) { UI.lvl[k].textContent = ''; });
-    S.matchers.forEach(function (lv) {
-      var ul = UI.lvl[String(lv.level || '').toLowerCase()];
-      if (!ul) return;
-      (lv.names || []).forEach(function (n) { ul.appendChild(el('li', null, n)); });
+    UI.mgrid.textContent = '';
+    var named = [];
+    (S.matchers || []).forEach(function (lv) {
+      var info = CFG.LEVELS.filter(function (l) { return l[0].toLowerCase() === String(lv.level || '').toLowerCase(); })[0];
+      (lv.names || []).forEach(function (n) { named.push({ n: n, lv: info || [lv.level, lv.min || 0, false] }); });
     });
-    Object.keys(UI.lvl).forEach(function (k) { if (!UI.lvl[k].firstChild) UI.lvl[k].appendChild(el('li', 'am-none', 'Coming soon')); });
+    if (named.length) {
+      named.sort(function (a, b) { return b.lv[1] - a.lv[1]; });
+      named.forEach(function (m, i) { UI.mgrid.appendChild(card(m.n, m.lv[0] + ' · ' + money(m.lv[1]) + (m.lv[2] ? '+' : '') + ' match', i % 2)); });
+      return;
+    }
+    /* no names yet (Rabbi Fuss: set up by level, empty for now) */
+    CFG.LEVELS.slice().reverse().forEach(function (l, i) {
+      var c = add(el('div', 'am-mcard'), el('div', 'am-av' + (i % 2 ? ' g' : ''), l[0].charAt(0)),
+        add(el('div'), el('b', null, l[0] + ' \u00b7 ' + money(l[1]) + (l[2] ? '+' : '')), el('span', null, 'Names coming soon')));
+      UI.mgrid.appendChild(c);
+    });
   }
   function paintWall() {
-    var list = S.wall || [];
-    UI.wallSec.hidden = !list.length;
-    UI.wall.textContent = '';
-    list.slice(0, UI.wallShown).forEach(function (d) {
-      var info = add(el('div'), el('b', null, d.n || 'A friend'));
-      if (d.d) info.appendChild(el('i', null, d.d));
-      var amt = add(el('div'), el('em', null, money(d.a)));
+    var q = String(UI.search.value || '').trim().toLowerCase();
+    var list = (S.wall || []).filter(function (d) { return !q || (String(d.n || '') + ' ' + String(d.d || '')).toLowerCase().indexOf(q) > -1; });
+    if (UI.sort.value === 'big') list = list.slice().sort(function (a, b) { return (b.a || 0) - (a.a || 0); });
+    UI.dgrid.textContent = '';
+    list.slice(0, UI.shown).forEach(function (d) {
+      var info = add(el('div'), el('b', null, d.n || 'A friend'), el('small', null, d.t ? ago(d.t) : ''));
+      if (d.d) info.appendChild(el('div', 'am-ded', d.d));
+      var amt = add(el('div', 'am-amt'), document.createTextNode(money(d.a)));
       if (d.k) amt.appendChild(el('small', null, d.k === 'monthly' ? 'Monthly' : 'Split'));
-      UI.wall.appendChild(add(el('div', 'am-d'), info, amt));
+      UI.dgrid.appendChild(add(el('div', 'am-donor'), info, amt));
     });
-    UI.more.parentNode.hidden = list.length <= UI.wallShown;
+    UI.dEmpty.hidden = list.length > 0 || !!q;
+    if (q && !list.length) { UI.dEmpty.hidden = false; UI.dEmpty.textContent = 'No donors match “' + UI.search.value + '”.'; }
+    else UI.dEmpty.textContent = 'Be one of the first to light the way.';
+    UI.more.hidden = list.length <= UI.shown;
   }
   function apply(s) {
     if (!s || !s.ok) return;
@@ -408,9 +662,9 @@
   /* donate-2026.js tells us right after a gift, so the numbers move at once (the Sheet catches up on the next load) */
   window.CFCampaign = {
     paid: function (g) {
-      if (!g || S.raised == null) return;
+      if (!g) return;
       var base = g.split ? g.pledge : g.monthly ? g.amount * 12 : g.amount;
-      S.raised += (Number(base) || 0) * (S.match || CFG.MATCH);
+      S.raised = (S.raised || 0) + (Number(base) || 0) * (S.match || CFG.MATCH);
       S.donors = (S.donors || 0) + 1;
       paintNums();
       setTimeout(load, 8000);
@@ -420,11 +674,7 @@
   /* ---------- gift form (donate-2026.js) ---------- */
   function placeForm(tries) {
     var f = document.getElementById('dn26');
-    if (f) {
-      UI.slot.textContent = '';
-      UI.slot.appendChild(f);
-      return;
-    }
+    if (f) { UI.slot.textContent = ''; UI.slot.appendChild(f); return; }
     if ((tries || 0) > 120) {   /* 30 s: the form never came; offer the phone number */
       UI.slot.textContent = '';
       var t = el('a', null, CFG.PHONE); t.href = 'tel:' + CFG.PHONE.replace(/\D/g, '');
@@ -448,17 +698,25 @@
     try { UI.root = build(host); } catch (e) { uncover(); throw e; }
     document.body.className += ' amc26-on';
     document.title = 'Annual Matching Campaign - ' + CFG.ORG;
-    paintNums(); tick();
+    paintNums(); paintMatchers(); paintWall(); tick();
     setInterval(tick, 1000);
     load();
     setInterval(function () { if (!document.hidden && phase() !== 'after') load(); }, CFG.REFRESH_S * 1000);
     loadDonate();
     placeForm(0);
+    /* the sticky bar shows once the progress bar has scrolled away */
+    function sticky() {
+      var r = UI.stats.getBoundingClientRect(), on = r.bottom < 0 && UI.ov.className !== 'on';
+      UI.sticky.className = 'am-sticky' + (on ? ' on' : '');
+      UI.sticky.setAttribute('aria-hidden', on ? 'false' : 'true');
+    }
+    window.addEventListener('scroll', sticky, { passive: true });
+    sticky();
     uncover();
     log('ready');
-    /* a link to #amc26-give (or a return from a bank page) lands on the form */
-    if (/^#amc26-give$/.test(window.location.hash) || /[?&]payment_intent=/.test(window.location.search)) {
-      setTimeout(function () { var t = document.getElementById('amc26-give'); if (t) t.scrollIntoView(); }, 300);
+    /* a link to the gift form (#give, ?give, #amc26-give) or a return from a bank page opens the pop-up */
+    if (/^#(amc26-)?give$/.test(window.location.hash) || /[?&]give(=|&|$)/.test(window.location.search) || /[?&]payment_intent=/.test(window.location.search)) {
+      setTimeout(function () { openGive(); }, 300);
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

@@ -71,7 +71,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'donate-2026 2026-12-11a';
+  var VERSION = 'donate-2026 2026-12-12a';
   var MATCH = 'Annual Matching Campaign';
   var MATCH_TAG = 'matching-2026';
   var COVER_ID = 'dn26-cover';
@@ -87,7 +87,7 @@
        the campaign page and shows this form in its "Give today" section. campaign: split payments, donor wall name, anonymous,
        the fund fixed to the campaign, larger amounts. */
     '7739262': { key: 'campaign', campaign: true, fund: MATCH, h2: 'Give today. Your gift is doubled.',
-      intro: 'One light becomes two. Every gift to our Annual Matching Campaign is matched.', h1From: /./, h1: 'Annual Matching Campaign', docTitle: 'Annual Matching Campaign',
+      intro: 'One light becomes two. Every gift to our Annual Matching Campaign is matched.', h1From: /(?!)/, h1: 'Annual Matching Campaign', docTitle: 'Annual Matching Campaign',
       co: '', tag: MATCH_TAG, amounts: [180, 360, 500, 1000, 1800, 3600], splits: [3, 6, 10, 12] }
   };
   /* ChabadOne short addresses on jewishriverside.com with no page id in them. Same list as header.js and footer.js. */
@@ -1322,7 +1322,18 @@
     setMonthly(false); var pf = presetFund(); st.fund = pf; setProgs(isProg(pf)); pickFund(pf); pickDed('');
     show(1);
     nudge = makeNudge({ st: st, next: next, giftLine: function () { return st.amount > 0 ? money(st.amount) + (st.monthly ? '/month' : '') : ''; } });
-    return { root: root, show: show, setErr: setErr, thanks: thanks, completed: completed, state: st, nudge: nudge };
+    /* the campaign page's giving levels open the form with an amount (and split) already chosen */
+    function preset(amount, split) {
+      if (st.busy || st.step > 2) return;
+      var a = Math.round(Number(amount) * 100) / 100;
+      if (!(a > 0)) return;
+      if (CAMPAIGN && split) { st.split = split; setSchedule('split'); }
+      var hit = null;
+      [].forEach.call(chips.querySelectorAll('button'), function (b) { if (b.textContent === money(a)) hit = b; });
+      if (hit) pickAmt(a, hit); else { other.value = String(a); pickAmt(a, null); }
+      show(1);
+    }
+    return { root: root, show: show, setErr: setErr, thanks: thanks, completed: completed, state: st, nudge: nudge, preset: preset };
   }
 
   /* ---------- "Complete your gift" bar and "Maybe next time?" ---------- */
