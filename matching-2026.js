@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-13a';
+  var VERSION = 'matching-2026 2026-12-13b';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -115,6 +115,8 @@
          form in them are hidden; the ChabadOne form (in #co_body_container) stays parked off-screen. */
       'body.amc26-on .article-header,body.amc26-on .page-tools-sidebar,body.amc26-on #co_content_container > .clearfix > h1{position:absolute!important;left:-10000px!important;width:1px!important;height:1px!important;overflow:hidden!important}',
       'body.amc26-on #header,body.amc26-on #footer,body.amc26-on #co_ads_container,body.amc26-on .sidebar-local-navigation{display:none!important}',
+      /* the site pushes the page down for its own (hidden) header on smaller screens */
+      'html body.amc26-on{margin-top:0!important;padding-top:0!important}',
       'body.amc26-on .master-content-wrapper{height:0!important;min-height:0!important;margin:0!important;padding:0!important;overflow:hidden!important}',
       'body.amc26-on #co_content_container,body.amc26-on #content,body.amc26-on .body_wrapper,body.amc26-on #co_body_container{margin-top:0!important;padding-top:0!important;padding-bottom:0!important;min-height:0!important}',
       'body.amc26-on{background:#fff!important}',
