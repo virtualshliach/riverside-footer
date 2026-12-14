@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-14d';
+  var VERSION = 'matching-2026 2026-12-14e';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -34,7 +34,7 @@
       { src: 'campaign/banner-ucr.webp', pos: '50% 35%', mpos: '50% 35%', alt: 'Students at the Chabad of UCR table on campus' },
       { src: 'campaign/banner-mommy.webp', pos: '50% 35%', mpos: '45% 35%', alt: 'A mom and her smiling baby at Mommies & Munchkins' },
       { src: 'campaign/banner-camp.webp', pos: '50% 45%', mpos: '50% 45%', alt: 'Camp Gan Israel kids and counselors on a summer trip' },
-      { src: 'campaign/banner-tashlich.webp', pos: '50% 44%', mpos: '40% 50%', alt: 'Women and girls covering their eyes for the blessing over the candles' }
+      { src: 'campaign/banner-tashlich.webp', pos: '50% 22%', mpos: '40% 34%', alt: 'Women and girls covering their eyes for the blessing over the candles' }
     ],
     /* the campaign's Apps Script web app (bound to the "Annual Matching Campaign 2026" Sheet) */
     API: 'https://script.google.com/macros/s/AKfycbx3Z5vbbWZe9Up8Mqhmb6VO43123zp5NSJ612cavhiTP1mqftf-0gAnmUvhUx-4njA/exec',
