@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-14c';
+  var VERSION = 'matching-2026 2026-12-14d';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -34,7 +34,7 @@
       { src: 'campaign/banner-ucr.webp', pos: '50% 35%', mpos: '50% 35%', alt: 'Students at the Chabad of UCR table on campus' },
       { src: 'campaign/banner-mommy.webp', pos: '50% 35%', mpos: '45% 35%', alt: 'A mom and her smiling baby at Mommies & Munchkins' },
       { src: 'campaign/banner-camp.webp', pos: '50% 45%', mpos: '50% 45%', alt: 'Camp Gan Israel kids and counselors on a summer trip' },
-      { src: 'campaign/banner-tashlich.webp', pos: '50% 40%', mpos: '40% 40%', alt: 'Women and girls covering their eyes for the blessing over the candles' }
+      { src: 'campaign/banner-tashlich.webp', pos: '50% 44%', mpos: '40% 50%', alt: 'Women and girls covering their eyes for the blessing over the candles' }
     ],
     /* the campaign's Apps Script web app (bound to the "Annual Matching Campaign 2026" Sheet) */
     API: 'https://script.google.com/macros/s/AKfycbx3Z5vbbWZe9Up8Mqhmb6VO43123zp5NSJ612cavhiTP1mqftf-0gAnmUvhUx-4njA/exec',
@@ -321,7 +321,7 @@
 
       /* tablet */
       
-      '@media (max-width:980px){' + R + '.am-ygrid{grid-template-columns:1fr 1fr}' + R + '.am-why{grid-template-columns:1fr}' + R + '.am-why > img{max-width:560px;margin:0 auto}' + R + '.am-imps{grid-template-columns:1fr 1fr}}',
+      '@media (max-width:980px){' + R + '.am-ygrid{grid-template-columns:1fr 1fr}' + R + '.am-why{grid-template-columns:1fr}' + R + '.am-why > img{max-width:560px;margin:0 auto}' + R + '.am-imps{grid-template-columns:1fr;width:100%;max-width:560px;margin:0 auto}}',
       '@media (max-width:900px){' + R + '.am-stats .am-wrap{grid-template-columns:1fr 1fr}' + R + '.am-barw{grid-column:1/-1;order:-1}' +
         R + '.am-donw{grid-column:1/-1}' + R + '.am-donw .am-btn{width:100%}' + R + '.am-tgrid{grid-template-columns:1fr 1fr}' +
         R + '.am-bn h1{font-size:40px}' + R + '.am-photos{width:70%}}',
