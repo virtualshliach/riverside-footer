@@ -236,9 +236,9 @@ function full(url, aid) {
   ok(/Installment plans available/.test(root.textContent), '"(Installment plans available)" note');
   ok(/The Cohen Family/.test(root.querySelector('.am-dgrid').textContent) && /In honor of Sam/.test(root.querySelector('.am-dgrid').textContent) && /3 Donors/.test(root.textContent), 'donor wall with dedication, donor count as the heading');
   ok(/1,500\+ Hours of Being There/.test(root.querySelector('.am-why > img').alt) && /2,054\+ UCR Student Engagements/.test(root.querySelector('.am-why > img').alt), 'impact graphic with its words in the alt text');
-  ok(/beautiful angel/.test(root.querySelector('.am-quote').textContent) && /Name changed to protect privacy/.test(root.querySelector('.am-quote').textContent), 'hospital quote from the donor deck, with the privacy note');
+  ok(!root.querySelector('.am-quote') && /beautiful angel/.test(root.querySelector('.am-slider').textContent) && /Name changed to protect privacy/.test(root.querySelector('.am-slider').textContent), 'hospital quote moved into the first story slide, with the privacy note');
   ok(!root.querySelector('.am-yr') && !/A year of firsts/.test(root.textContent), '2026 at a glance removed (Rabbi Fuss, Dec 14)');
-  ok(/18new babies/.test(root.querySelector('.am-imps').textContent) && !/33families/.test(root.textContent), '18 new babies kept; 33 families card removed (Rabbi Fuss, Dec 14)');
+  ok(root.querySelectorAll('.am-slider .am-slide').length === 5 && root.querySelectorAll('.am-slider .am-slide.on').length === 1 && /18 new babies/.test(root.querySelector('.am-slider').textContent) && !/33families/.test(root.textContent), 'five program stories in the slider, one showing; 33 families card gone');
   var txt = root.textContent;
   ok(!/year-end|year end|Pacific|in need|keep our doors open|personal care/i.test(txt + root.innerHTML), 'none of the words Rabbi Fuss asked to avoid');
   ok(/Building Jewish\sLife/.test(txt) && /One Light at a Time/.test(txt) && /20-3027497/.test(txt), 'theme and Tax ID on the page');

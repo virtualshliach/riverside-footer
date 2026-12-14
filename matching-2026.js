@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-14g';
+  var VERSION = 'matching-2026 2026-12-14i';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -66,6 +66,24 @@
       ['2026', '855 completes our campus', 't19.jpg']
     ],
     TL_STEP_S: 2.6,
+    /* "Why it matters" slider (Rabbi Fuss, Dec 14 2026): one story per area that is growing; numbers and words from his 2026 donor deck */
+    STORIES: [
+      { k: 'Always here. Being there.', t: 'Someone to talk to, a seat at our table', img: 'being-there.jpg', pos: 'center 30%', alt: 'Rabbi Fuss and his son visiting a community member in the hospital',
+        n: '1,500+', nl: 'Hours of Being There in 2026',
+        q: '\u201c\u2026your visit my first day in the [hospital] was like that of a beautiful angel.\u201d', qc: 'Jennifer M.*  (*Name changed to protect privacy.)' },
+      { k: 'Young families', t: 'From babies to bar mitzvahs', img: 'families.jpg', pos: 'center 30%', alt: 'A mom and dad from our community, each holding their baby',
+        n: '18', nl: 'new babies in our community families in the last two years',
+        p: 'Mommies & Munchkins for the little ones, and three bar mitzvahs in the past few months.' },
+      { k: 'Kids & teens', t: 'Where Jewish kids grow up together', img: 'kids.jpg', pos: 'center 40%', alt: 'Camp Gan Israel campers and counselors on a summer trip',
+        p: 'The JUDA After-School Program, our biggest Camp Gan Israel summer ever, and a Youth Lounge of their own.' },
+      { k: 'Chabad at UCR', t: 'A home away from home', img: 'ucr.jpg', pos: 'center 40%', alt: 'A big group of students at Chabad at UCR',
+        n: '2,054+', nl: 'student engagements in 2026',
+        p: 'Full time on campus since August 2023, with Shabbat dinners, holidays and friendship for 100+ Jewish students.' },
+      { k: 'Shabbat & holidays', t: 'Every week, not just holidays', img: 'holidays.jpg', pos: 'center 35%', alt: 'Two women of our community lighting the menorah together',
+        n: '+32%', nl: 'more people at our holidays than last year',
+        p: 'Warm Shabbat services every week, Torah classes, and holidays that keep growing.' }
+    ],
+    STORY_S: 7,
     REFRESH_S: 30,
     ORG: 'Chabad Jewish Community Center of Riverside',
     PHONE: '951-222-2005',
@@ -289,13 +307,32 @@
 
       /* why it matters */
       R + '.am-intro{font-family:"Frank Ruhl Libre",Georgia,serif;font-size:22px;line-height:1.6;color:' + C.tealD + ';text-align:center;max-width:800px;margin:0 auto 46px}',
-      R + '.am-why{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:start}',
+      R + '.am-why{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:stretch}',
       R + '.am-why > img{width:100%;height:auto;border-radius:14px;box-shadow:0 18px 40px rgba(4,42,52,.18)}',
       R + '.am-imps{display:grid;gap:22px}',
       R + '.am-imp{border-radius:14px;overflow:hidden;background:#fff;border:1px solid ' + C.line + '}',
       R + '.am-imp .am-ph{aspect-ratio:16/9;background-size:cover;background-position:center 30%}',
       /* desktop: the photo card grows to the height of the impact graphic beside it (no empty space under it) */
-      '@media (min-width:981px){' + R + '.am-why{align-items:stretch}' + R + '.am-imps{grid-auto-rows:1fr}' + R + '.am-imp{display:flex;flex-direction:column}' + R + '.am-imp .am-ph{aspect-ratio:auto;flex:1 1 0;min-height:200px}' + R + '.am-imp .am-ph + .am-ph{border-top:4px solid #fff}}',
+      /* story slider: as tall as the impact graphic beside it; one story at a time, cross-fading */
+      R + '.am-slider{position:relative;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:#fff;border:1px solid ' + C.line + ';box-shadow:0 18px 40px rgba(4,42,52,.12)}',
+      R + '.am-slides{position:relative;flex:1 1 auto;min-height:560px}',
+      R + '.am-slide{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility .8s}',
+      R + '.am-slide.on{opacity:1;visibility:visible}',
+      R + '.am-sph{flex:1 1 auto;min-height:220px;background-size:cover;background-repeat:no-repeat}',
+      R + '.am-stx{padding:18px 22px 6px}',
+      R + '.am-sk{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:' + C.gold + '}',
+      R + '.am-stx h4{margin:6px 0 8px;font-size:21px;line-height:1.2;color:' + C.tealD + '}',
+      R + '.am-sn{font-size:14px;font-weight:700;color:' + C.teal + ';line-height:1.35}',
+      R + '.am-sn b{font-size:30px;font-weight:900;color:' + C.gold + ';margin-right:4px;vertical-align:-3px}',
+      R + '.am-stx p{margin:8px 0 0;font-size:14px;line-height:1.5;color:' + C.muted + '}',
+      R + '.am-stx blockquote{margin:10px 0 0;font-family:"Frank Ruhl Libre",Georgia,serif;font-style:italic;font-size:17px;line-height:1.45;color:' + C.tealD + '}',
+      R + '.am-stx cite{display:block;margin-top:6px;font-family:Mulish,Arial,sans-serif;font-style:normal;font-size:11.5px;color:' + C.muted + '}',
+      R + '.am-snav{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 0 16px}',
+      R + '.am-sarr{width:34px;height:34px;border-radius:50%;border:1px solid ' + C.line + ';background:#fff;color:' + C.teal + ';font-size:16px;cursor:pointer}',
+      R + '.am-sarr:hover{background:' + C.tealL + '}',
+      R + '.am-sdots{display:flex;gap:8px}',
+      R + '.am-sdots button{width:9px;height:9px;padding:0;border:0;border-radius:50%;background:#d5dfe1;cursor:pointer;transition:all .3s}',
+      R + '.am-sdots button.on{width:24px;border-radius:5px;background:' + C.gold + '}',
       R + '.am-imp .am-itx{padding:16px 20px 20px}',
       R + '.am-imp h4{margin:0 0 4px;color:' + C.teal + ';font-size:17px}',
       R + '.am-imp h4 b{font-size:30px;font-weight:900;color:' + C.gold + ';margin-right:8px;vertical-align:-2px}',
@@ -386,7 +423,10 @@
 
       /* tablet */
       
-      '@media (max-width:980px){' + R + '.am-ygrid{grid-template-columns:1fr 1fr}' + R + '.am-why{grid-template-columns:1fr}' + R + '.am-why > img{max-width:560px;margin:0 auto}' + R + '.am-imps{grid-template-columns:1fr;width:100%;max-width:560px;margin:0 auto}}',
+      '@media (max-width:980px){' + R + '.am-ygrid{grid-template-columns:1fr 1fr}' + R + '.am-why{grid-template-columns:1fr}' + R + '.am-why > img{max-width:560px;margin:0 auto}' + R + '.am-slider{width:100%;max-width:560px;margin:0 auto}' + R + '.am-slides{min-height:600px}' + R + '.am-sph{flex:0 0 300px}}',
+      /* very wide screens: banner text goes to the left edge, the photo stops growing, the top bar spreads edge to edge; everything else stays centered */
+      '@media (min-width:1440px){' + R + '.am-top .am-wrap{max-width:none;padding-left:48px;padding-right:48px}' + R + '.am-bn .am-wrap{max-width:none;padding-left:64px;padding-right:64px;height:calc(470px * var(--amz,1))}' +
+        R + '.am-photos{width:56%}' + R + '.am-tx{zoom:var(--amz,1)}}',
       '@media (max-width:900px){' + R + '.am-stats .am-wrap{grid-template-columns:1fr 1fr}' + R + '.am-barw{grid-column:1/-1;order:-1}' +
         R + '.am-donw{grid-column:1/-1}' + R + '.am-donw .am-btn{width:100%}' + R + '.am-tgrid{grid-template-columns:1fr 1fr}' +
         R + '.am-bn h1{font-size:40px}' + R + '.am-photos{width:70%}}',
@@ -410,7 +450,7 @@
         R + '.am-donw .am-btn{padding:14px 20px}' +
         R + '.am-mcd{display:flex;grid-column:1/-1;justify-content:center;align-items:baseline;gap:8px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.92}' +
         R + '.am-mcd b{font-size:15px;letter-spacing:.04em;font-variant-numeric:tabular-nums;text-transform:none}}',
-      '@media (max-width:600px){' + R + 'section{padding:52px 0}' + R + '.am-tgrid,' + R + '.am-imps,' + R + '.am-ygrid{grid-template-columns:1fr}' + R + '.am-quote blockquote{font-size:20px}' +
+      '@media (max-width:600px){' + R + '.am-slides{min-height:560px}' + R + '.am-sph{flex-basis:230px}' + R + 'section{padding:52px 0}' + R + '.am-tgrid,' + R + '.am-imps,' + R + '.am-ygrid{grid-template-columns:1fr}' + R + '.am-quote blockquote{font-size:20px}' +
         R + '.am-raised{font-size:34px}' + R + '.am-pct{font-size:28px}' + R + '.am-intro{font-size:19px}' +
         R + '.am-sticky .am-bar,' + R + '.am-stime{display:none}' + R + '.am-sticky .am-wrap{justify-content:space-between}' +
         R + '.am-foot .am-wrap{grid-template-columns:1fr;text-align:center}' + R + '.am-foot img{margin:0 auto}' +
@@ -492,7 +532,10 @@
       var cur = 0;
       setInterval(function () { imgs[cur].classList.remove('on'); cur = (cur + 1) % imgs.length; imgs[cur].classList.add('on'); }, 7000);
     }
-    add(bn, bg, add(el('div', 'am-wrap'), tx), cuts, el('div', 'am-fade'));   /* desktop: a clean edge into the progress bar; phones: a soft fade */
+    add(bn, bg, add(el('div', 'am-wrap'), tx), cuts, el('div', 'am-fade'));
+    /* very wide screens: the banner text grows with the screen so it fills the dark side instead of leaving a gap */
+    function amz() { var w = window.innerWidth || 0; bn.style.setProperty('--amz', w >= 1440 ? Math.min(1.6, w / 1440).toFixed(3) : '1'); }
+    amz(); window.addEventListener('resize', amz);   /* desktop: a clean edge into the progress bar; phones: a soft fade */
 
     /* stats bar */
     UI.raised = el('div', 'am-raised', '');
@@ -532,30 +575,30 @@
     add(don.w, UI.dTitle, el('div', 'am-rule'), el('p', 'am-dnote', 'Amounts shown include the 2× match.'),
       add(el('div', 'am-dtools'), UI.search, UI.sort), UI.dgrid, UI.dEmpty, UI.more);
 
-    /* why it matters (Rabbi Fuss's impact graphic carries the four numbers, in his words) */
+    /* why it matters: Rabbi Fuss's impact graphic on the left, a slider of program stories on the right
+       (same height as the graphic), modelled on his 2026 donor deck */
     var why = section('am-story', 'Why it matters', 'One community. One light.');
-    var intro = el('p', 'am-intro', 'From the college students who find a home away from home at our Shabbat table, to the families we stand beside through illness, grief and tough times, to the 2,500 neighbors who lit up Downtown Riverside together, our community grows one light at a time. For 60 hours, every gift is doubled.');
+    var intro = el('p', 'am-intro', 'From Shabbat and the holidays to life\u2019s biggest moments, from toddlers and teens to college students, from standing by each other in hard times to celebrating together as a city, our community grows one light at a time. For 60 hours, every gift is doubled.');
     var impImg = el('img'); impImg.src = asset('campaign/impact.jpg'); impImg.width = 1080; impImg.height = 1156; impImg.loading = 'lazy';
     impImg.alt = 'First look at our 2026 impact. 1,500+ Hours of Being There: wrapping our community in love through illness, grief, loneliness, and tough times, with personal check-ins, counseling, visits, and homemade meals. ' +
       '2,054+ UCR Student Engagements: 100+ Jewish students finding friendship, support, and a home away from home for Shabbat, holidays, and everyday life. ' +
-      '2,500+ Joined Our 22nd Festival: Downtown Riverside lit up at the Historic Courthouse with music, latkes, kids’ crafts, and our community celebrating together. ' +
+      '2,500+ Joined Our 22nd Festival: Downtown Riverside lit up at the Historic Courthouse with music, latkes, kids\u2019 crafts, and our community celebrating together. ' +
       '13,415 sq ft of Building Space: expanding into our next-door building across 2.7 acres to welcome more young families, kids, teens, and college students.';
-    function imp(photos, n, label, text) {
-      var card = el('div', 'am-imp');
-      [].concat(photos).forEach(function (ph) {
-        var d = el('div', 'am-ph'); d.style.backgroundImage = 'url("' + asset(ph[0]) + '")'; d.style.backgroundPosition = ph[1];
-        d.setAttribute('role', 'img'); d.setAttribute('aria-label', ph[2]); card.appendChild(d);
-      });
-      var h4 = el('h4'); add(h4, el('b', null, n), document.createTextNode(label));
-      return add(card, add(el('div', 'am-itx'), h4, el('p', null, text)));
-    }
-    var bq = el('blockquote', null, '\u201c\u2026your visit my first day in the [hospital] was like that of a beautiful angel. How fortunate I am to have you not only as a mentor and teacher but also as a valued friend.\u201d');
-    var quote = add(el('div', 'am-quote'), el('div', 'am-qk', 'The first day'),
-      el('p', 'am-qs', 'The first morning in a hospital bed. The room is quiet. Then a knock at the door.'),
-      bq, add(el('cite'), document.createTextNode('JENNIFER M.*'), el('span', 'am-qn', '*Name changed to protect privacy.')),
-      el('p', 'am-qt', 'This is what it means when Chabad shows up.'));
-    add(why.w, quote, intro, add(el('div', 'am-why'), impImg, add(el('div', 'am-imps'),
-      imp([['campaign/babies.jpg', 'center 40%', 'A mom and dad from our community, each holding their baby'], ['campaign/family-toddler.jpg', 'center 30%', 'Young friends from our community smiling with a little one in their arms']], '18', 'new babies', 'in our community families in the last two years.'))),
+    UI.ss = CFG.STORIES.map(function (st, k) {
+      var ph = el('div', 'am-sph'); ph.style.backgroundImage = 'url("' + asset('campaign/stories/' + st.img) + '")'; ph.style.backgroundPosition = st.pos || 'center 35%';
+      ph.setAttribute('role', 'img'); ph.setAttribute('aria-label', st.alt);
+      var body = add(el('div', 'am-stx'), el('div', 'am-sk', st.k), el('h4', null, st.t));
+      if (st.n) { var nn = el('div', 'am-sn'); add(nn, el('b', null, st.n), document.createTextNode(' ' + st.nl)); body.appendChild(nn); }
+      if (st.q) add(body, add(el('blockquote'), document.createTextNode(st.q), el('cite', null, st.qc)));
+      if (st.p) body.appendChild(el('p', null, st.p));
+      return add(el('div', 'am-slide' + (k ? '' : ' on')), ph, body);
+    });
+    UI.sdots = UI.ss.map(function (x, k) { var d = el('button', k ? null : 'on'); d.type = 'button'; d.setAttribute('aria-label', 'Story ' + (k + 1) + ': ' + CFG.STORIES[k].k); return d; });
+    UI.sPrev = el('button', 'am-sarr', '\u2190'); UI.sNext = el('button', 'am-sarr', '\u2192');
+    UI.sPrev.type = UI.sNext.type = 'button'; UI.sPrev.setAttribute('aria-label', 'Previous story'); UI.sNext.setAttribute('aria-label', 'Next story');
+    UI.slider = add(el('div', 'am-slider'), add.apply(null, [el('div', 'am-slides')].concat(UI.ss)),
+      add(el('div', 'am-snav'), UI.sPrev, add.apply(null, [el('div', 'am-sdots')].concat(UI.sdots)), UI.sNext));
+    add(why.w, intro, add(el('div', 'am-why'), impImg, UI.slider),
       add(el('div', 'am-whycta'), giveBtn('Double my gift')));
 
 
@@ -629,6 +672,7 @@
 
     add(root, top, bn, stats, note, mat.s, don.s, why.s, tl.s, tiers.s, share, foot, UI.sticky);
     startTimeline();
+    startStories();
     host.insertBefore(root, host.firstChild);
     UI.stats = stats;
 
@@ -721,6 +765,29 @@
   }
   /* timeline: the light moves one milestone at a time, left to right; it waits while someone is
      scrolling or swiping it, then carries on from where they are; at the end it holds, then starts over */
+  /* "Why it matters" stories: one at a time, every CFG.STORY_S seconds, only while the slider is on screen;
+     arrows and dots for visitors; waits a while after someone uses them */
+  function startStories() {
+    var n = UI.ss.length, i = 0, wait = 0, visible = false;
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function show(k) {
+      i = (k + n) % n;
+      UI.ss.forEach(function (sl, j) { sl.classList.toggle('on', j === i); });
+      UI.sdots.forEach(function (d, j) { d.classList.toggle('on', j === i); });
+    }
+    function user(k) { wait = Date.now() + 15000; show(k); }
+    UI.sPrev.addEventListener('click', function () { user(i - 1); });
+    UI.sNext.addEventListener('click', function () { user(i + 1); });
+    UI.sdots.forEach(function (d, j) { d.addEventListener('click', function () { user(j); }); });
+    UI.slider.addEventListener('mouseenter', function () { wait = Date.now() + 15000; });
+    var sx = null;
+    UI.slider.addEventListener('touchstart', function (e) { sx = e.touches[0].clientX; }, { passive: true });
+    UI.slider.addEventListener('touchend', function (e) { if (sx === null) return; var dx = e.changedTouches[0].clientX - sx; sx = null; if (Math.abs(dx) > 40) user(dx < 0 ? i + 1 : i - 1); }, { passive: true });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; }); }, { threshold: 0.4 }).observe(UI.slider);
+    } else visible = true;
+    if (!still) setInterval(function () { if (visible && !document.hidden && Date.now() > wait) show(i + 1); }, CFG.STORY_S * 1000);
+  }
   function startTimeline() {
     var cards = UI.tlc, n = cards.length, i = -1, paused = 0, timer = null, seen = false;
     var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -752,7 +819,7 @@
       return best;
     }
     function tick() {
-      if (Date.now() < paused || document.hidden) return;
+      if (!visible || Date.now() < paused || document.hidden) return;
       if (i >= n - 1) { paused = Date.now() + 4000; i = -1; return; }
       show(i + 1);
     }
@@ -767,11 +834,11 @@
     window.addEventListener('mousemove', function (e) { if (drag) { UI.tlv.scrollLeft = drag.l - (e.clientX - drag.x); hold(); } });
     window.addEventListener('mouseup', function () { drag = null; UI.tlv.style.cursor = ''; });
     function go() { if (seen) return; seen = true; show(0, false); if (!still) timer = setInterval(tick, CFG.TL_STEP_S * 1000); }
+    /* moves only while it is on screen: starts when the visitor scrolls down to it, waits while it is scrolled away */
+    var visible = false;
     if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { go(); io.disconnect(); } }); }, { threshold: 0.25 });
-      io.observe(UI.tlv);
-    } else go();
-    setTimeout(function () { if (!seen) show(0, false); }, 0);
+      new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; if (visible) go(); }); }, { threshold: 0.3 }).observe(UI.tlv);
+    } else { visible = true; go(); }
   }
   function paintMatchers() {
     UI.mgrid.textContent = '';
