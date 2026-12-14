@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-14k';
+  var VERSION = 'matching-2026 2026-12-14l';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -261,7 +261,7 @@
       R + '.am-tlv{position:relative;margin:30px calc(50% - 50vw) 0;width:100vw;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab;' +
         '-webkit-mask:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}',
       R + '.am-tlv::-webkit-scrollbar{display:none}',
-      R + '.am-tlt{position:relative;display:flex;gap:26px;padding:34px 50vw 30px;width:max-content}',
+      R + '.am-tlt{position:relative;display:flex;gap:26px;padding:34px max(22px,calc(50vw - 548px)) 30px;width:max-content}',
       R + '.am-tll,' + R + '.am-tlf{position:absolute;top:39px;height:3px;border-radius:3px}',
       R + '.am-tll{left:0;right:0;background:rgba(255,255,255,.14)}',
       R + '.am-tlf{left:0;width:0;background:linear-gradient(90deg,rgba(226,184,102,.2),' + C.goldL + ');box-shadow:0 0 14px rgba(226,184,102,.75);transition:width .9s ease}',
@@ -301,7 +301,10 @@
       R + '.am-dnote{text-align:center;font-size:12px;color:' + C.muted + ';margin:-18px 0 22px}',
       R + '.am-dtools{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}',
       R + '.am-dtools input,' + R + '.am-dtools select{border:1px solid ' + C.line + ';background:#fff;border-radius:30px;padding:11px 18px;font:inherit;font-size:14px;min-width:200px;color:' + C.ink + '}',
-      R + '.am-dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}',
+      R + '.am-dgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}',
+      R + '.am-dgrid > *{flex:0 0 calc((100% - 36px) / 4);min-width:0;box-sizing:border-box}',
+      '@media (max-width:1000px){' + R + '.am-dgrid > *{flex-basis:calc((100% - 12px) / 2)}}',
+      '@media (max-width:600px){' + R + '.am-dgrid > *{flex-basis:100%}}',
       R + '.am-donor{background:#fff;border-radius:12px;padding:14px 16px;display:flex;justify-content:space-between;gap:10px;border:1px solid #edf0f0}',
       R + '.am-donor b{display:block;font-size:14px;overflow-wrap:anywhere}',
       R + '.am-donor small{color:' + C.muted + ';font-size:12px}',
@@ -391,7 +394,7 @@
 
       /* footer */
       R + '.am-foot{background:' + C.tealDD + ';color:#bcd2d7;padding:44px 0 90px;font-size:14px}',
-      R + '.am-foot .am-wrap{display:grid;grid-template-columns:auto 1fr;gap:34px;align-items:center}',
+      R + '.am-foot .am-wrap{display:grid;grid-template-columns:auto auto;justify-content:center;gap:34px;align-items:center}',
       R + '.am-foot img{height:70px;width:auto}',
       R + '.am-foot b{color:#fff}',
       R + '.am-foot a{color:#fff;text-decoration:none}',
@@ -837,7 +840,7 @@
     /* moves only while it is on screen: starts when the visitor scrolls down to it, waits while it is scrolled away */
     var visible = false;
     if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; if (visible) go(); }); }, { threshold: 0.3 }).observe(UI.tlv);
+      new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; if (visible) go(); }); }, { threshold: 0.6 }).observe(UI.tlv);
     } else { visible = true; go(); }
   }
   function paintMatchers() {
