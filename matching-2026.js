@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-13d';
+  var VERSION = 'matching-2026 2026-12-14a';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -30,8 +30,8 @@
     /* banner photos from Riverside events, shown in turn every 7 seconds.
        pos = which part of the photo stays in view on desktop, mpos = on phones (left-right top-bottom) */
     PHOTOS: [
-      { src: 'campaign/banner-barmitzvah.webp', pos: '55% 28%', mpos: '50% 12%', alt: 'A bar mitzvah boy reading from the Torah beside Rabbi Fuss' },
-      { src: 'campaign/banner-megillah.webp', pos: '50% 30%', mpos: '50% 28%', alt: 'Rabbi Fuss in costume reading the Megillah with two young women at Purim' },
+      { src: 'campaign/banner-barmitzvah.webp', pos: '55% 28%', mpos: '50% 30%', alt: 'A bar mitzvah boy reading from the Torah beside Rabbi Fuss' },
+      { src: 'campaign/banner-megillah.webp', pos: '50% 30%', mpos: '50% 16%', alt: 'Rabbi Fuss in costume reading the Megillah with two young women at Purim' },
       { src: 'campaign/banner-women.webp', pos: '50% 26%', mpos: '45% 26%', alt: 'Women of our community smiling around glowing candles' },
       { src: 'campaign/banner-tashlich.webp', pos: '50% 30%', mpos: '40% 28%', alt: 'Women and girls covering their eyes for the blessing over the candles' },
       { src: 'campaign/banner-torah.webp', pos: '60% 22%', mpos: '62% 10%', alt: 'Community members dancing with the Torah' }
@@ -330,10 +330,10 @@
         R + '.am-bn .am-wrap{height:auto;flex-direction:column;align-items:flex-start;padding-top:18px;padding-bottom:0}' +
         R + '.am-tags{gap:8px;margin-bottom:10px}' + R + '.am-tag{font-size:10px;padding:6px 12px;letter-spacing:.14em}' + R + '.am-pill{padding:5px 10px}' +
         R + '.am-bn h1{font-size:29px}' + R + '.am-sub{font-size:16px;margin-top:8px}' + R + '.am-cd{display:none}' +
-        R + '.am-photos{position:relative;top:auto;right:auto;bottom:auto;width:100vw;margin:12px 0 -14px calc(50% - 50vw);height:215px;' +
-          '-webkit-mask:linear-gradient(180deg,transparent 0,#000 24%);mask:linear-gradient(180deg,transparent 0,#000 24%)}' +
+        R + '.am-photos{position:relative;top:auto;right:auto;bottom:auto;width:100vw;margin:12px 0 -14px calc(50% - 50vw);height:clamp(235px,60vw,400px);' +
+          '-webkit-mask:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,.75) 18%,#000 34%);mask:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,.75) 18%,#000 34%)}' +
         R + '.am-photo{object-position:var(--mp,50% 30%)}' +
-        R + '.am-fade{display:block;position:absolute;z-index:2;left:0;right:0;bottom:0;height:46px;background:linear-gradient(180deg,rgba(10,87,105,0) 0%,rgba(10,87,105,.35) 40%,rgba(10,87,105,.8) 75%,' + C.teal + ' 100%)}' +
+        R + '.am-fade{display:block;position:absolute;z-index:2;left:0;right:0;bottom:0;height:72px;background:linear-gradient(180deg,rgba(10,87,105,0) 0%,rgba(10,87,105,.2) 45%,rgba(10,87,105,.65) 80%,' + C.teal + ' 100%)}' +
         /* like desktop's dark side behind the text, but from the top down */
         R + '.am-bg{background:linear-gradient(180deg,' + C.tealDD + ' 0%,rgba(4,42,52,.94) 34%,rgba(4,42,52,.55) 52%,rgba(4,42,52,0) 72%),radial-gradient(ellipse 95% 55% at 50% 78%,#0d6a7e 0%,' + C.tealD + ' 50%,' + C.tealDD + ' 90%)}' +
         R + '.am-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,' + C.tealDD + ' 0%,rgba(4,42,52,.92) 30%,rgba(4,42,52,.6) 46%,rgba(4,42,52,0) 64%)}' +
