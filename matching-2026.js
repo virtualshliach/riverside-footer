@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-14b';
+  var VERSION = 'matching-2026 2026-12-14c';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -31,9 +31,10 @@
        pos = which part of the photo stays in view on desktop, mpos = on phones (left-right top-bottom) */
     PHOTOS: [
       { src: 'campaign/banner-barmitzvah.webp', pos: '50% 18%', mpos: '50% 22%', alt: 'A bar mitzvah boy reading from the Torah beside Rabbi Fuss' },
-      { src: 'campaign/banner-women.webp', pos: '50% 26%', mpos: '45% 26%', alt: 'Women of our community smiling around glowing candles' },
-      { src: 'campaign/banner-tashlich.webp', pos: '50% 40%', mpos: '40% 40%', alt: 'Women and girls covering their eyes for the blessing over the candles' },
-      { src: 'campaign/banner-torah.webp', pos: '60% 22%', mpos: '62% 10%', alt: 'Community members dancing with the Torah' }
+      { src: 'campaign/banner-ucr.webp', pos: '50% 35%', mpos: '50% 35%', alt: 'Students at the Chabad of UCR table on campus' },
+      { src: 'campaign/banner-mommy.webp', pos: '50% 35%', mpos: '45% 35%', alt: 'A mom and her smiling baby at Mommies & Munchkins' },
+      { src: 'campaign/banner-camp.webp', pos: '50% 45%', mpos: '50% 45%', alt: 'Camp Gan Israel kids and counselors on a summer trip' },
+      { src: 'campaign/banner-tashlich.webp', pos: '50% 40%', mpos: '40% 40%', alt: 'Women and girls covering their eyes for the blessing over the candles' }
     ],
     /* the campaign's Apps Script web app (bound to the "Annual Matching Campaign 2026" Sheet) */
     API: 'https://script.google.com/macros/s/AKfycbx3Z5vbbWZe9Up8Mqhmb6VO43123zp5NSJ612cavhiTP1mqftf-0gAnmUvhUx-4njA/exec',
