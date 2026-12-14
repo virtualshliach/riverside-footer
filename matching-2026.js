@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-14f';
+  var VERSION = 'matching-2026 2026-12-14g';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -730,7 +730,21 @@
       cards.forEach(function (c, j) { c.classList.toggle('on', j === i); c.classList.toggle('lit', j < i); });
       UI.tlf.style.width = center(cards[i]) + 'px';
       var left = center(cards[i]) - UI.tlv.clientWidth / 2;
-      try { UI.tlv.scrollTo({ left: left, behavior: smooth === false || still ? 'auto' : 'smooth' }); } catch (e) { UI.tlv.scrollLeft = left; }
+      /* ChabadOne pages load Prototype.js, which replaces element.scrollTo, so move scrollLeft ourselves */
+      glide(left, smooth === false || still ? 0 : 800);
+    }
+    var anim = 0;
+    function glide(to, ms) {
+      var from = UI.tlv.scrollLeft, t0 = null, id = ++anim;
+      if (!ms) { UI.tlv.scrollLeft = to; return; }
+      function step(t) {
+        if (id !== anim) return;
+        if (t0 === null) t0 = t;
+        var k = Math.min(1, (t - t0) / ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+        UI.tlv.scrollLeft = from + (to - from) * e;
+        if (k < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
     }
     function nearest() {
       var mid = UI.tlv.scrollLeft + UI.tlv.clientWidth / 2, best = 0;
@@ -742,7 +756,7 @@
       if (i >= n - 1) { paused = Date.now() + 4000; i = -1; return; }
       show(i + 1);
     }
-    function hold() { paused = Date.now() + 9000; }
+    function hold() { paused = Date.now() + 9000; anim++; }
     ['pointerdown', 'wheel', 'touchstart'].forEach(function (ev) { UI.tlv.addEventListener(ev, hold, { passive: true }); });
     UI.tlv.addEventListener('scroll', function () { if (Date.now() < paused) { var k = nearest(); if (k !== i) { i = k; cards.forEach(function (c, j) { c.classList.toggle('on', j === i); c.classList.toggle('lit', j < i); }); UI.tlf.style.width = center(cards[i]) + 'px'; } } }, { passive: true });
     UI.tlPrev.addEventListener('click', function () { hold(); show(i - 1); });
