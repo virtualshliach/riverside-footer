@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-14i';
+  var VERSION = 'matching-2026 2026-12-14j';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -71,7 +71,7 @@
       { k: 'Always here. Being there.', t: 'Someone to talk to, a seat at our table', img: 'being-there.jpg', pos: 'center 30%', alt: 'Rabbi Fuss and his son visiting a community member in the hospital',
         n: '1,500+', nl: 'Hours of Being There in 2026',
         q: '\u201c\u2026your visit my first day in the [hospital] was like that of a beautiful angel.\u201d', qc: 'Jennifer M.*  (*Name changed to protect privacy.)' },
-      { k: 'Young families', t: 'From babies to bar mitzvahs', img: 'families.jpg', pos: 'center 30%', alt: 'A mom and dad from our community, each holding their baby',
+      { k: 'Young families', t: 'From babies to bar mitzvahs', img: 'families.jpg', pos: '85% 25%', alt: 'A mom and dad from our community, each holding their baby',
         n: '18', nl: 'new babies in our community families in the last two years',
         p: 'Mommies & Munchkins for the little ones, and three bar mitzvahs in the past few months.' },
       { k: 'Kids & teens', t: 'Where Jewish kids grow up together', img: 'kids.jpg', pos: 'center 40%', alt: 'Camp Gan Israel campers and counselors on a summer trip',
