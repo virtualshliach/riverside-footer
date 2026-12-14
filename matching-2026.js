@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-14a';
+  var VERSION = 'matching-2026 2026-12-14b';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -30,10 +30,9 @@
     /* banner photos from Riverside events, shown in turn every 7 seconds.
        pos = which part of the photo stays in view on desktop, mpos = on phones (left-right top-bottom) */
     PHOTOS: [
-      { src: 'campaign/banner-barmitzvah.webp', pos: '55% 28%', mpos: '50% 30%', alt: 'A bar mitzvah boy reading from the Torah beside Rabbi Fuss' },
-      { src: 'campaign/banner-megillah.webp', pos: '50% 30%', mpos: '50% 16%', alt: 'Rabbi Fuss in costume reading the Megillah with two young women at Purim' },
+      { src: 'campaign/banner-barmitzvah.webp', pos: '50% 18%', mpos: '50% 22%', alt: 'A bar mitzvah boy reading from the Torah beside Rabbi Fuss' },
       { src: 'campaign/banner-women.webp', pos: '50% 26%', mpos: '45% 26%', alt: 'Women of our community smiling around glowing candles' },
-      { src: 'campaign/banner-tashlich.webp', pos: '50% 30%', mpos: '40% 28%', alt: 'Women and girls covering their eyes for the blessing over the candles' },
+      { src: 'campaign/banner-tashlich.webp', pos: '50% 40%', mpos: '40% 40%', alt: 'Women and girls covering their eyes for the blessing over the candles' },
       { src: 'campaign/banner-torah.webp', pos: '60% 22%', mpos: '62% 10%', alt: 'Community members dancing with the Torah' }
     ],
     /* the campaign's Apps Script web app (bound to the "Annual Matching Campaign 2026" Sheet) */
@@ -229,6 +228,8 @@
       R + '.am-imps{display:grid;gap:22px}',
       R + '.am-imp{border-radius:14px;overflow:hidden;background:#fff;border:1px solid ' + C.line + '}',
       R + '.am-imp .am-ph{aspect-ratio:16/9;background-size:cover;background-position:center 30%}',
+      /* desktop: the photo card grows to the height of the impact graphic beside it (no empty space under it) */
+      '@media (min-width:981px){' + R + '.am-why{align-items:stretch}' + R + '.am-imps{grid-auto-rows:1fr}' + R + '.am-imp{display:flex;flex-direction:column}' + R + '.am-imp .am-ph{aspect-ratio:auto;flex:1 1 0;min-height:200px}' + R + '.am-imp .am-ph + .am-ph{border-top:4px solid #fff}}',
       R + '.am-imp .am-itx{padding:16px 20px 20px}',
       R + '.am-imp h4{margin:0 0 4px;color:' + C.teal + ';font-size:17px}',
       R + '.am-imp h4 b{font-size:30px;font-weight:900;color:' + C.gold + ';margin-right:8px;vertical-align:-2px}',
@@ -473,10 +474,14 @@
       '2,054+ UCR Student Engagements: 100+ Jewish students finding friendship, support, and a home away from home for Shabbat, holidays, and everyday life. ' +
       '2,500+ Joined Our 22nd Festival: Downtown Riverside lit up at the Historic Courthouse with music, latkes, kids’ crafts, and our community celebrating together. ' +
       '13,415 sq ft of Building Space: expanding into our next-door building across 2.7 acres to welcome more young families, kids, teens, and college students.';
-    function imp(photo, n, label, text) {
-      var ph = el('div', 'am-ph'); ph.style.backgroundImage = 'url("' + asset(photo) + '")';
+    function imp(photos, n, label, text) {
+      var card = el('div', 'am-imp');
+      [].concat(photos).forEach(function (ph) {
+        var d = el('div', 'am-ph'); d.style.backgroundImage = 'url("' + asset(ph[0]) + '")'; d.style.backgroundPosition = ph[1];
+        d.setAttribute('role', 'img'); d.setAttribute('aria-label', ph[2]); card.appendChild(d);
+      });
       var h4 = el('h4'); add(h4, el('b', null, n), document.createTextNode(label));
-      return add(el('div', 'am-imp'), ph, add(el('div', 'am-itx'), h4, el('p', null, text)));
+      return add(card, add(el('div', 'am-itx'), h4, el('p', null, text)));
     }
     var bq = el('blockquote', null, '\u201c\u2026your visit my first day in the [hospital] was like that of a beautiful angel. How fortunate I am to have you not only as a mentor and teacher but also as a valued friend.\u201d');
     var quote = add(el('div', 'am-quote'), el('div', 'am-qk', 'The first day'),
@@ -484,39 +489,9 @@
       bq, add(el('cite'), document.createTextNode('JENNIFER M.*'), el('span', 'am-qn', '*Name changed to protect privacy.')),
       el('p', 'am-qt', 'This is what it means when Chabad shows up.'));
     add(why.w, quote, intro, add(el('div', 'am-why'), impImg, add(el('div', 'am-imps'),
-      imp('campaign/babies.jpg', '18', 'new babies', 'in our community families in the last two years.'),
-      imp('campaign/families.jpg', '33', 'families who give every month', 'Partners whose monthly gifts keep the light burning all year long.'))),
+      imp([['campaign/babies.jpg', 'center 40%', 'A mom and dad from our community, each holding their baby'], ['campaign/family-toddler.jpg', 'center 30%', 'Young friends from our community smiling with a little one in their arms']], '18', 'new babies', 'in our community families in the last two years.'))),
       add(el('div', 'am-whycta'), giveBtn('Double my gift')));
 
-    /* 2026 at a glance (numbers from Rabbi Fuss's 2026 donor deck) */
-    var yr = section('am-yr', '2026 at a glance', 'A year of firsts');
-    function card(kicker, title, n, label, text, extra) {
-      var c = add(el('div', 'am-yc'), el('div', 'am-yk', kicker), el('h4', null, title));
-      if (n) add(c, el('span', 'am-yn', n), el('span', 'am-yl', label));
-      if (text) add(c, el('p', null, text));
-      if (extra) add(c, extra);
-      return c;
-    }
-    function rows(list) { var u = el('ul'); list.forEach(function (r) { add(u, add(el('li'), el('span', null, r[0]), el('b', null, r[1]))); }); return u; }
-    var bars = el('div', 'am-ybars');
-    [['2023', 131848], ['2024', 127607], ['2025', 130448]].forEach(function (y) {
-      var i = el('i'); i.style.height = Math.round(y[1] / 131848 * 56) + 'px';
-      add(bars, add(el('div'), el('b', null, '$' + Math.round(y[1] / 1000) + 'K'), i, document.createTextNode(y[0])));
-    });
-    add(yr.w, add(el('div', 'am-ygrid'),
-      card('The Riverside Mikvah', 'Opened June 14', '30', 'women in our community who call the mikvah their own', 'Over 100 guests joined the grand opening.'),
-      card('Our holidays', 'More people at our holidays', '+32%', 'from last year', null,
-        rows([['Purim Celebration', '131 \u2192 171'], ['Passover Seder', '92 \u2192 146'], ['Shavuot Dinner', '96 \u2192 103']])),
-      card('Chabad at UCR', 'A campus home since 2015', '2.1\u00d7', 'student engagements in one school year (687 \u2192 1,434)',
-        '40\u201350 students, on average, at Shabbat dinners and holiday celebrations, and 10 students starting a Jewish learning fellowship.'),
-      card('The next generation', 'From babies to bar mitzvahs', '18', 'new babies in our community families in the last two years',
-        '15 young families at toddler Sundays, 24 little ones since September 2025, our biggest Camp Gan Israel summer ever, and three bar mitzvahs in the past few months.'),
-      card('Every week', 'Not just holidays', '30\u201340', 'people at Shabbat services every week',
-        'Warm prayer, lively Torah discussion, and a full Kiddush luncheon every Shabbat, plus JLI courses, community lectures and Tzippy\u2019s women\u2019s classes.'),
-      card('Three years with the match', 'Every December, every gift doubled', '$389,903', 'raised by this community, 2023 to 2025', null, bars)),
-      add(el('div', 'am-yc'), el('div', 'am-yk', 'The vision'), el('h4', null, 'One campus. For the next 20 years.'),
-        el('p', null, 'Three lots side by side, 2.7 acres on University Drive, all ours as of 2026. Right away: repairs to the house next door and much more parking. Over the next 20 years: a sanctuary and social hall, classrooms and a local Jewish day school, space for teens and college students, and a kitchen for Shabbat and holiday dinners.')));
-    yr.w.lastChild.style.marginTop = '22px';
 
     /* giving levels */
     var tiers = section('am-tiers', 'Light the way', 'Choose your gift');
@@ -568,7 +543,7 @@
     UI.sticky = add(el('div', 'am-sticky'), add(el('div', 'am-wrap'), UI.sRaised, add(el('div', 'am-bar'), UI.sFill), UI.sTime, giveBtn('Donate')));
     UI.sticky.setAttribute('aria-hidden', 'true');
 
-    add(root, top, bn, stats, note, mat.s, don.s, why.s, yr.s, tiers.s, share, foot, UI.sticky);
+    add(root, top, bn, stats, note, mat.s, don.s, why.s, tiers.s, share, foot, UI.sticky);
     host.insertBefore(root, host.firstChild);
     UI.stats = stats;
 

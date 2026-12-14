@@ -224,7 +224,7 @@ function full(url, aid) {
   ok(ov.className === 'on' && onChip && onChip.textContent === '$1,800', 'a giving level opens the pop-up with that amount chosen ($1,800)');
   ov.querySelector('.am-x').click();
   ok(!/Pacific|year-end/i.test(f.d.getElementById('amc26').querySelector('h1').textContent) && /Building Jewish\sLife/.test(f.d.querySelector('#amc26 h1').textContent), 'banner headline is the theme (not renamed by the gift form)');
-  ok(f.d.querySelectorAll('#amc26 .am-photo').length === 5 && /banner-barmitzvah\.webp/.test(f.d.querySelector('#amc26 .am-photo.on').src), 'banner shows the five Riverside photos, the first one on');
+  ok(f.d.querySelectorAll('#amc26 .am-photo').length === 4 && /banner-barmitzvah\.webp/.test(f.d.querySelector('#amc26 .am-photo.on').src), 'banner shows the four Riverside photos (Megillah removed), the first one on');
   ok(f.requests.some(function (u) { return /donate-2026\.js\?v=/.test(u); }), 'matching-2026.js loaded donate-2026.js with the version stamp');
   var park = f.d.getElementById('formContainer');
   ok(park && /dn26-park/.test(park.className) && f.w.getComputedStyle(park).display !== 'none', 'ChabadOne form parked off-screen, never display:none');
@@ -237,8 +237,8 @@ function full(url, aid) {
   ok(/The Cohen Family/.test(root.querySelector('.am-dgrid').textContent) && /In honor of Sam/.test(root.querySelector('.am-dgrid').textContent) && /3 Donors/.test(root.textContent), 'donor wall with dedication, donor count as the heading');
   ok(/1,500\+ Hours of Being There/.test(root.querySelector('.am-why > img').alt) && /2,054\+ UCR Student Engagements/.test(root.querySelector('.am-why > img').alt), 'impact graphic with its words in the alt text');
   ok(/beautiful angel/.test(root.querySelector('.am-quote').textContent) && /Name changed to protect privacy/.test(root.querySelector('.am-quote').textContent), 'hospital quote from the donor deck, with the privacy note');
-  ok(root.querySelectorAll('.am-yr .am-yc').length === 7 && /Opened June 14/.test(root.querySelector('.am-yr').textContent) && /\+32%/.test(root.querySelector('.am-yr').textContent) && /\$389,903/.test(root.querySelector('.am-yr').textContent), '2026 at a glance: mikvah, holidays +32%, three years with the match');
-  ok(/18new babies/.test(root.querySelector('.am-imps').textContent) && /in our community families in the last two years/.test(root.textContent) && /33families who give every month/.test(root.querySelector('.am-imps').textContent), '12 new babies and 33 families, in Rabbi Fuss\'s words');
+  ok(!root.querySelector('.am-yr') && !/A year of firsts/.test(root.textContent), '2026 at a glance removed (Rabbi Fuss, Dec 14)');
+  ok(/18new babies/.test(root.querySelector('.am-imps').textContent) && !/33families/.test(root.textContent), '18 new babies kept; 33 families card removed (Rabbi Fuss, Dec 14)');
   var txt = root.textContent;
   ok(!/year-end|year end|Pacific|in need|keep our doors open|personal care/i.test(txt + root.innerHTML), 'none of the words Rabbi Fuss asked to avoid');
   ok(/Building Jewish\sLife/.test(txt) && /One Light at a Time/.test(txt) && /20-3027497/.test(txt), 'theme and Tax ID on the page');
