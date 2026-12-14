@@ -22,15 +22,19 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-13b';
+  var VERSION = 'matching-2026 2026-12-13d';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
   var CFG = {
-    /* banner photos (Riverside community members), shown in turn every 7 seconds */
-    CUTS: [
-      { src: 'campaign/hero-elders.webp', cls: 'elders', w: 1632, h: 1104, alt: 'Three smiling women at the Chabad Jewish Community Center Rosh Hashana dinner' },
-      { src: 'campaign/hero-young.webp', cls: 'young', w: 1195, h: 715, alt: 'Young adults holding a smiling toddler at a Chabad Jewish Community Center event' }
+    /* banner photos from Riverside events, shown in turn every 7 seconds.
+       pos = which part of the photo stays in view on desktop, mpos = on phones (left-right top-bottom) */
+    PHOTOS: [
+      { src: 'campaign/banner-barmitzvah.webp', pos: '55% 28%', mpos: '50% 12%', alt: 'A bar mitzvah boy reading from the Torah beside Rabbi Fuss' },
+      { src: 'campaign/banner-megillah.webp', pos: '50% 30%', mpos: '50% 28%', alt: 'Rabbi Fuss in costume reading the Megillah with two young women at Purim' },
+      { src: 'campaign/banner-women.webp', pos: '50% 26%', mpos: '45% 26%', alt: 'Women of our community smiling around glowing candles' },
+      { src: 'campaign/banner-tashlich.webp', pos: '50% 30%', mpos: '40% 28%', alt: 'Women and girls covering their eyes for the blessing over the candles' },
+      { src: 'campaign/banner-torah.webp', pos: '60% 22%', mpos: '62% 10%', alt: 'Community members dancing with the Torah' }
     ],
     /* the campaign's Apps Script web app (bound to the "Annual Matching Campaign 2026" Sheet) */
     API: 'https://script.google.com/macros/s/AKfycbx3Z5vbbWZe9Up8Mqhmb6VO43123zp5NSJ612cavhiTP1mqftf-0gAnmUvhUx-4njA/exec',
@@ -137,18 +141,16 @@
       R + '.am-top a.am-home{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#cfe2e6;text-decoration:none;white-space:nowrap}',
       R + '.am-top a.am-home:hover{color:#fff}',
 
-      /* banner: designed backdrop + Rabbi Fuss and the menorah cut out in front */
+      /* banner: teal backdrop with a warm glow, community photos on the right */
       R + '.am-bn{position:relative;overflow:hidden;background:' + C.tealDD + '}',
       R + '.am-bg{position:absolute;inset:0;overflow:hidden;background:radial-gradient(ellipse 60% 95% at 70% 50%,#0d6a7e 0%,' + C.tealD + ' 40%,' + C.tealDD + ' 78%)}',
-      R + '.am-rays{position:absolute;left:calc(50% + 300px);top:44%;width:1800px;height:1800px;margin:-900px 0 0 -900px;' +
-        'background:repeating-conic-gradient(from 0deg,rgba(226,184,102,.20) 0deg 2.2deg,transparent 2.2deg 9deg);' +
-        '-webkit-mask:radial-gradient(circle,#000 0,rgba(0,0,0,.85) 18%,transparent 52%);mask:radial-gradient(circle,#000 0,rgba(0,0,0,.85) 18%,transparent 52%)}',
-      R + '.am-sun{position:absolute;left:calc(50% + 300px);top:44%;width:420px;height:420px;margin:-210px 0 0 -210px;border-radius:50%;' +
-        'background:radial-gradient(circle,rgba(255,214,140,.55) 0%,rgba(226,184,102,.28) 35%,rgba(226,184,102,.08) 62%,transparent 70%)}',
-      R + '.am-ring{position:absolute;left:calc(50% + 300px);top:44%;width:360px;height:360px;margin:-180px 0 0 -180px;border-radius:50%;' +
-        'border:2px solid rgba(226,184,102,.55);box-shadow:0 0 40px rgba(226,184,102,.25),inset 0 0 40px rgba(226,184,102,.15)}',
-      R + '.am-dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.5) 1px,transparent 1.5px);background-size:46px 46px;opacity:.12;' +
-        '-webkit-mask:linear-gradient(90deg,#000,transparent 60%);mask:linear-gradient(90deg,#000,transparent 60%)}',
+      /* a soft candlelight glow instead of the old starburst */
+      R + '.am-glow{position:absolute;inset:0;background:radial-gradient(ellipse 34% 48% at 18% 28%,rgba(226,184,102,.16) 0%,rgba(226,184,102,0) 70%),radial-gradient(ellipse 30% 60% at 46% 85%,rgba(255,200,120,.10) 0%,rgba(255,200,120,0) 70%),radial-gradient(circle at 8% 80%,rgba(255,214,140,.10) 0 3px,transparent 4px),radial-gradient(circle at 30% 14%,rgba(255,214,140,.12) 0 2px,transparent 3px),radial-gradient(circle at 40% 62%,rgba(255,214,140,.09) 0 4px,transparent 6px)}',
+      /* the photos sit on the right and melt into the teal on the text side; no fade at the bottom */
+      R + '.am-photos{position:absolute;z-index:1;top:0;right:0;bottom:0;width:64%;pointer-events:none;' +
+        '-webkit-mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.6) 14%,#000 30%);mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.6) 14%,#000 30%)}',
+      R + '.am-photo{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:var(--p,50% 30%);opacity:0;transition:opacity 1.4s ease}',
+      R + '.am-photo.on{opacity:1}',
       R + '.am-bn .am-wrap{position:relative;height:470px;display:flex;align-items:center}',
       R + '.am-tx{position:relative;z-index:3;max-width:640px;color:#fff}',
       R + '.am-tags{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}',
@@ -165,11 +167,6 @@
       R + '.am-count div{background:rgba(4,42,52,.45);border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:6px 0;width:58px;text-align:center}',
       R + '.am-count b{display:block;font-size:21px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}',
       R + '.am-count small{font-size:8px;letter-spacing:.15em;text-transform:uppercase;opacity:.8}',
-      /* people cut-outs: they take turns; on desktop they stand on the bottom edge of the banner (no fade) */
-      R + '.am-cuts{position:absolute;z-index:1;right:calc(50% - 600px);bottom:0;width:660px;height:450px;pointer-events:none}',
-      R + '.am-cut{position:absolute;right:0;bottom:0;width:auto;max-width:none;opacity:0;transition:opacity 1.2s ease;filter:drop-shadow(0 6px 24px rgba(0,0,0,.4))}',
-      R + '.am-cut.on{opacity:1}',
-      R + '.am-cut.elders{height:440px}' + R + '.am-cut.young{height:380px}',
 
       /* stats bar */
       R + '.am-stats{background:' + C.teal + ';color:#fff}',
@@ -237,6 +234,30 @@
       R + '.am-imp h4 b{font-size:30px;font-weight:900;color:' + C.gold + ';margin-right:8px;vertical-align:-2px}',
       R + '.am-imp p{font-size:14px;color:' + C.muted + '}',
       R + '.am-whycta{text-align:center;margin-top:36px}',
+      /* the hospital quote (from Rabbi Fuss's 2026 donor deck) */
+      R + '.am-quote{max-width:820px;margin:0 auto 44px;text-align:center}',
+      R + '.am-quote .am-qk{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:' + C.gold + '}',
+      R + '.am-quote .am-qs{margin-top:8px;font-size:15px;color:' + C.muted + '}',
+      R + '.am-quote blockquote{margin:18px 0 0;font-family:"Frank Ruhl Libre",Georgia,serif;font-style:italic;font-size:25px;line-height:1.5;color:' + C.tealD + '}',
+      R + '.am-quote cite{display:block;margin-top:12px;font-style:normal;font-size:12px;font-weight:800;letter-spacing:.14em;color:' + C.teal + '}',
+      R + '.am-quote .am-qn{display:block;margin-top:4px;font-size:11.5px;color:' + C.muted + '}',
+      R + '.am-quote .am-qt{margin-top:16px;font-weight:800;color:' + C.teal + '}',
+      /* 2026 at a glance */
+      R + '.am-yr{background:' + C.cream + '}',
+      R + '.am-ygrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}',
+      R + '.am-yc{background:#fff;border:1px solid ' + C.line + ';border-radius:14px;padding:22px 22px 24px}',
+      R + '.am-yc .am-yk{font-size:10.5px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:' + C.gold + '}',
+      R + '.am-yc h4{margin:6px 0 0;color:' + C.tealD + ';font-size:19px;line-height:1.25}',
+      R + '.am-yc .am-yn{display:block;margin:12px 0 2px;font-size:38px;font-weight:900;line-height:1;color:' + C.teal + '}',
+      R + '.am-yc .am-yl{font-size:13px;font-weight:700;color:' + C.tealD + '}',
+      R + '.am-yc p{margin-top:10px;font-size:14px;line-height:1.55;color:' + C.muted + '}',
+      R + '.am-yc ul{margin:10px 0 0;padding:0;list-style:none}',
+      R + '.am-yc li{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid ' + C.line + ';font-size:13.5px;color:' + C.tealD + '}',
+      R + '.am-yc li b{color:' + C.teal + '}',
+      R + '.am-ybars{display:flex;align-items:flex-end;gap:12px;height:96px;margin-top:14px}',
+      R + '.am-ybars div{flex:1;text-align:center;font-size:11px;color:' + C.muted + '}',
+      R + '.am-ybars i{display:block;margin:4px auto 6px;width:100%;border-radius:6px 6px 0 0;background:linear-gradient(180deg,' + C.goldL + ',' + C.gold + ')}',
+      R + '.am-ybars b{display:block;font-size:12px;color:' + C.tealD + '}',
 
       /* giving levels */
       R + '.am-tiers{background:linear-gradient(160deg,' + C.tealD + ',' + C.teal + ');color:#fff}',
@@ -297,11 +318,11 @@
       '#amc26-ov .am-wait{padding:40px 20px;text-align:center;color:' + C.muted + '}',
 
       /* tablet */
-      '@media (max-width:1240px){' + R + '.am-cuts{right:0}' + R + '.am-rays,' + R + '.am-sun,' + R + '.am-ring{left:calc(100% - 300px)}}',
-      '@media (max-width:980px){' + R + '.am-why{grid-template-columns:1fr}' + R + '.am-why > img{max-width:560px;margin:0 auto}' + R + '.am-imps{grid-template-columns:1fr 1fr}}',
+      
+      '@media (max-width:980px){' + R + '.am-ygrid{grid-template-columns:1fr 1fr}' + R + '.am-why{grid-template-columns:1fr}' + R + '.am-why > img{max-width:560px;margin:0 auto}' + R + '.am-imps{grid-template-columns:1fr 1fr}}',
       '@media (max-width:900px){' + R + '.am-stats .am-wrap{grid-template-columns:1fr 1fr}' + R + '.am-barw{grid-column:1/-1;order:-1}' +
         R + '.am-donw{grid-column:1/-1}' + R + '.am-donw .am-btn{width:100%}' + R + '.am-tgrid{grid-template-columns:1fr 1fr}' +
-        R + '.am-bn h1{font-size:40px}' + R + '.am-cuts{width:520px;height:380px}' + R + '.am-cut.elders{height:360px}' + R + '.am-cut.young{height:310px}}',
+        R + '.am-bn h1{font-size:40px}' + R + '.am-photos{width:70%}}',
       /* phone: text first, the cut-out below it */
       /* phone: tags, headline, line, a smaller cut-out, then the total and Donate within the first screen;
          the countdown moves to one line under the Donate button */
@@ -309,22 +330,20 @@
         R + '.am-bn .am-wrap{height:auto;flex-direction:column;align-items:flex-start;padding-top:18px;padding-bottom:0}' +
         R + '.am-tags{gap:8px;margin-bottom:10px}' + R + '.am-tag{font-size:10px;padding:6px 12px;letter-spacing:.14em}' + R + '.am-pill{padding:5px 10px}' +
         R + '.am-bn h1{font-size:29px}' + R + '.am-sub{font-size:16px;margin-top:8px}' + R + '.am-cd{display:none}' +
-        R + '.am-cuts{position:relative;right:auto;bottom:auto;width:100%;height:190px;margin:6px 0 -26px}' +
-        R + '.am-cut{right:auto;left:50%;transform:translateX(-50%)}' + R + '.am-cut.elders{height:190px}' + R + '.am-cut.young{height:165px}' +
-        R + '.am-fade{display:block;position:absolute;z-index:2;left:0;right:0;bottom:0;height:80px;background:linear-gradient(180deg,rgba(10,87,105,0) 0%,rgba(10,87,105,.35) 40%,rgba(10,87,105,.8) 75%,' + C.teal + ' 100%)}' +
+        R + '.am-photos{position:relative;top:auto;right:auto;bottom:auto;width:100vw;margin:12px 0 -14px calc(50% - 50vw);height:215px;' +
+          '-webkit-mask:linear-gradient(180deg,transparent 0,#000 24%);mask:linear-gradient(180deg,transparent 0,#000 24%)}' +
+        R + '.am-photo{object-position:var(--mp,50% 30%)}' +
+        R + '.am-fade{display:block;position:absolute;z-index:2;left:0;right:0;bottom:0;height:46px;background:linear-gradient(180deg,rgba(10,87,105,0) 0%,rgba(10,87,105,.35) 40%,rgba(10,87,105,.8) 75%,' + C.teal + ' 100%)}' +
         /* like desktop's dark side behind the text, but from the top down */
         R + '.am-bg{background:linear-gradient(180deg,' + C.tealDD + ' 0%,rgba(4,42,52,.94) 34%,rgba(4,42,52,.55) 52%,rgba(4,42,52,0) 72%),radial-gradient(ellipse 95% 55% at 50% 78%,#0d6a7e 0%,' + C.tealD + ' 50%,' + C.tealDD + ' 90%)}' +
-        R + '.am-dots{-webkit-mask:linear-gradient(180deg,#000,transparent 55%);mask:linear-gradient(180deg,#000,transparent 55%)}' +
         R + '.am-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,' + C.tealDD + ' 0%,rgba(4,42,52,.92) 30%,rgba(4,42,52,.6) 46%,rgba(4,42,52,0) 64%)}' +
-        R + '.am-rays,' + R + '.am-sun,' + R + '.am-ring{left:50%;top:auto}' + R + '.am-sun,' + R + '.am-ring{width:210px;height:210px;margin:0 0 0 -105px;bottom:10px}' +
-        R + '.am-rays{bottom:-785px}' +
         R + '.am-stats .am-wrap{grid-template-columns:1fr auto;gap:10px 14px;padding-top:14px;padding-bottom:14px}' +
         R + '.am-barw{grid-column:1/-1;order:1}' + R + '.am-donw{order:2}' + R + '.am-mcd{order:3}' + R + '.am-raised{font-size:30px}' + R + '.am-raised small{font-size:10.5px;margin-top:4px}' + R + '.am-pct{font-size:26px}' +
         R + '.am-bar{height:12px}' + R + '.am-fill:after{width:18px;height:18px;margin-top:-9px}' + R + '.am-meta{margin-top:6px}' +
         R + '.am-donw .am-btn{padding:14px 20px}' +
         R + '.am-mcd{display:flex;grid-column:1/-1;justify-content:center;align-items:baseline;gap:8px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.92}' +
         R + '.am-mcd b{font-size:15px;letter-spacing:.04em;font-variant-numeric:tabular-nums;text-transform:none}}',
-      '@media (max-width:600px){' + R + 'section{padding:52px 0}' + R + '.am-tgrid,' + R + '.am-imps{grid-template-columns:1fr}' +
+      '@media (max-width:600px){' + R + 'section{padding:52px 0}' + R + '.am-tgrid,' + R + '.am-imps,' + R + '.am-ygrid{grid-template-columns:1fr}' + R + '.am-quote blockquote{font-size:20px}' +
         R + '.am-raised{font-size:34px}' + R + '.am-pct{font-size:28px}' + R + '.am-intro{font-size:19px}' +
         R + '.am-sticky .am-bar,' + R + '.am-stime{display:none}' + R + '.am-sticky .am-wrap{justify-content:space-between}' +
         R + '.am-foot .am-wrap{grid-template-columns:1fr;text-align:center}' + R + '.am-foot img{margin:0 auto}' +
@@ -379,7 +398,7 @@
 
     /* banner */
     var bn = el('div', 'am-bn');
-    var bg = add(el('div', 'am-bg'), el('div', 'am-rays'), el('div', 'am-sun'), el('div', 'am-ring'), el('div', 'am-dots'));
+    var bg = add(el('div', 'am-bg'), el('div', 'am-glow'));
     UI.pill = el('span', 'am-pill');
     var tx = el('div', 'am-tx');
     var h1 = el('h1'); h1.appendChild(document.createTextNode('Building Jewish Life, '));
@@ -394,11 +413,13 @@
     UI.cd = add(el('div', 'am-cd'), UI.cdl, UI.count);
     add(tx, add(el('div', 'am-tags'), el('span', 'am-tag', 'Annual Matching Campaign'), UI.pill), h1,
       el('p', 'am-sub', 'Every gift is doubled. One light becomes two.'), UI.cd);
-    /* the people in the banner take turns (CFG.CUTS); add or remove photos there */
-    var cuts = el('div', 'am-cuts'), imgs = [];
-    CFG.CUTS.forEach(function (c, i) {
-      var im = el('img', 'am-cut ' + c.cls + (i ? '' : ' on')); im.src = asset(c.src); im.alt = c.alt;
-      im.width = c.w; im.height = c.h; imgs.push(im); add(cuts, im);
+    /* the banner photos take turns (CFG.PHOTOS); add or remove photos there */
+    var cuts = el('div', 'am-photos'), imgs = [];
+    CFG.PHOTOS.forEach(function (c, i) {
+      var im = el('img', 'am-photo' + (i ? '' : ' on')); im.src = asset(c.src); im.alt = c.alt;
+      if (i) im.loading = 'lazy';
+      im.style.setProperty('--p', c.pos); im.style.setProperty('--mp', c.mpos);
+      imgs.push(im); add(cuts, im);
     });
     if (imgs.length > 1) {
       var cur = 0;
@@ -457,10 +478,45 @@
       var h4 = el('h4'); add(h4, el('b', null, n), document.createTextNode(label));
       return add(el('div', 'am-imp'), ph, add(el('div', 'am-itx'), h4, el('p', null, text)));
     }
-    add(why.w, intro, add(el('div', 'am-why'), impImg, add(el('div', 'am-imps'),
-      imp('campaign/babies.jpg', '12', 'new babies', 'in our community families in the last two years.'),
+    var bq = el('blockquote', null, '\u201c\u2026your visit my first day in the [hospital] was like that of a beautiful angel. How fortunate I am to have you not only as a mentor and teacher but also as a valued friend.\u201d');
+    var quote = add(el('div', 'am-quote'), el('div', 'am-qk', 'The first day'),
+      el('p', 'am-qs', 'The first morning in a hospital bed. The room is quiet. Then a knock at the door.'),
+      bq, add(el('cite'), document.createTextNode('JENNIFER M.*'), el('span', 'am-qn', '*Name changed to protect privacy.')),
+      el('p', 'am-qt', 'This is what it means when Chabad shows up.'));
+    add(why.w, quote, intro, add(el('div', 'am-why'), impImg, add(el('div', 'am-imps'),
+      imp('campaign/babies.jpg', '18', 'new babies', 'in our community families in the last two years.'),
       imp('campaign/families.jpg', '33', 'families who give every month', 'Partners whose monthly gifts keep the light burning all year long.'))),
       add(el('div', 'am-whycta'), giveBtn('Double my gift')));
+
+    /* 2026 at a glance (numbers from Rabbi Fuss's 2026 donor deck) */
+    var yr = section('am-yr', '2026 at a glance', 'A year of firsts');
+    function card(kicker, title, n, label, text, extra) {
+      var c = add(el('div', 'am-yc'), el('div', 'am-yk', kicker), el('h4', null, title));
+      if (n) add(c, el('span', 'am-yn', n), el('span', 'am-yl', label));
+      if (text) add(c, el('p', null, text));
+      if (extra) add(c, extra);
+      return c;
+    }
+    function rows(list) { var u = el('ul'); list.forEach(function (r) { add(u, add(el('li'), el('span', null, r[0]), el('b', null, r[1]))); }); return u; }
+    var bars = el('div', 'am-ybars');
+    [['2023', 131848], ['2024', 127607], ['2025', 130448]].forEach(function (y) {
+      var i = el('i'); i.style.height = Math.round(y[1] / 131848 * 56) + 'px';
+      add(bars, add(el('div'), el('b', null, '$' + Math.round(y[1] / 1000) + 'K'), i, document.createTextNode(y[0])));
+    });
+    add(yr.w, add(el('div', 'am-ygrid'),
+      card('The Riverside Mikvah', 'Opened June 14', '30', 'women in our community who call the mikvah their own', 'Over 100 guests joined the grand opening.'),
+      card('Our holidays', 'More people at our holidays', '+32%', 'from last year', null,
+        rows([['Purim Celebration', '131 \u2192 171'], ['Passover Seder', '92 \u2192 146'], ['Shavuot Dinner', '96 \u2192 103']])),
+      card('Chabad at UCR', 'A campus home since 2015', '2.1\u00d7', 'student engagements in one school year (687 \u2192 1,434)',
+        '40\u201350 students, on average, at Shabbat dinners and holiday celebrations, and 10 students starting a Jewish learning fellowship.'),
+      card('The next generation', 'From babies to bar mitzvahs', '18', 'new babies in our community families in the last two years',
+        '15 young families at toddler Sundays, 24 little ones since September 2025, our biggest Camp Gan Israel summer ever, and three bar mitzvahs in the past few months.'),
+      card('Every week', 'Not just holidays', '30\u201340', 'people at Shabbat services every week',
+        'Warm prayer, lively Torah discussion, and a full Kiddush luncheon every Shabbat, plus JLI courses, community lectures and Tzippy\u2019s women\u2019s classes.'),
+      card('Three years with the match', 'Every December, every gift doubled', '$389,903', 'raised by this community, 2023 to 2025', null, bars)),
+      add(el('div', 'am-yc'), el('div', 'am-yk', 'The vision'), el('h4', null, 'One campus. For the next 20 years.'),
+        el('p', null, 'Three lots side by side, 2.7 acres on University Drive, all ours as of 2026. Right away: repairs to the house next door and much more parking. Over the next 20 years: a sanctuary and social hall, classrooms and a local Jewish day school, space for teens and college students, and a kitchen for Shabbat and holiday dinners.')));
+    yr.w.lastChild.style.marginTop = '22px';
 
     /* giving levels */
     var tiers = section('am-tiers', 'Light the way', 'Choose your gift');
@@ -512,7 +568,7 @@
     UI.sticky = add(el('div', 'am-sticky'), add(el('div', 'am-wrap'), UI.sRaised, add(el('div', 'am-bar'), UI.sFill), UI.sTime, giveBtn('Donate')));
     UI.sticky.setAttribute('aria-hidden', 'true');
 
-    add(root, top, bn, stats, note, mat.s, don.s, why.s, tiers.s, share, foot, UI.sticky);
+    add(root, top, bn, stats, note, mat.s, don.s, why.s, yr.s, tiers.s, share, foot, UI.sticky);
     host.insertBefore(root, host.firstChild);
     UI.stats = stats;
 
