@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-14e';
+  var VERSION = 'matching-2026 2026-12-14f';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -31,7 +31,7 @@
        pos = which part of the photo stays in view on desktop, mpos = on phones (left-right top-bottom) */
     PHOTOS: [
       { src: 'campaign/banner-barmitzvah.webp', pos: '50% 18%', mpos: '50% 22%', alt: 'A bar mitzvah boy reading from the Torah beside Rabbi Fuss' },
-      { src: 'campaign/banner-ucr.webp', pos: '50% 35%', mpos: '50% 35%', alt: 'Students at the Chabad of UCR table on campus' },
+      { src: 'campaign/banner-ucr.webp', pos: '50% 40%', mpos: '50% 40%', alt: 'A big group of students at Chabad at UCR' },
       { src: 'campaign/banner-mommy.webp', pos: '50% 35%', mpos: '45% 35%', alt: 'A mom and her smiling baby at Mommies & Munchkins' },
       { src: 'campaign/banner-camp.webp', pos: '50% 45%', mpos: '50% 45%', alt: 'Camp Gan Israel kids and counselors on a summer trip' },
       { src: 'campaign/banner-tashlich.webp', pos: '50% 22%', mpos: '40% 34%', alt: 'Women and girls covering their eyes for the blessing over the candles' }
@@ -42,6 +42,30 @@
     START: '2026-12-15T10:00:00-08:00',
     END: '2026-12-17T22:00:00-08:00',
     MATCH: 2,
+    /* "Our story" timeline (Rabbi Fuss's donor deck, slide 11, Dec 14 2026): year, caption, photo in campaign/timeline/ */
+    TIMELINE: [
+      ['2005', 'Welcomed to Riverside by Mayor Loveridge', 't00.jpg'],
+      ['2007', 'Our first center, on Arlington Avenue', 't01.jpg'],
+      ['2010', 'We commissioned our very own Torah', 't02.jpg'],
+      ['2011', 'Our first community wedding under the chuppah', 't03.jpg'],
+      ['2013', '1,300 gather to hear Anne Frank\u2019s stepsister, Eva Schloss', 't04.jpg'],
+      ['2013', 'Partners in Jewish Life: our donor tree takes root', 't05.jpg'],
+      ['2015', 'Camp Gan Israel welcomes its first campers', 't06.jpg'],
+      ['2016', 'The campus begins: 889 S. University Drive', 't07.jpg'],
+      ['2016', 'Weekly Shabbat morning services begin', 't08.jpg'],
+      ['2017', 'The pool becomes our event pavilion, plus new parking out back', 't09.jpg'],
+      ['2020', 'The campus grows: 805 S. University Drive', 't10.jpg'],
+      ['2021', 'The JUDA After-School Program opens', 't11.jpg'],
+      ['2022', 'The Youth Lounge opens', 't12.jpg'],
+      ['2022', 'Two historic Torahs restored', 't13.jpg'],
+      ['2023', 'Groundbreaking for the Mikvah', 't14.jpg'],
+      ['2023', 'Chabad at UCR goes full-time', 't15.jpg'],
+      ['2025', 'Rabbi Mendel and Chani Kleyman join us to direct Chabad at UCR', 't16.jpg'],
+      ['2025', 'Gates, fencing and walkways: a safe, secure campus', 't17.jpg'],
+      ['2026', 'The Mikvah is dedicated', 't18.jpg'],
+      ['2026', '855 completes our campus', 't19.jpg']
+    ],
+    TL_STEP_S: 2.6,
     REFRESH_S: 30,
     ORG: 'Chabad Jewish Community Center of Riverside',
     PHONE: '951-222-2005',
@@ -205,6 +229,47 @@
       R + '.am-av.g{background:' + C.gold + '}',
       R + '.am-mcard b{display:block;color:' + C.teal + ';font-size:15px;line-height:1.25}',
       R + '.am-mcard span{font-size:13px;color:' + C.muted + '}',
+      /* our story: a gold line of light that travels left to right through the years */
+      R + '.am-tl{background:linear-gradient(180deg,' + C.tealDD + ',' + C.tealD + ' 60%,' + C.teal + ');color:#fff;overflow:hidden}',
+      R + '.am-tl .am-eyebrow{color:' + C.goldL + '}',
+      R + '.am-tl h2{color:#fff}',
+      R + '.am-tl h2 em{font-family:"Frank Ruhl Libre",Georgia,serif;font-style:italic;font-weight:500;color:' + C.goldL + '}',
+      R + '.am-tlv{position:relative;margin:30px calc(50% - 50vw) 0;width:100vw;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;cursor:grab;' +
+        '-webkit-mask:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 7%,#000 93%,transparent 100%)}',
+      R + '.am-tlv::-webkit-scrollbar{display:none}',
+      R + '.am-tlt{position:relative;display:flex;gap:26px;padding:34px 50vw 30px;width:max-content}',
+      R + '.am-tll,' + R + '.am-tlf{position:absolute;top:39px;height:3px;border-radius:3px}',
+      R + '.am-tll{left:0;right:0;background:rgba(255,255,255,.14)}',
+      R + '.am-tlf{left:0;width:0;background:linear-gradient(90deg,rgba(226,184,102,.2),' + C.goldL + ');box-shadow:0 0 14px rgba(226,184,102,.75);transition:width .9s ease}',
+      R + '.am-tlc{position:relative;flex:0 0 210px;text-align:center;opacity:.42;transform:scale(.94);transform-origin:50% 0;transition:opacity .7s ease,transform .7s ease}',
+      R + '.am-tlc.lit{opacity:.8;transform:scale(.97)}',
+      R + '.am-tlc.on{opacity:1;transform:scale(1.04)}',
+      R + '.am-tld{display:block;width:13px;height:13px;margin:0 auto 18px;border-radius:50%;background:' + C.tealD + ';border:2px solid rgba(255,255,255,.35);transition:all .6s ease}',
+      R + '.am-tlc.lit .am-tld,' + R + '.am-tlc.on .am-tld{background:' + C.goldL + ';border-color:' + C.goldLL + ';box-shadow:0 0 0 5px rgba(226,184,102,.18),0 0 18px rgba(226,184,102,.9)}',
+      R + '.am-tlc img{display:block;width:100%!important;height:168px!important;max-width:none;object-fit:cover;border-radius:12px;box-shadow:0 14px 30px rgba(0,0,0,.35);border:2px solid rgba(255,255,255,.08);pointer-events:none}',
+      R + '.am-tlc.on img{border-color:' + C.goldL + '}',
+      R + '.am-tly{margin-top:14px;font-size:30px;font-weight:900;letter-spacing:.02em;color:#fff;transition:color .6s ease}',
+      R + '.am-tlc.on .am-tly{color:' + C.goldL + '}',
+      R + '.am-tlc p{margin:4px 0 0;font-size:14px;line-height:1.4;color:#d6e6ea}',
+      R + '.am-tlend{margin-top:18px;text-align:center}',
+      R + '.am-tlend p{font-family:"Frank Ruhl Libre",Georgia,serif;font-style:italic;font-size:24px;line-height:1.4;color:#fff;margin:0 auto 22px;max-width:760px}',
+      R + '.am-tlnav{display:flex;justify-content:center;gap:10px;margin-top:6px}',
+      R + '.am-tlnav button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font-size:18px;cursor:pointer}',
+      R + '.am-tlnav button:hover{background:rgba(255,255,255,.1)}',
+      '@media (max-width:600px){' + R + '.am-tlc{flex-basis:170px}' + R + '.am-tlc img{height:136px!important}' + R + '.am-tly{font-size:24px}' + R + '.am-tlc p{font-size:13px}' + R + '.am-tlend p{font-size:19px}}',
+      /* matchers grouped by level, centered: a centered heading per level; the big levels as large cards, the rest as name chips */
+      R + '.am-mgrid.grp{display:block}',
+      R + '.am-lvl{margin:0 0 30px}',
+      R + '.am-lvh{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 14px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:' + C.teal + '}',
+      R + '.am-lvh i{flex:1;max-width:220px;height:1px;background:#e6d9c2}',
+      R + '.am-lvh em{font-style:normal;color:' + C.gold + '}',
+      R + '.am-lvc{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}',
+      R + '.am-lvc .am-mcard{flex:0 1 270px}',
+      R + '.am-lvc.big .am-mcard{flex-basis:340px;padding:26px 24px}',
+      R + '.am-lvc.big .am-av{flex-basis:64px;width:64px;height:64px;font-size:22px}',
+      R + '.am-lvc.big .am-mcard b{font-size:18px}',
+      R + '.am-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}',
+      R + '.am-chip{background:#fff;border:1px solid #efe6d6;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;color:' + C.teal + '}',
       R + '.am-mnote{text-align:center;font-size:13px;color:' + C.muted + ';margin-top:20px}',
 
       /* donors */
@@ -495,6 +560,24 @@
 
 
     /* giving levels */
+    /* our story (timeline) */
+    var tl = section('am-tl', 'Our story', null);
+    var tlh = el('h2'); add(tlh, document.createTextNode('More than twenty years. '), el('em', null, 'One trajectory.'));
+    add(tl.w, tlh, el('div', 'am-rule'));
+    UI.tlv = el('div', 'am-tlv'); UI.tlt = el('div', 'am-tlt'); UI.tlf = el('div', 'am-tlf');
+    add(UI.tlt, el('div', 'am-tll'), UI.tlf);
+    UI.tlc = CFG.TIMELINE.map(function (m) {
+      var im = el('img'); im.src = asset('campaign/timeline/' + m[2]); im.alt = m[1]; im.loading = 'lazy'; im.width = 435; im.height = 348;
+      var c = add(el('div', 'am-tlc'), el('i', 'am-tld'), im, el('div', 'am-tly', m[0]), el('p', null, m[1]));
+      UI.tlt.appendChild(c); return c;
+    });
+    UI.tlv.appendChild(UI.tlt);
+    var tlPrev = el('button', null, '\u2190'), tlNext = el('button', null, '\u2192');
+    tlPrev.type = tlNext.type = 'button'; tlPrev.setAttribute('aria-label', 'Earlier'); tlNext.setAttribute('aria-label', 'Later');
+    UI.tlPrev = tlPrev; UI.tlNext = tlNext;
+    add(tl.w, UI.tlv, add(el('div', 'am-tlnav'), tlPrev, tlNext),
+      add(el('div', 'am-tlend'), el('p', null, 'Every step was paid for by people who saw what was coming next.'), giveBtn('Light the next step')));
+
     var tiers = section('am-tiers', 'Light the way', 'Choose your gift');
     add(tiers.w, el('p', 'am-lead', 'Give at once, monthly, or split your gift into easy payments. Every level is doubled by our matchers.'));
     var tg = el('div', 'am-tgrid');
@@ -544,7 +627,8 @@
     UI.sticky = add(el('div', 'am-sticky'), add(el('div', 'am-wrap'), UI.sRaised, add(el('div', 'am-bar'), UI.sFill), UI.sTime, giveBtn('Donate')));
     UI.sticky.setAttribute('aria-hidden', 'true');
 
-    add(root, top, bn, stats, note, mat.s, don.s, why.s, tiers.s, share, foot, UI.sticky);
+    add(root, top, bn, stats, note, mat.s, don.s, why.s, tl.s, tiers.s, share, foot, UI.sticky);
+    startTimeline();
     host.insertBefore(root, host.firstChild);
     UI.stats = stats;
 
@@ -635,6 +719,46 @@
   function card(name, sub, gold) {
     return add(el('div', 'am-mcard'), el('div', 'am-av' + (gold ? ' g' : ''), initials(name)), add(el('div'), el('b', null, name), el('span', null, sub)));
   }
+  /* timeline: the light moves one milestone at a time, left to right; it waits while someone is
+     scrolling or swiping it, then carries on from where they are; at the end it holds, then starts over */
+  function startTimeline() {
+    var cards = UI.tlc, n = cards.length, i = -1, paused = 0, timer = null, seen = false;
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function center(c) { return c.offsetLeft + c.offsetWidth / 2; }
+    function show(k, smooth) {
+      i = Math.max(0, Math.min(n - 1, k));
+      cards.forEach(function (c, j) { c.classList.toggle('on', j === i); c.classList.toggle('lit', j < i); });
+      UI.tlf.style.width = center(cards[i]) + 'px';
+      var left = center(cards[i]) - UI.tlv.clientWidth / 2;
+      try { UI.tlv.scrollTo({ left: left, behavior: smooth === false || still ? 'auto' : 'smooth' }); } catch (e) { UI.tlv.scrollLeft = left; }
+    }
+    function nearest() {
+      var mid = UI.tlv.scrollLeft + UI.tlv.clientWidth / 2, best = 0;
+      cards.forEach(function (c, j) { if (Math.abs(center(c) - mid) < Math.abs(center(cards[best]) - mid)) best = j; });
+      return best;
+    }
+    function tick() {
+      if (Date.now() < paused || document.hidden) return;
+      if (i >= n - 1) { paused = Date.now() + 4000; i = -1; return; }
+      show(i + 1);
+    }
+    function hold() { paused = Date.now() + 9000; }
+    ['pointerdown', 'wheel', 'touchstart'].forEach(function (ev) { UI.tlv.addEventListener(ev, hold, { passive: true }); });
+    UI.tlv.addEventListener('scroll', function () { if (Date.now() < paused) { var k = nearest(); if (k !== i) { i = k; cards.forEach(function (c, j) { c.classList.toggle('on', j === i); c.classList.toggle('lit', j < i); }); UI.tlf.style.width = center(cards[i]) + 'px'; } } }, { passive: true });
+    UI.tlPrev.addEventListener('click', function () { hold(); show(i - 1); });
+    UI.tlNext.addEventListener('click', function () { hold(); show(i + 1); });
+    /* drag with the mouse on desktop */
+    var drag = null;
+    UI.tlv.addEventListener('mousedown', function (e) { drag = { x: e.clientX, l: UI.tlv.scrollLeft }; UI.tlv.style.cursor = 'grabbing'; });
+    window.addEventListener('mousemove', function (e) { if (drag) { UI.tlv.scrollLeft = drag.l - (e.clientX - drag.x); hold(); } });
+    window.addEventListener('mouseup', function () { drag = null; UI.tlv.style.cursor = ''; });
+    function go() { if (seen) return; seen = true; show(0, false); if (!still) timer = setInterval(tick, CFG.TL_STEP_S * 1000); }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { go(); io.disconnect(); } }); }, { threshold: 0.25 });
+      io.observe(UI.tlv);
+    } else go();
+    setTimeout(function () { if (!seen) show(0, false); }, 0);
+  }
   function paintMatchers() {
     UI.mgrid.textContent = '';
     var named = [];
@@ -642,9 +766,19 @@
       var info = CFG.LEVELS.filter(function (l) { return l[0].toLowerCase() === String(lv.level || '').toLowerCase(); })[0];
       (lv.names || []).forEach(function (n) { named.push({ n: n, lv: info || [lv.level, lv.min || 0, false] }); });
     });
+    UI.mgrid.classList.toggle('grp', named.length > 0);
     if (named.length) {
-      named.sort(function (a, b) { return b.lv[1] - a.lv[1]; });
-      named.forEach(function (m, i) { UI.mgrid.appendChild(card(m.n, m.lv[0] + ' · ' + money(m.lv[1]) + (m.lv[2] ? '+' : '') + ' match', i % 2)); });
+      /* one centered group per level, biggest first; $18,000 and up as cards (larger for the top two levels), the rest as name chips */
+      var lvls = [];
+      named.forEach(function (m) { var g = lvls.filter(function (x) { return x.lv[0] === m.lv[0]; })[0]; if (!g) lvls.push(g = { lv: m.lv, names: [] }); g.names.push(m.n); });
+      lvls.sort(function (a, b) { return b.lv[1] - a.lv[1]; });
+      lvls.forEach(function (g) {
+        var h = add(el('div', 'am-lvh'), el('i'), document.createTextNode(g.lv[0] + ' '), el('em', null, money(g.lv[1]) + (g.lv[2] ? '+' : '') + ' match'), el('i'));
+        var box;
+        if (g.lv[1] >= 18000) { box = el('div', 'am-lvc' + (g.lv[1] >= 25000 ? ' big' : '')); g.names.forEach(function (n, i) { box.appendChild(card(n, g.lv[0], i % 2)); }); }
+        else { box = el('div', 'am-chips'); g.names.forEach(function (n) { box.appendChild(el('span', 'am-chip', n)); }); }
+        UI.mgrid.appendChild(add(el('div', 'am-lvl'), h, box));
+      });
       return;
     }
     /* no names yet (Rabbi Fuss: set up by level, empty for now) */

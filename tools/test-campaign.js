@@ -232,7 +232,7 @@ function full(url, aid) {
   ok(/3 donors/.test(root.querySelector('.am-meta').textContent), 'donor count shown under the progress bar');
   var lv = ['Partner', 'Guardian', 'Builder', 'Pillar', 'Founder', 'Visionary'].filter(function (l) { return /The Gold Family/.test(root.querySelector('.am-mgrid').textContent) ? true : root.querySelector('.am-mgrid').textContent.indexOf(l) > -1; });
   ok(lv.join(',') === 'Partner,Guardian,Builder,Pillar,Founder,Visionary', 'matcher levels in order: ' + lv.join(', '));
-  ok(/The Gold Family/.test(root.querySelector('.am-mgrid').textContent) && /Partner · \$3,600 match/.test(root.querySelector('.am-mgrid').textContent), 'matcher names shown with their level');
+  ok(/The Gold Family/.test(root.querySelector('.am-mgrid').textContent) && /Partner \$3,600 match/.test(root.querySelector('.am-mgrid').textContent.replace(/\s+/g, ' ')) && root.querySelector('.am-mgrid.grp .am-lvl'), 'matcher names shown grouped under their level');
   ok(/Installment plans available/.test(root.textContent), '"(Installment plans available)" note');
   ok(/The Cohen Family/.test(root.querySelector('.am-dgrid').textContent) && /In honor of Sam/.test(root.querySelector('.am-dgrid').textContent) && /3 Donors/.test(root.textContent), 'donor wall with dedication, donor count as the heading');
   ok(/1,500\+ Hours of Being There/.test(root.querySelector('.am-why > img').alt) && /2,054\+ UCR Student Engagements/.test(root.querySelector('.am-why > img').alt), 'impact graphic with its words in the alt text');
