@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-14j';
+  var VERSION = 'matching-2026 2026-12-14k';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -81,7 +81,13 @@
         p: 'Full time on campus since August 2023, with Shabbat dinners, holidays and friendship for 100+ Jewish students.' },
       { k: 'Shabbat & holidays', t: 'Every week, not just holidays', img: 'holidays.jpg', pos: 'center 35%', alt: 'Two women of our community lighting the menorah together',
         n: '+32%', nl: 'more people at our holidays than last year',
-        p: 'Warm Shabbat services every week, Torah classes, and holidays that keep growing.' }
+        p: 'Warm Shabbat services every week, Torah classes, and holidays that keep growing.' },
+      { k: 'Our Chanukah Festival', t: 'Downtown Riverside lights up', img: 'festival.jpg', pos: 'center 40%', alt: 'The 22nd Chanukah Festival at the Historic Courthouse in Downtown Riverside',
+        n: '2,500+', nl: 'joined our 22nd Festival',
+        p: 'Music, latkes, kids\u2019 crafts and the whole city celebrating together at the Historic Courthouse.' },
+      { k: 'Room to grow', t: 'One campus on University Drive', img: 'campus.jpg', pos: 'center 50%', alt: 'Aerial view of the three lots on University Drive that make up our campus',
+        n: '13,415', nl: 'sq ft of building space across 2.7 acres',
+        p: 'Expanding into our next-door building to welcome more young families, kids, teens, and college students.' }
     ],
     STORY_S: 7,
     REFRESH_S: 30,
@@ -307,26 +313,25 @@
 
       /* why it matters */
       R + '.am-intro{font-family:"Frank Ruhl Libre",Georgia,serif;font-size:22px;line-height:1.6;color:' + C.tealD + ';text-align:center;max-width:800px;margin:0 auto 46px}',
-      R + '.am-why{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:stretch}',
-      R + '.am-why > img{width:100%;height:auto;border-radius:14px;box-shadow:0 18px 40px rgba(4,42,52,.18)}',
+      R + '.am-why{max-width:1100px;margin:0 auto}',
       R + '.am-imps{display:grid;gap:22px}',
       R + '.am-imp{border-radius:14px;overflow:hidden;background:#fff;border:1px solid ' + C.line + '}',
       R + '.am-imp .am-ph{aspect-ratio:16/9;background-size:cover;background-position:center 30%}',
       /* desktop: the photo card grows to the height of the impact graphic beside it (no empty space under it) */
       /* story slider: as tall as the impact graphic beside it; one story at a time, cross-fading */
-      R + '.am-slider{position:relative;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:#fff;border:1px solid ' + C.line + ';box-shadow:0 18px 40px rgba(4,42,52,.12)}',
-      R + '.am-slides{position:relative;flex:1 1 auto;min-height:560px}',
-      R + '.am-slide{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility .8s}',
+      R + '.am-slider{position:relative;display:flex;flex-direction:column;border-radius:18px;overflow:hidden;background:#fff;border:1px solid ' + C.line + ';box-shadow:0 18px 40px rgba(4,42,52,.12)}',
+      R + '.am-slides{position:relative;height:500px}',
+      R + '.am-slide{position:absolute;inset:0;display:grid;grid-template-columns:58% 42%;opacity:0;visibility:hidden;transition:opacity .8s ease,visibility .8s}',
       R + '.am-slide.on{opacity:1;visibility:visible}',
-      R + '.am-sph{flex:1 1 auto;min-height:220px;background-size:cover;background-repeat:no-repeat}',
-      R + '.am-stx{padding:18px 22px 6px}',
-      R + '.am-sk{font-size:11px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:' + C.gold + '}',
-      R + '.am-stx h4{margin:6px 0 8px;font-size:21px;line-height:1.2;color:' + C.tealD + '}',
-      R + '.am-sn{font-size:14px;font-weight:700;color:' + C.teal + ';line-height:1.35}',
-      R + '.am-sn b{font-size:30px;font-weight:900;color:' + C.gold + ';margin-right:4px;vertical-align:-3px}',
-      R + '.am-stx p{margin:8px 0 0;font-size:14px;line-height:1.5;color:' + C.muted + '}',
-      R + '.am-stx blockquote{margin:10px 0 0;font-family:"Frank Ruhl Libre",Georgia,serif;font-style:italic;font-size:17px;line-height:1.45;color:' + C.tealD + '}',
-      R + '.am-stx cite{display:block;margin-top:6px;font-family:Mulish,Arial,sans-serif;font-style:normal;font-size:11.5px;color:' + C.muted + '}',
+      R + '.am-sph{background-size:cover;background-repeat:no-repeat}',
+      R + '.am-stx{display:flex;flex-direction:column;justify-content:center;padding:34px 40px}',
+      R + '.am-sk{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:' + C.gold + '}',
+      R + '.am-stx h4{margin:10px 0 14px;font-size:31px;line-height:1.2;color:' + C.tealD + '}',
+      R + '.am-sn{font-size:17px;font-weight:700;color:' + C.teal + ';line-height:1.35}',
+      R + '.am-sn b{display:block;font-size:52px;line-height:1.05;margin-bottom:2px;font-weight:900;color:' + C.gold + ';margin-right:4px;vertical-align:-3px}',
+      R + '.am-stx p{margin:14px 0 0;font-size:17px;line-height:1.5;color:' + C.muted + '}',
+      R + '.am-stx blockquote{margin:16px 0 0;font-family:"Frank Ruhl Libre",Georgia,serif;font-style:italic;font-size:22px;line-height:1.45;color:' + C.tealD + '}',
+      R + '.am-stx cite{display:block;margin-top:8px;font-family:Mulish,Arial,sans-serif;font-style:normal;font-size:12.5px;color:' + C.muted + '}',
       R + '.am-snav{display:flex;align-items:center;justify-content:center;gap:14px;padding:10px 0 16px}',
       R + '.am-sarr{width:34px;height:34px;border-radius:50%;border:1px solid ' + C.line + ';background:#fff;color:' + C.teal + ';font-size:16px;cursor:pointer}',
       R + '.am-sarr:hover{background:' + C.tealL + '}',
@@ -423,7 +428,7 @@
 
       /* tablet */
       
-      '@media (max-width:980px){' + R + '.am-ygrid{grid-template-columns:1fr 1fr}' + R + '.am-why{grid-template-columns:1fr}' + R + '.am-why > img{max-width:560px;margin:0 auto}' + R + '.am-slider{width:100%;max-width:560px;margin:0 auto}' + R + '.am-slides{min-height:600px}' + R + '.am-sph{flex:0 0 300px}}',
+      '@media (max-width:980px){' + R + '.am-ygrid{grid-template-columns:1fr 1fr}' + R + '.am-why{grid-template-columns:1fr}' + R + '.am-slider{width:100%;max-width:640px;margin:0 auto}' + R + '.am-slides{height:auto;min-height:680px}' + R + '.am-slide{grid-template-columns:1fr;grid-template-rows:330px auto;align-content:start}' + R + '.am-stx{padding:24px 28px 8px;justify-content:flex-start}' + R + '.am-stx h4{font-size:26px}' + R + '.am-sn b{font-size:42px}}',
       /* very wide screens: banner text goes to the left edge, the photo stops growing, the top bar spreads edge to edge; everything else stays centered */
       '@media (min-width:1440px){' + R + '.am-top .am-wrap{max-width:none;padding-left:48px;padding-right:48px}' + R + '.am-bn .am-wrap{max-width:none;padding-left:64px;padding-right:64px;height:calc(470px * var(--amz,1))}' +
         R + '.am-photos{width:56%}' + R + '.am-tx{zoom:var(--amz,1)}}',
@@ -450,7 +455,7 @@
         R + '.am-donw .am-btn{padding:14px 20px}' +
         R + '.am-mcd{display:flex;grid-column:1/-1;justify-content:center;align-items:baseline;gap:8px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.92}' +
         R + '.am-mcd b{font-size:15px;letter-spacing:.04em;font-variant-numeric:tabular-nums;text-transform:none}}',
-      '@media (max-width:600px){' + R + '.am-slides{min-height:560px}' + R + '.am-sph{flex-basis:230px}' + R + 'section{padding:52px 0}' + R + '.am-tgrid,' + R + '.am-imps,' + R + '.am-ygrid{grid-template-columns:1fr}' + R + '.am-quote blockquote{font-size:20px}' +
+      '@media (max-width:600px){' + R + '.am-slides{min-height:600px}' + R + '.am-slide{grid-template-rows:240px auto}' + R + '.am-stx{padding:18px 20px 6px}' + R + '.am-stx h4{font-size:22px;margin:6px 0 10px}' + R + '.am-sn{font-size:15px}' + R + '.am-sn b{font-size:36px}' + R + '.am-stx p{font-size:15px;margin-top:10px}' + R + '.am-stx blockquote{font-size:18px}' + R + 'section{padding:52px 0}' + R + '.am-tgrid,' + R + '.am-imps,' + R + '.am-ygrid{grid-template-columns:1fr}' + R + '.am-quote blockquote{font-size:20px}' +
         R + '.am-raised{font-size:34px}' + R + '.am-pct{font-size:28px}' + R + '.am-intro{font-size:19px}' +
         R + '.am-sticky .am-bar,' + R + '.am-stime{display:none}' + R + '.am-sticky .am-wrap{justify-content:space-between}' +
         R + '.am-foot .am-wrap{grid-template-columns:1fr;text-align:center}' + R + '.am-foot img{margin:0 auto}' +
@@ -579,11 +584,6 @@
        (same height as the graphic), modelled on his 2026 donor deck */
     var why = section('am-story', 'Why it matters', 'One community. One light.');
     var intro = el('p', 'am-intro', 'From Shabbat and the holidays to life\u2019s biggest moments, from toddlers and teens to college students, from standing by each other in hard times to celebrating together as a city, our community grows one light at a time. For 60 hours, every gift is doubled.');
-    var impImg = el('img'); impImg.src = asset('campaign/impact.jpg'); impImg.width = 1080; impImg.height = 1156; impImg.loading = 'lazy';
-    impImg.alt = 'First look at our 2026 impact. 1,500+ Hours of Being There: wrapping our community in love through illness, grief, loneliness, and tough times, with personal check-ins, counseling, visits, and homemade meals. ' +
-      '2,054+ UCR Student Engagements: 100+ Jewish students finding friendship, support, and a home away from home for Shabbat, holidays, and everyday life. ' +
-      '2,500+ Joined Our 22nd Festival: Downtown Riverside lit up at the Historic Courthouse with music, latkes, kids\u2019 crafts, and our community celebrating together. ' +
-      '13,415 sq ft of Building Space: expanding into our next-door building across 2.7 acres to welcome more young families, kids, teens, and college students.';
     UI.ss = CFG.STORIES.map(function (st, k) {
       var ph = el('div', 'am-sph'); ph.style.backgroundImage = 'url("' + asset('campaign/stories/' + st.img) + '")'; ph.style.backgroundPosition = st.pos || 'center 35%';
       ph.setAttribute('role', 'img'); ph.setAttribute('aria-label', st.alt);
@@ -598,7 +598,7 @@
     UI.sPrev.type = UI.sNext.type = 'button'; UI.sPrev.setAttribute('aria-label', 'Previous story'); UI.sNext.setAttribute('aria-label', 'Next story');
     UI.slider = add(el('div', 'am-slider'), add.apply(null, [el('div', 'am-slides')].concat(UI.ss)),
       add(el('div', 'am-snav'), UI.sPrev, add.apply(null, [el('div', 'am-sdots')].concat(UI.sdots)), UI.sNext));
-    add(why.w, intro, add(el('div', 'am-why'), impImg, UI.slider),
+    add(why.w, intro, add(el('div', 'am-why'), UI.slider),
       add(el('div', 'am-whycta'), giveBtn('Double my gift')));
 
 
