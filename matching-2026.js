@@ -22,20 +22,28 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-14l';
+  var VERSION = 'matching-2026 2026-12-14m';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
   var CFG = {
-    /* banner photos from Riverside events, shown in turn every 7 seconds.
+    /* banner photos from Riverside events, shown in turn every 5 seconds (arrows, dots and swipe to move through them).
+       TRIAL Dec 14 2026 (Rabbi Fuss): six new photos added for him to pick from; the Purim photo is last on purpose.
        pos = which part of the photo stays in view on desktop, mpos = on phones (left-right top-bottom) */
     PHOTOS: [
       { src: 'campaign/banner-barmitzvah.webp', pos: '50% 18%', mpos: '50% 22%', alt: 'A bar mitzvah boy reading from the Torah beside Rabbi Fuss' },
-      { src: 'campaign/banner-ucr.webp', pos: '50% 40%', mpos: '50% 40%', alt: 'A big group of students at Chabad at UCR' },
+      { src: 'campaign/banner-challah.webp', pos: '50% 35%', mpos: '50% 35%', alt: 'A big group of women in aprons at our community challah bake' },
+      { src: 'campaign/banner-ucr-kitchen.webp', pos: '50% 35%', mpos: '40% 40%', alt: 'Chabad at UCR students cooking together in the kitchen' },
+      { src: 'campaign/banner-gatsby.webp', pos: '50% 25%', mpos: '50% 25%', alt: 'Two couples of our community in costume at a Gatsby party, with the band behind them' },
       { src: 'campaign/banner-mommy.webp', pos: '50% 35%', mpos: '45% 35%', alt: 'A mom and her smiling baby at Mommies & Munchkins' },
+      { src: 'campaign/banner-womenclass.webp', pos: '50% 45%', mpos: '50% 45%', alt: 'Women learning together around the table at a Lift Your Life class' },
       { src: 'campaign/banner-camp.webp', pos: '50% 45%', mpos: '50% 45%', alt: 'Camp Gan Israel kids and counselors on a summer trip' },
-      { src: 'campaign/banner-tashlich.webp', pos: '50% 22%', mpos: '40% 34%', alt: 'Women and girls covering their eyes for the blessing over the candles' }
+      { src: 'campaign/banner-menorah.webp', pos: '50% 80%', mpos: '40% 85%', alt: 'A woman lighting the menorah at a holiday dinner under the tent' },
+      { src: 'campaign/banner-teens.webp', pos: '50% 90%', mpos: '35% 85%', alt: 'Two teens lighting the menorah together under the tent' },
+      { src: 'campaign/banner-tashlich.webp', pos: '50% 22%', mpos: '40% 34%', alt: 'Women and girls covering their eyes for the blessing over the candles' },
+      { src: 'campaign/banner-purim.webp', pos: '50% 30%', mpos: '55% 30%', alt: 'Rabbi Fuss in costume with community members at a family Purim celebration' }
     ],
+    PHOTO_S: 5,
     /* the campaign's Apps Script web app (bound to the "Annual Matching Campaign 2026" Sheet) */
     API: 'https://script.google.com/macros/s/AKfycbx3Z5vbbWZe9Up8Mqhmb6VO43123zp5NSJ612cavhiTP1mqftf-0gAnmUvhUx-4njA/exec',
     GOAL: 772000,
@@ -68,7 +76,7 @@
     TL_STEP_S: 2.6,
     /* "Why it matters" slider (Rabbi Fuss, Dec 14 2026): one story per area that is growing; numbers and words from his 2026 donor deck */
     STORIES: [
-      { k: 'Always here. Being there.', t: 'Someone to talk to, a seat at our table', img: 'being-there.jpg', pos: 'center 30%', alt: 'Rabbi Fuss and his son visiting a community member in the hospital',
+      { k: 'Always here. Being there.', t: 'Someone to talk to. Someone who shows up.', img: 'being-there.jpg', pos: 'center 30%', alt: 'Rabbi Fuss and his son visiting a community member in the hospital',
         n: '1,500+', nl: 'Hours of Being There in 2026',
         q: '\u201c\u2026your visit my first day in the [hospital] was like that of a beautiful angel.\u201d', qc: 'Jennifer M.*  (*Name changed to protect privacy.)' },
       { k: 'Young families', t: 'From babies to bar mitzvahs', img: 'families.jpg', pos: '85% 25%', alt: 'A mom and dad from our community, each holding their baby',
@@ -199,6 +207,16 @@
         '-webkit-mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.6) 14%,#000 30%);mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.6) 14%,#000 30%)}',
       R + '.am-photo{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:var(--p,50% 30%);opacity:0;transition:opacity 1.4s ease}',
       R + '.am-photo.on{opacity:1}',
+      /* banner photo arrows and dots: small, bottom-right on desktop, bottom-center on phones, never over the text */
+      R + '.am-pnav{position:absolute;z-index:4;right:18px;bottom:16px;display:flex;align-items:center;gap:4px;padding:4px 6px;border-radius:999px;background:rgba(4,42,52,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}',
+      R + '.am-pa{width:30px;height:30px;border:0;border-radius:50%;background:transparent;color:#fff;font-size:24px;line-height:28px;padding:0;cursor:pointer;opacity:.85;font-family:Georgia,serif}',
+      R + '.am-pa:hover{opacity:1;background:rgba(255,255,255,.14)}',
+      R + '.am-pdots{display:flex;align-items:center;gap:0}',
+      R + '.am-pd{width:20px;height:24px;border:0;background:transparent;padding:0;cursor:pointer;position:relative}',
+      R + '.am-pd::after{content:"";position:absolute;left:6px;top:8px;width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5);transition:background .3s,transform .3s}',
+      R + '.am-pd.on::after{background:' + C.goldL + ';transform:scale(1.25)}',
+      R + '.am-pd:hover::after{background:#fff}',
+      R + '.am-pa:focus-visible,' + R + '.am-pd:focus-visible{outline:2px solid ' + C.goldL + ';outline-offset:1px}',
       R + '.am-bn .am-wrap{position:relative;height:470px;display:flex;align-items:center}',
       R + '.am-tx{position:relative;z-index:3;max-width:640px;color:#fff}',
       R + '.am-tags{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}',
@@ -448,6 +466,7 @@
         R + '.am-photos{position:relative;top:auto;right:auto;bottom:auto;width:100vw;margin:12px 0 -14px calc(50% - 50vw);height:clamp(235px,60vw,400px);' +
           '-webkit-mask:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,.75) 18%,#000 34%);mask:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,.75) 18%,#000 34%)}' +
         R + '.am-photo{object-position:var(--mp,50% 30%)}' +
+        R + '.am-pnav{right:auto;left:50%;transform:translateX(-50%);bottom:4px;padding:1px 4px;background:rgba(4,42,52,.45)}' + R + '.am-pa{width:26px;height:24px;font-size:20px;line-height:22px}' + R + '.am-pd{width:16px;height:20px}' + R + '.am-pd::after{left:5px;top:7px;width:6px;height:6px}' +
         R + '.am-fade{display:block;position:absolute;z-index:2;left:0;right:0;bottom:0;height:72px;background:linear-gradient(180deg,rgba(10,87,105,0) 0%,rgba(10,87,105,.2) 45%,rgba(10,87,105,.65) 80%,' + C.teal + ' 100%)}' +
         /* like desktop's dark side behind the text, but from the top down */
         R + '.am-bg{background:linear-gradient(180deg,' + C.tealDD + ' 0%,rgba(4,42,52,.94) 34%,rgba(4,42,52,.55) 52%,rgba(4,42,52,0) 72%),radial-gradient(ellipse 95% 55% at 50% 78%,#0d6a7e 0%,' + C.tealD + ' 50%,' + C.tealDD + ' 90%)}' +
@@ -536,11 +555,38 @@
       im.style.setProperty('--p', c.pos); im.style.setProperty('--mp', c.mpos);
       imgs.push(im); add(cuts, im);
     });
+    /* arrows + dots (like the jewishriverside.com home page); a click or swipe pauses autoplay for 12 s, then it carries on */
+    var pnav = null;
     if (imgs.length > 1) {
-      var cur = 0;
-      setInterval(function () { imgs[cur].classList.remove('on'); cur = (cur + 1) % imgs.length; imgs[cur].classList.add('on'); }, 7000);
+      var cur = 0, hold = 0, dots = [];
+      var go = function (n, byUser) {
+        n = (n + imgs.length) % imgs.length; if (n === cur) return;
+        imgs[cur].classList.remove('on'); dots[cur].classList.remove('on'); dots[cur].removeAttribute('aria-current');
+        cur = n; imgs[cur].classList.add('on'); dots[cur].classList.add('on'); dots[cur].setAttribute('aria-current', 'true');
+        if (byUser) hold = Date.now() + 12000;
+      };
+      var arrow = function (cls, label, d, ch) {
+        var b = el('button', 'am-pa ' + cls, ch); b.type = 'button'; b.setAttribute('aria-label', label);
+        b.addEventListener('click', function () { go(cur + d, true); }); return b;
+      };
+      var dw = el('div', 'am-pdots');
+      imgs.forEach(function (im, k) {
+        var b = el('button', 'am-pd' + (k ? '' : ' on')); b.type = 'button'; b.setAttribute('aria-label', 'Photo ' + (k + 1) + ' of ' + imgs.length);
+        if (!k) b.setAttribute('aria-current', 'true');
+        b.addEventListener('click', function () { go(k, true); }); dots.push(b); dw.appendChild(b);
+      });
+      pnav = add(el('div', 'am-pnav'), arrow('am-pprev', 'Previous photo', -1, '‹'), dw, arrow('am-pnext', 'Next photo', 1, '›'));
+      pnav.setAttribute('role', 'group'); pnav.setAttribute('aria-label', 'Banner photos');
+      setInterval(function () { if (Date.now() >= hold && !document.hidden) go(cur + 1, false); }, (CFG.PHOTO_S || 5) * 1000);
+      var tsx = null, tsy = 0;
+      bn.addEventListener('touchstart', function (e) { tsx = e.touches[0].clientX; tsy = e.touches[0].clientY; }, { passive: true });
+      bn.addEventListener('touchend', function (e) {
+        if (tsx === null) return; var dx = e.changedTouches[0].clientX - tsx, dy = e.changedTouches[0].clientY - tsy; tsx = null;
+        if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? cur + 1 : cur - 1, true);
+      }, { passive: true });
     }
     add(bn, bg, add(el('div', 'am-wrap'), tx), cuts, el('div', 'am-fade'));
+    if (pnav) add(bn, pnav);
     /* very wide screens: the banner text grows with the screen so it fills the dark side instead of leaving a gap */
     function amz() { var w = window.innerWidth || 0; bn.style.setProperty('--amz', w >= 1440 ? Math.min(1.6, w / 1440).toFixed(3) : '1'); }
     amz(); window.addEventListener('resize', amz);   /* desktop: a clean edge into the progress bar; phones: a soft fade */
