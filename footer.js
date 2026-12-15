@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var SITE = 'riverside-footer';
-  var V = '2026-12-15y';
+  var V = '2026-12-15z';
 
   /* page id (aid) -> project. file: name in this folder.
      cover: background color to hold the page while the project loads (optional).
@@ -183,6 +183,43 @@
 
   var href = window.location.href;
   var isResponse = href.indexOf('ArticleCcoResponse') > -1;
+
+  /* Dec 15, 2026 (Quality Reviewer): on the Donate pages (jewishriverside.com's own Donate page 4970020, Donate 2.0 7643000
+     at /donation, and the campaign Give Now page 7642564), the green "Message us" chat button (GetButton, inline
+     bottom:14px !important) covered the $36, $100 and $500 buttons on phones when the page opened. On phones narrower
+     than 412 px it now stays hidden until the visitor has scrolled about 250 px, then shows (and stays) in a spot about
+     70 px higher. At 412 px and up nothing changes (the Donate 2.0 pages keep their raised spot from donate-2026.js).
+     This only moves or hides the button; the Donate page itself is left alone. */
+  (function () {
+    var w = window, d = document;
+    try {
+      if (!/^(www\.)?jewishriverside\.com$/i.test(w.location.hostname || '') && !/^(127\.0\.0\.1|localhost)$/.test(w.location.hostname || '')) return;
+      try { if (w.self !== w.top) return; } catch (e) { return; }
+      var DON = { '4970020': 1, '7643000': 1, '7642564': 1 };
+      var pid = findAid();
+      if (!(pid && DON[pid]) && !/\/templates\/donate_cdo\//i.test(w.location.pathname)) return;
+      var mq = w.matchMedia ? w.matchMedia('(max-width:411px)') : null;
+      var shown = false;
+      function fix() {
+        var small = !!(mq && mq.matches);
+        if ((w.pageYOffset || d.documentElement.scrollTop || 0) >= 250) shown = true;
+        [].forEach.call(d.querySelectorAll('[id^="gb-widget"]'), function (g) {
+          if (small) {
+            if (g.style.getPropertyValue('bottom') !== '84px') g.style.setProperty('bottom', '84px', 'important');
+            if (!shown) { if (g.getAttribute('data-jr-hide') !== '1') { g.setAttribute('data-jr-hide', '1'); g.style.setProperty('visibility', 'hidden', 'important'); } }
+            else if (g.getAttribute('data-jr-hide') === '1') { g.removeAttribute('data-jr-hide'); g.style.removeProperty('visibility'); }
+          } else if (g.getAttribute('data-jr-hide') === '1') { g.removeAttribute('data-jr-hide'); g.style.removeProperty('visibility'); }
+        });
+      }
+      function start() {
+        fix();
+        w.addEventListener('scroll', fix, { passive: true });
+        w.addEventListener('resize', fix);
+        try { new MutationObserver(fix).observe(d.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] }); } catch (e) {}
+      }
+      if (d.body) start(); else d.addEventListener('DOMContentLoaded', start);
+    } catch (e) {}
+  })();
 
   function findAid() {
     var m = /\/aid\/(\d+)(?:[\/.]|$)/i.exec(window.location.pathname) ||

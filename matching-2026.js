@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-15h';
+  var VERSION = 'matching-2026 2026-12-15i';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -1067,7 +1067,7 @@
     var x = el('button', 'am-x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
     UI.slot = add(el('div', 'am-mbody'), el('div', 'am-wait', 'Loading the gift form…'));
     var mban = el('div', 'am-mbanner');
-    add(mban, el('b', null, 'Every gift is doubled. '), document.createTextNode('One light becomes two.'));
+    add(mban, el('b', null, 'Every gift is doubled. '), document.createTextNode('One light becomes\u00a0two.'));   /* Dec 15, 2026: "two." never alone on a line */
     add(ov, add(el('div', 'am-modal'), add(el('div', 'am-mh'),
       add(el('div', 'am-mbrand'), mLogo, add(el('div'), el('small', null, 'Annual Matching Campaign'), mt)), x), mban, UI.slot));
     document.body.appendChild(ov);
