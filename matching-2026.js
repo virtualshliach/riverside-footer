@@ -1264,7 +1264,7 @@
       var li = el('li'), note = (CFG.MATCHER_NOTES || {})[n];
       li.appendChild(el('span', 'am-mnm', matcherShown(n)));
       note = note || (CFG.MATCHER_NOTES || {})[matcherShown(n)];
-      if (note) li.appendChild(el('span', 'am-mmem', note));
+      if (note) li.appendChild(el('span', 'am-mmem', String(note).replace(/\bof Abby\b/, 'of\u2002Abby'))); /* Dec 15, 2026, 11:06 AM: the italic f ran into Abby, so an en space keeps 'of Abby' clearly apart */
       else li.appendChild(el('span', 'am-mmem am-mmem-sp', '\u00a0'));
       ul.appendChild(li);
     });
