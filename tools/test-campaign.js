@@ -232,7 +232,8 @@ function full(url, aid) {
   ok(/3 donors/.test(root.querySelector('.am-meta').textContent), 'donor count shown under the progress bar');
   var lv = ['Partner', 'Guardian', 'Builder', 'Pillar', 'Founder', 'Visionary'].filter(function (l) { return /The Gold Family/.test(root.querySelector('.am-mgrid').textContent) ? true : root.querySelector('.am-mgrid').textContent.indexOf(l) > -1; });
   ok(lv.join(',') === 'Partner,Guardian,Builder,Pillar,Founder,Visionary', 'matcher levels in order: ' + lv.join(', '));
-  ok(/The Gold Family/.test(root.querySelector('.am-mgrid').textContent) && /Partner \$3,600 match/.test(root.querySelector('.am-mgrid').textContent.replace(/\s+/g, ' ')) && root.querySelector('.am-mgrid.grp .am-lvl'), 'matcher names shown grouped under their level');
+  var mn = [].map.call(root.querySelectorAll('.am-mnames li .am-mnm'), function (x) { return x.textContent; });
+  ok(mn.join('|') === 'The Gold Family' && !root.querySelector('.am-mgrid .am-lvl') && !/\$|match\b/i.test(root.querySelector('.am-mgrid').textContent) && /Thank you to our matchers/.test(root.querySelector('.am-matchers').textContent), 'matcher names only, A to Z by last name, memorial line, no tiers or amounts (Dec 14, 11:08 PM): ' + mn.join('|'));
   ok(/Installment plans available/.test(root.textContent), '"(Installment plans available)" note');
   ok(/The Cohen Family/.test(root.querySelector('.am-dgrid').textContent) && /In honor of Sam/.test(root.querySelector('.am-dgrid').textContent) && /3 Donors/.test(root.textContent), 'donor wall with dedication, donor count as the heading');
   ok(!/Monthly|Split/.test(root.querySelector('.am-dgrid').textContent), 'donor wall shows only the total, no Monthly or Split label');

@@ -50,7 +50,12 @@
     MATCH: 2,
     /* Dec 14, 2026, 8:20 PM (Rabbi Fuss): the matchers aren't set up yet, so the "Our matchers" section is hidden for now.
        Set SHOW_MATCHERS to true to bring the section, its names and the tier match labels back. */
-    SHOW_MATCHERS: false,
+    SHOW_MATCHERS: true,
+    /* Dec 14, 2026, 11:08 PM (Rabbi Fuss): last years' style for now: just the matchers' names, A to Z by last name,
+       with no tiers, levels or amounts. Set MATCHER_TIERS to true to bring back the tiers grouped by level. */
+    MATCHER_TIERS: false,
+    /* A smaller second line under a matcher's name. The Campaign Office note is office only and is not sent to the page, so this line lives here. */
+    MATCHER_NOTES: { 'Dr. Charles Hyman': 'In loving memory of Abby Hyman' },
     /* "Our story" timeline (Rabbi Fuss's donor deck, slide 11, Dec 14 2026): year, caption, photo in campaign/timeline/ */
     TIMELINE: [
       ['2005', 'Welcomed to Riverside by Mayor Loveridge', 't00.jpg'],
@@ -346,6 +351,16 @@
       R + '.am-mnote{text-align:center;font-size:13px;color:' + C.muted + ';margin-top:20px}',
       R + '.am-matchers.am-mhide > .am-wrap > *{display:none}',
       R + '.am-matchers.am-mhide > .am-wrap > .am-mline{display:block}',
+      /* names only, A to Z (Dec 14, 2026, 11:08 PM) */
+      R + '.am-mnames{list-style:none;margin:22px auto 0;padding:0;max-width:560px;text-align:center}',
+      R + '.am-mnames li{padding:13px 8px;font-family:"Frank Ruhl Libre",Georgia,serif;font-size:24px;line-height:1.3;color:' + C.teal + '}',
+      R + '.am-mnames li + li{border-top:1px solid #eadfcb}',
+      R + '.am-mnames .am-mnm{display:block;font-weight:500}',
+      R + '.am-mnames .am-mmem{display:block;margin-top:3px;font-style:italic;font-size:16px;line-height:1.35;color:#8C6129}',
+      R + '.am-matchers.am-mnames-on .am-mnote{display:none}',
+      R + '.am-matchers.am-mnames-on .am-mgrid{display:block}',
+      R + '.am-matchers.am-mnames-on .am-mline{margin-top:12px;font-weight:600}',
+      '@media (max-width:600px){' + R + '.am-mnames li{font-size:21px;padding:11px 6px}' + R + '.am-mnames .am-mmem{font-size:15px}}',
       R + '.am-mline{text-align:center;font-size:16px;font-weight:700;color:' + C.teal + ';margin:0 auto;max-width:640px;text-wrap:balance}',
       '@media (max-width:600px){' + R + '.am-mline{font-size:15px}}',
 
@@ -768,12 +783,16 @@
     UI.tick = tickS;
 
     /* matchers */
-    var mat = section('am-matchers', 'Our matchers', 'Every dollar you give is doubled');
+    var namesOnly = !CFG.MATCHER_TIERS;
+    var mat = namesOnly ? section('am-matchers', '', 'Thank you to our matchers') : section('am-matchers', 'Our matchers', 'Every dollar you give is doubled');
     UI.mgrid = el('div', 'am-mgrid');
     add(mat.w, UI.mgrid, el('p', 'am-mnote', 'Our matchers give their full match up front. (Installment plans available.)'));
     if (!CFG.SHOW_MATCHERS) {
       mat.s.className += ' am-mhide';
       mat.w.appendChild(el('p', 'am-mline', 'Every gift is doubled, thanks to our generous matchers.'));
+    } else if (namesOnly) {
+      mat.s.className += ' am-mnames-on';
+      mat.w.insertBefore(el('p', 'am-mline', 'Every gift is doubled, thanks to our generous matchers.'), UI.mgrid);
     }
 
     /* teams (Dec 14, 2026) */
@@ -1110,8 +1129,31 @@
       new IntersectionObserver(function (es) { es.forEach(function (e) { visible = e.isIntersecting; if (visible) go(); }); }, { threshold: 0.6 }).observe(UI.tlv);
     } else { visible = true; go(); }
   }
+  /* last name for A to Z: the last word, skipping titles and suffixes */
+  function matcherLast(n) {
+    var w = String(n || '').replace(/[.,]/g, ' ').split(/\s+/).filter(function (x) { return x && !/^(jr|sr|ii|iii|md|phd|family|foundation)$/i.test(x); });
+    return (w.length ? w[w.length - 1] : '').toLowerCase();
+  }
+  function matcherKey(n) { return String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+  function paintMatcherNames() {
+    var seen = {}, list = [];
+    function addName(n) { n = String(n || '').trim(); if (!n || seen[matcherKey(n)]) return; seen[matcherKey(n)] = 1; list.push(n); }
+    (S.matchers || []).forEach(function (lv) { (lv.names || []).forEach(addName); });
+    list.sort(function (a, b) { return matcherLast(a).localeCompare(matcherLast(b)) || a.localeCompare(b); });
+    UI.mgrid.className = 'am-mgrid';
+    if (!list.length) { if (!S.loaded) UI.mgrid.appendChild(el('p', 'am-mload', 'Loading our matchers\u2026')); return; }
+    var ul = el('ul', 'am-mnames');
+    list.forEach(function (n) {
+      var li = el('li'), note = (CFG.MATCHER_NOTES || {})[n];
+      li.appendChild(el('span', 'am-mnm', n));
+      if (note) li.appendChild(el('span', 'am-mmem', note));
+      ul.appendChild(li);
+    });
+    UI.mgrid.appendChild(ul);
+  }
   function paintMatchers() {
     UI.mgrid.textContent = '';
+    if (!CFG.MATCHER_TIERS) { paintMatcherNames(); return; }
     if (!S.loaded) { UI.mgrid.appendChild(el('p', 'am-mload', 'Loading our matchers\u2026')); return; }
     var named = [];
     (S.matchers || []).forEach(function (lv) {
