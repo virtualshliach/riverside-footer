@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var SITE = 'riverside-footer';
-  var V = '2026-12-15ag';
+  var V = '2026-12-15ah';
 
   /* page id (aid) -> project. file: name in this folder.
      cover: background color to hold the page while the project loads (optional).
@@ -183,6 +183,24 @@
 
   var href = window.location.href;
   var isResponse = href.indexOf('ArticleCcoResponse') > -1;
+
+  /* Dec 15, 2026 (Rabbi Fuss: "Can we put a heart? ... it makes it stand out more, and it's a lot warmer"): a small solid
+     heart before "Donate" in the site's main menu button (the outlined DONATE pill, desktop and the phone menu). It is drawn
+     in the button's own color (currentColor), so the pill's colors, border and hover stay exactly as the theme has them. */
+  (function () {
+    var w = window, d = document;
+    try {
+      if (!/^(www\.)?jewishriverside\.com$/i.test(w.location.hostname || '') && !/^(127\.0\.0\.1|localhost)$/.test(w.location.hostname || '')) return;
+      if (d.getElementById('jr-donate-heart')) return;
+      var HEART = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z'/%3E%3C/svg%3E\")";
+      var st = d.createElement('style');
+      st.id = 'jr-donate-heart';
+      st.textContent = 'body #tabContentMain .co_menu_item.donate_link span.parent a{white-space:nowrap}'
+        + 'body #tabContentMain .co_menu_item.donate_link span.parent a::before{content:"";display:inline-block;width:.95em;height:.95em;'
+        + 'margin:0 .42em 0 0;vertical-align:-.13em;background-color:currentColor;-webkit-mask:' + HEART + ' center/contain no-repeat;mask:' + HEART + ' center/contain no-repeat}';
+      (d.head || d.documentElement).appendChild(st);
+    } catch (e) {}
+  })();
 
   /* Dec 15, 2026 (Quality Reviewer): on the Donate pages (jewishriverside.com's own Donate page 4970020, Donate 2.0 7643000
      at /donation, and the campaign Give Now page 7642564), the green "Message us" chat button (GetButton, inline
