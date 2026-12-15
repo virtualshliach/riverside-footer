@@ -386,7 +386,7 @@
       R + '.am-matchers.am-mnames-on .am-mnames li{padding:6px 8px;font-size:21px}' +
       R + '.am-matchers.am-mnames-on .am-mnames li + li{border-top:0}' +
       R + '.am-matchers.am-mnames-on .am-mnames .am-mmem{font-size:14.5px;margin-top:2px}' +
-/* Dec 15, 2026, 10:53 AM (Rabbi Fuss): six matchers in an even grid: 3 across on desktop (from 901px), 2 across on tablet (600-900px), 1 centered column on phones. Every cell centered, every cell the same height (a blank line the size of the Hyman dedication sits under names without one, on grid widths only), and a partial last row is centered. Long names wrap instead of being cut off. */R + '.am-matchers.am-mnames-on .am-mnames{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;max-width:900px;width:100%}' +R + '.am-matchers.am-mnames-on .am-mnames li{box-sizing:border-box;flex:0 0 33.3333%;max-width:33.3333%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:10px 10px;overflow-wrap:break-word}' +R + '.am-matchers.am-mnames-on .am-mnames li > span{max-width:100%}' +R + '.am-matchers.am-mnames-on .am-mnames .am-mmem-sp{visibility:hidden}' +'@media (max-width:900px){' +R + '.am-matchers.am-mnames-on .am-mnames{max-width:600px}' +R + '.am-matchers.am-mnames-on .am-mnames li{flex-basis:50%;max-width:50%}}' +'@media (max-width:599px){' +R + '.am-matchers.am-mnames-on .am-mnames li{flex-basis:100%;max-width:100%}' +R + '.am-matchers.am-mnames-on .am-mnames{max-width:360px}}' +'@media (min-width:640px){' +R + '.am-matchers.am-mnames-on .am-mnames li{font-size:22px}}' +
+/* Dec 15, 2026, 10:53 AM (Rabbi Fuss): six matchers in an even grid: 3 across on desktop (from 901px), 2 across on tablet (600-900px), 1 centered column on phones. Every cell centered, every cell the same height (a blank line the size of the Hyman dedication sits under names without one, on grid widths only), and a partial last row is centered. Long names wrap instead of being cut off. */R + '.am-matchers.am-mnames-on .am-mnames{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;max-width:900px;width:100%}' +R + '.am-matchers.am-mnames-on .am-mnames li{box-sizing:border-box;flex:0 0 33.3333%;max-width:33.3333%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:10px 10px;overflow-wrap:break-word}' +R + '.am-matchers.am-mnames-on .am-mnames li > span{max-width:100%}' +R + '.am-matchers.am-mnames-on .am-mnames .am-mmem-sp{visibility:hidden}' + R + '.am-matchers.am-mnames-on .am-mnames .am-mof{padding-right:.24em}' +'@media (max-width:900px){' +R + '.am-matchers.am-mnames-on .am-mnames{max-width:600px}' +R + '.am-matchers.am-mnames-on .am-mnames li{flex-basis:50%;max-width:50%}}' +'@media (max-width:599px){' +R + '.am-matchers.am-mnames-on .am-mnames li{flex-basis:100%;max-width:100%}' +R + '.am-matchers.am-mnames-on .am-mnames{max-width:360px}}' + '@media (max-width:599px){' +R + '.am-matchers.am-mnames-on .am-mnames li{margin-bottom:22px;padding-top:0;padding-bottom:0}' +R + '.am-matchers.am-mnames-on .am-mnames li:last-child{margin-bottom:0}' +R + '.am-matchers.am-mnames-on .am-mnames .am-mmem-sp{display:none}}' +'@media (min-width:640px){' +R + '.am-matchers.am-mnames-on .am-mnames li{font-size:22px}}' +
       '@media (max-width:600px){' + R + '.am-matchers.am-mnames-on{padding:26px 0}' + R + '.am-matchers.am-mnames-on .am-mnames{margin-top:10px}' + R + '.am-matchers.am-mnames-on .am-mnames li{padding:4px 6px;font-size:19px}' + R + '.am-matchers.am-mnames-on .am-mnames .am-mmem{font-size:14px}}',
       R + '.am-mline{text-align:center;font-size:16px;font-weight:700;color:' + C.teal + ';margin:0 auto;max-width:640px;text-wrap:balance}',
       '@media (max-width:600px){' + R + '.am-mline{font-size:15px}}',
@@ -1262,9 +1262,14 @@
     var ul = el('ul', 'am-mnames');
     list.forEach(function (n) {
       var li = el('li'), note = (CFG.MATCHER_NOTES || {})[n];
-      li.appendChild(el('span', 'am-mnm', matcherShown(n)));
+      li.appendChild(el('span', 'am-mnm', String(matcherShown(n)).replace(/[\s\u00a0\u2000-\u200b]+/g, ' ').trim())); /* Dec 15, 2026: collapse double spaces / nbsp in matcher names */
       note = note || (CFG.MATCHER_NOTES || {})[matcherShown(n)];
-      if (note) li.appendChild(el('span', 'am-mmem', String(note).replace(/\bof Abby\b/, 'of\u2002Abby'))); /* Dec 15, 2026, 11:06 AM: the italic f ran into Abby, so an en space keeps 'of Abby' clearly apart */
+      if (note) {
+        /* Dec 15, 2026, 11:18 AM (Quality Reviewer): normal single space; the italic f is kept off Abby by a little padding after a span around "of" */
+        var mem = el('span', 'am-mmem'), nt = String(note).replace(/[\s\u00a0\u2000-\u200b]+/g, ' ').trim(), om = /^(.*?\bof)( .*)$/.exec(nt);
+        if (om) { mem.appendChild(el('span', 'am-mof', om[1])); mem.appendChild(document.createTextNode(om[2])); } else mem.textContent = nt;
+        li.appendChild(mem);
+      }
       else li.appendChild(el('span', 'am-mmem am-mmem-sp', '\u00a0'));
       ul.appendChild(li);
     });
