@@ -48,6 +48,9 @@
     START: '2026-12-15T10:00:00-08:00',
     END: '2026-12-17T22:00:00-08:00',
     MATCH: 2,
+    /* Dec 14, 2026, 8:20 PM (Rabbi Fuss): the matchers aren't set up yet, so the "Our matchers" section is hidden for now.
+       Set SHOW_MATCHERS to true to bring the section, its names and the tier match labels back. */
+    SHOW_MATCHERS: false,
     /* "Our story" timeline (Rabbi Fuss's donor deck, slide 11, Dec 14 2026): year, caption, photo in campaign/timeline/ */
     TIMELINE: [
       ['2005', 'Welcomed to Riverside by Mayor Loveridge', 't00.jpg'],
@@ -324,6 +327,10 @@
       R + '.am-chips{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}',
       R + '.am-chip{background:#fff;border:1px solid #efe6d6;border-radius:999px;padding:8px 16px;font-size:14px;font-weight:700;color:' + C.teal + '}',
       R + '.am-mnote{text-align:center;font-size:13px;color:' + C.muted + ';margin-top:20px}',
+      R + '.am-matchers.am-mhide > .am-wrap > *{display:none}',
+      R + '.am-matchers.am-mhide > .am-wrap > .am-mline{display:block}',
+      R + '.am-mline{text-align:center;font-size:16px;font-weight:700;color:' + C.teal + ';margin:0 auto;max-width:640px;text-wrap:balance}',
+      '@media (max-width:600px){' + R + '.am-mline{font-size:15px}}',
 
       /* donors */
       R + '.am-donors{background:#f6f8f8}',
@@ -718,6 +725,10 @@
     var mat = section('am-matchers', 'Our matchers', 'Every dollar you give is doubled');
     UI.mgrid = el('div', 'am-mgrid');
     add(mat.w, UI.mgrid, el('p', 'am-mnote', 'Our matchers give their full match up front. (Installment plans available.)'));
+    if (!CFG.SHOW_MATCHERS) {
+      mat.s.className += ' am-mhide';
+      mat.w.appendChild(el('p', 'am-mline', 'Every gift is doubled, thanks to our generous matchers.'));
+    }
 
     /* teams (Dec 14, 2026) */
     var tms = section('am-teams', 'Teams', 'Give together');
