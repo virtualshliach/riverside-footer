@@ -13,11 +13,13 @@
    - Matchers by level, campaign settings (goal, dates, extra), and reports (by day, method, type,
      donor) with a CSV download.
    - Fix mistakes (Dec 14, 2026; needs campaign Apps Script 2026-12-14b): Edit on every gift (by hand: everything;
-     online: donor wall name, anonymous, dedication, note, since the charge itself can't change here) and on every matcher. */
+     online: donor wall name, anonymous, dedication, note, since the charge itself can't change here) and on every matcher.
+   - Remove an online gift (needs Apps Script 2026-12-14e): it leaves the wall and the total (Campaign Settings > Exclude payments)
+     but stays in the Sheet and in Stripe; "Removed gifts" under All gifts puts it back. A refund is still made in Stripe. */
 (function () {
   'use strict';
 
-  var VERSION = 'campaign-admin-2026 2026-12-14a';
+  var VERSION = 'campaign-admin-2026 2026-12-14b';
   var ADMIN_AID = '7739373';   /* hidden ChabadOne page "Campaign Office" (not in menus or search), made Dec 11, 2026 */
   var API = 'https://script.google.com/macros/s/AKfycbx3Z5vbbWZe9Up8Mqhmb6VO43123zp5NSJ612cavhiTP1mqftf-0gAnmUvhUx-4njA/exec';
   var CAMPAIGN_URL = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7739262/jewish/2026-Annual-Matching-Campaign.htm#amc26-give';
@@ -98,7 +100,7 @@
       R + '.a-btn.a-navy{background:' + NAVY + ';color:#fff}',
       R + '.a-btn.a-del{background:#fff;color:#b23b3b;border:1px solid #e8c4c4;padding:6px 10px;font-size:12.5px}',
       R + '.a-btn.a-edit{background:#fff;color:' + NAVY + ';border:1px solid #c9d6db;padding:6px 12px;font-size:12.5px}',
-      R + 'td.a-act{white-space:nowrap}' + R + 'td.a-act .a-btn+.a-btn{margin-left:6px}',
+      R + 'td.a-act{white-space:nowrap;width:1%}' + R + 'td.a-act .a-btn{display:block;width:100%;text-align:center}' + R + 'td.a-act .a-btn+.a-btn{margin-top:6px}',
       R + '.a-head{justify-content:space-between;margin-top:0;margin-bottom:6px}' + R + '.a-head h2{margin-bottom:0}',
       R + '.a-mrow{margin-bottom:12px}' + R + '.a-head + .a-msg{margin:0 0 12px}' + R + '.a-head + .a-sum{margin:0 0 14px}',
       R + '.a-card.a-editing{border-color:' + GOLD + ';box-shadow:0 0 0 2px #f3e6c6}',
@@ -396,6 +398,14 @@
             run('deleteGift', { row: g.row, id: g.key }, 'Gift deleted.');
           });
           act.appendChild(del);
+        } else {
+          var rm = btn('Remove', 'a-del');
+          rm.title = 'Takes this gift off the donor wall and out of the total. It stays in the Sheet and in Stripe (no refund).';
+          rm.addEventListener('click', function () {
+            if (rm.getAttribute('data-sure') !== '1') { rm.setAttribute('data-sure', '1'); rm.textContent = 'Sure? Remove'; return; }
+            run('removeOnline', { key: g.key }, 'Gift removed from the wall and the total. It’s under “Removed gifts” if you need it back.');
+          });
+          act.appendChild(rm);
         }
         tr.appendChild(act);
         tb.appendChild(tr); tot += Number(g.counts) || 0; cnt++;
@@ -410,6 +420,29 @@
     refresh.addEventListener('click', function () { load('Up to date.'); });
     add(pane, add(el('div', 'a-card'), el('h2', null, 'All gifts'),
       add(el('div', 'a-row'), q, src, csvB, refresh), tableBox));
+    /* online gifts taken off the wall and the total (Remove), with Put back */
+    var rem = S.data.removed || [];
+    if (rem.length) {
+      var rt = el('table'), rh = el('tr');
+      ['Date', 'Name', 'Email', 'Type', 'Amount', 'Counted as', ''].forEach(function (h, i) { rh.appendChild(el('th', i === 4 || i === 5 ? 'n' : null, h)); });
+      rt.appendChild(add(el('thead'), rh));
+      var rb = el('tbody');
+      rem.forEach(function (g) {
+        var act = el('td', 'a-act');
+        if (g.fixed) act.appendChild(el('span', 'a-pill', 'Matcher’s own gift'));
+        else {
+          var pb = btn('Put back', 'a-edit');
+          pb.addEventListener('click', function () { run('restoreOnline', { key: g.key }, 'Gift put back on the wall and in the total.'); });
+          act.appendChild(pb);
+        }
+        rb.appendChild(add(el('tr'), el('td', null, g.date), el('td', null, g.name), el('td', null, g.email), el('td', null, g.type),
+          el('td', 'n', money(g.amount)), el('td', 'n', money(g.counts)), act));
+      });
+      rt.appendChild(rb);
+      add(pane, add(el('div', 'a-card'), el('h2', null, 'Removed gifts (' + rem.length + ')'),
+        el('p', 'a-msg', 'Online gifts taken off the donor wall and out of the total. They’re still in the Sheet and in Stripe; removing a gift doesn’t refund it (refunds are made in Stripe).'),
+        add(el('div', 'a-scroll'), rt)));
+    }
     q.style.maxWidth = '320px'; src.style.maxWidth = '220px';
     draw();
   }

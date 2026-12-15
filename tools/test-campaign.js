@@ -253,6 +253,7 @@ function full(url, aid) {
   ok(!/password\s*[:=]\s*'[^']+'/i.test(ADMIN), 'no password in the admin page code');
   ok(/noindex/.test(ADMIN), 'admin page asks search engines not to index it');
   ok(/'updateGift'/.test(ADMIN) && /'updateMatcher'/.test(ADMIN) && /Back to check, cash and other ways to pay/.test(ADMIN), 'office page can edit gifts and matchers, and go back from the card option');
+  ok(/'removeOnline'/.test(ADMIN) && /'restoreOnline'/.test(ADMIN) && /Removed gifts/.test(ADMIN), 'office page can remove an online gift from the wall and total, and put it back');
   var AURL = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7739373/jewish/Campaign-Office.htm';
   var DATA = { settings: { goal: 772000, start: '2026-12-15T10:00:00-08:00', end: '2026-12-17T22:00:00-08:00', match: 2, months: 12, extra: 0 },
     totals: { raised: 2000, online: 0, manual: 2000, count: 1, monthly: 0, split: 0 },
