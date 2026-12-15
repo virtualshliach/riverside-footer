@@ -38,7 +38,7 @@
       { src: 'campaign/banner-mommy.webp', pos: '50% 35%', mpos: '45% 35%', alt: 'A mom and her smiling baby at Mommies & Munchkins' },
       { src: 'campaign/banner-womenclass.webp', pos: '50% 45%', mpos: '50% 45%', alt: 'Women learning together around the table at a Lift Your Life class' },
       { src: 'campaign/banner-camp.webp', pos: '50% 45%', mpos: '50% 45%', alt: 'Camp Gan Israel kids and counselors on a summer trip' },
-      { src: 'campaign/banner-teens.webp', pos: '50% 90%', mpos: '35% 85%', alt: 'Two teens lighting the menorah together under the tent' },
+      { src: 'campaign/banner-teens.webp', pos: '50% 90%', mpos: '35% 100%', mfit: true, alt: 'Two teens lighting the menorah together under the tent' },
       { src: 'campaign/banner-tashlich.webp', pos: '50% 22%', mpos: '40% 34%', alt: 'Women and girls covering their eyes for the blessing over the candles' }
     ],
     PHOTO_S: 5,
@@ -597,6 +597,8 @@
         R + '.am-photos{position:relative;top:auto;right:auto;bottom:auto;width:100vw;margin:12px 0 -14px calc(50% - 50vw);height:clamp(235px,60vw,400px);' +
           '-webkit-mask:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,.75) 18%,#000 34%);mask:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,.75) 18%,#000 34%)}' +
         R + '.am-photo{object-position:var(--mp,50% 30%)}' +
+        /* Dec 14, 2026, 11:39 PM (Rabbi Fuss): on phones the teens' menorah photo shows the whole picture, so the menorah and flames at the bottom stay in view */
+        R + '.am-photo.am-mfit{object-fit:contain;object-position:center bottom}' +
         R + '.am-pnav{right:auto;left:50%;transform:translateX(-50%);bottom:4px;padding:1px 4px;background:rgba(4,42,52,.45)}' + R + '.am-pa{width:26px;height:24px;font-size:20px;line-height:22px}' + R + '.am-pd{width:16px;height:20px}' + R + '.am-pd::after{left:5px;top:7px;width:6px;height:6px}' +
         R + '.am-fade{display:block;position:absolute;z-index:2;left:0;right:0;bottom:0;height:72px;background:linear-gradient(180deg,rgba(10,87,105,0) 0%,rgba(10,87,105,.2) 45%,rgba(10,87,105,.65) 80%,' + C.teal + ' 100%)}' +
         /* like desktop's dark side behind the text, but from the top down */
@@ -702,6 +704,7 @@
       var im = el('img', 'am-photo' + (i ? '' : ' on')); im.src = asset(c.src); im.alt = c.alt;
       if (i) im.loading = 'lazy';
       im.style.setProperty('--p', c.pos); im.style.setProperty('--mp', c.mpos);
+      if (c.mfit) im.className += ' am-mfit';
       imgs.push(im); add(cuts, im);
     });
     /* arrows + dots (like the jewishriverside.com home page); a click or swipe pauses autoplay for 12 s, then it carries on */
