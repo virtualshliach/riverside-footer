@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-14s';
+  var VERSION = 'matching-2026 2026-12-15e';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -514,6 +514,7 @@
       '#amc26-tm .am-btn{display:flex;width:100%;border:0;border-radius:40px;padding:15px 20px;font:900 14px Mulish,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:' + C.gold + ';color:#fff;cursor:pointer}',
       '#amc26-tm .am-btn:disabled{opacity:.6}',
       '#amc26-tm .am-tok{text-align:center}',
+      '#amc26-tm .am-tmail{font-size:13px!important;color:' + C.muted + ';margin:12px 0 0!important;text-align:center}',
       '#amc26-tm .am-ok-ico{width:56px;height:56px;border-radius:50%;background:#1d9a7c;color:#fff;font-size:28px;line-height:56px;margin:0 auto 6px;font-weight:900}',
       '#amc26-tm .am-tok h4{margin:4px 0 8px;font-size:22px;color:' + C.tealDD + '}',
       '#amc26-tm .am-tok input{text-align:center;font-size:14px;margin:8px 0 12px}',
@@ -1201,6 +1202,7 @@
   }
   function openTeamForm() {
     var b = UI.tmb; b.textContent = '';
+    var tt0 = document.getElementById('amc26-tmt'); if (tt0) tt0.textContent = 'Start a team';
     var nm = fld('Team name', 'text', 60, 'e.g. The Cohen Family Team'), cp = fld('Your name (team captain)', 'text', 60), em = fld('Your email', 'email', 120),
       gl = fld('Team goal (optional)', 'text', 9, 'e.g. 5,000');
     em.i.autocomplete = 'email'; cp.i.autocomplete = 'name'; gl.i.inputMode = 'numeric';
@@ -1244,12 +1246,57 @@
         add(b, add(el('div', 'am-tok'), el('div', 'am-ok-ico', '\u2713'), el('h4', null, team.name + ' is live!'),
           el('p', null, 'Share this message with family and friends. Every gift made with your link counts toward your team.'), ta,
           add(el('div', 'am-tshare-row'), wa, sms, eml, cp2), note,
-          add(el('div', 'am-trow'), give2)));
+          add(el('div', 'am-trow'), give2),
+          el('p', 'am-tmail', 'We emailed you your team link and a private link to edit your team. We’ll also email you each time someone gives with your team.')));
         load();
       }, function () { go.disabled = false; go.textContent = 'Create my team'; err.textContent = 'We couldn\u2019t reach the campaign. Please check your connection and try again.'; });
     });
     UI.tm.className = 'on'; document.body.classList.add('amc26-lock');
     setTimeout(function () { try { nm.i.focus(); } catch (e) {} }, 40);
+  }
+
+  /* Dec 15, 2026: the captain's private edit link (...#team-edit=<id>.<key>, from their email) opens "Edit your team" */
+  function hashEdit() { var m = /(?:^|[#&])team-edit=([a-z0-9-]{1,40})\.([a-f0-9]{16,40})/i.exec(location.hash || ''); return m ? { id: m[1].toLowerCase(), key: m[2] } : null; }
+  function teamApi(body) {
+    if (PV && PV.teamApi) return Promise.resolve(PV.teamApi(body));
+    return fetch(CFG.API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+  }
+  function openTeamEdit(h) {
+    if (!UI.tm) return;
+    var b = UI.tmb; b.textContent = '';
+    var tt = document.getElementById('amc26-tmt'); if (tt) tt.textContent = 'Edit your team';
+    b.appendChild(el('p', null, 'Loading your team…'));
+    UI.tm.className = 'on'; document.body.classList.add('amc26-lock');
+    teamApi({ action: 'teamGet', id: h.id, key: h.key }).then(function (r) {
+      b.textContent = '';
+      if (!r || !r.ok) { add(b, el('div', 'am-terr', (r && r.error) || 'This edit link isn’t working. Please call us at (951) 222-2005.')); return; }
+      var t = r.team;
+      var nm = fld('Team name', 'text', 60), cp = fld('Captain', 'text', 60), gl = fld('Team goal (optional)', 'text', 9, 'e.g. 5,000'),
+        ph = fld('Team photo link (optional)', 'url', 400, 'https://...');
+      nm.i.value = t.name || ''; cp.i.value = t.captain || ''; gl.i.value = t.goal ? String(t.goal) : ''; ph.i.value = t.photo || ''; gl.i.inputMode = 'numeric';
+      var err = el('div', 'am-terr', ''); err.setAttribute('role', 'alert');
+      var go = el('button', 'am-btn', 'Save changes'); go.type = 'button';
+      add(b, el('p', null, 'Change your team’s name, captain, goal or photo. Your team link stays the same.'), nm.w, cp.w, gl.w, ph.w,
+        el('p', 'am-tmail', 'For the photo, paste a link to an image, or a Google Drive photo shared “Anyone with the link”.'), err, go);
+      go.addEventListener('click', function () {
+        var goal = Number(String(gl.i.value).replace(/[$,\s]/g, '')) || 0, photo = ph.i.value.trim();
+        if (nm.i.value.trim().length < 2) { err.textContent = 'Please enter a team name.'; nm.i.focus(); return; }
+        if (cp.i.value.trim().length < 2) { err.textContent = 'Please enter the captain’s name.'; cp.i.focus(); return; }
+        if (goal < 0 || goal > 1000000) { err.textContent = 'Please enter a goal up to $1,000,000.'; gl.i.focus(); return; }
+        if (photo && !/^https:\/\//i.test(photo)) { err.textContent = 'The photo link must start with https://'; ph.i.focus(); return; }
+        err.textContent = ''; go.disabled = true; go.textContent = 'Saving…';
+        teamApi({ action: 'teamEdit', id: h.id, key: h.key, name: nm.i.value.trim(), captain: cp.i.value.trim(), goal: goal, photo: photo }).then(function (r2) {
+          go.disabled = false; go.textContent = 'Save changes';
+          if (!r2 || !r2.ok) { err.textContent = (r2 && r2.error) || 'That didn’t save. Please try again.'; return; }
+          b.textContent = '';
+          var view = el('button', 'am-btn', 'See my team'); view.type = 'button';
+          view.addEventListener('click', function () { UI.tmClose(); location.hash = 'team=' + h.id; });
+          add(b, add(el('div', 'am-tok'), el('div', 'am-ok-ico', '✓'), el('h4', null, 'Saved!'),
+            el('p', null, r2.team.name + ' is updated. The page shows the change within a minute.'), add(el('div', 'am-trow'), view)));
+          load();
+        }, function () { go.disabled = false; go.textContent = 'Save changes'; err.textContent = 'We couldn’t reach the campaign. Please try again.'; });
+      });
+    }, function () { b.textContent = ''; add(b, el('div', 'am-terr', 'We couldn’t reach the campaign. Please check your connection and reload the page.')); });
   }
 
   function paintWall() {
@@ -1367,7 +1414,8 @@
     })();
     document.title = 'Annual Matching Campaign - ' + CFG.ORG;
     S.teamPick = hashTeam();
-    window.addEventListener('hashchange', function () { var h = hashTeam(); if (h) { S.teamPick = h; UI.tScrolled = false; if (UI.showTab) UI.showTab('teams'); paintTeams(); } });
+    window.addEventListener('hashchange', function () { var h = hashTeam(); if (h) { S.teamPick = h; UI.tScrolled = false; if (UI.showTab) UI.showTab('teams'); paintTeams(); } var he = hashEdit(); if (he) openTeamEdit(he); });
+    (function () { var he = hashEdit(); if (he) setTimeout(function () { openTeamEdit(he); }, 300); })();
     paintNums(); paintMatchers(); paintWall(); paintTeams(); tick();
     setInterval(tick, 1000);
     load();

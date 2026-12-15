@@ -257,6 +257,8 @@ function full(url, aid) {
   ok(/'updateGift'/.test(ADMIN) && /'updateMatcher'/.test(ADMIN) && /Back to check, cash and other ways to pay/.test(ADMIN), 'office page can edit gifts and matchers, and go back from the card option');
   ok(/'removeOnline'/.test(ADMIN) && /'restoreOnline'/.test(ADMIN) && /Removed gifts/.test(ADMIN), 'office page can remove an online gift from the wall and total, and put it back');
   ok(/'addTeam'/.test(ADMIN) && /'updateTeam'/.test(ADMIN) && /'deleteTeam'/.test(ADMIN) && /By team/.test(ADMIN), 'office page has a Teams tab (add, edit, delete) and a By team report');
+  ok(/'emailCaptain'/.test(ADMIN) && /Email the captain their team link/.test(ADMIN), 'office can email the captain their links');
+  ok(/team-edit=/.test(fs.readFileSync(path.join(ROOT, 'matching-2026.js'), 'utf8')) && /'teamEdit'/.test(fs.readFileSync(path.join(ROOT, 'matching-2026.js'), 'utf8')), 'captain private edit link opens Edit your team');
   var AURL = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7739373/jewish/Campaign-Office.htm';
   var DATA = { settings: { goal: 772000, start: '2026-12-15T10:00:00-08:00', end: '2026-12-17T22:00:00-08:00', match: 2, months: 12, extra: 0 },
     totals: { raised: 2000, online: 0, manual: 2000, count: 1, monthly: 0, split: 0 },

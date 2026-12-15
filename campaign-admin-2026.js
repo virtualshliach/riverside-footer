@@ -17,11 +17,13 @@
    - Remove an online gift (needs Apps Script 2026-12-14e): it leaves the wall and the total (Campaign Settings > Exclude payments)
      but stays in the Sheet and in Stripe; "Removed gifts" under All gifts puts it back. A refund is still made in Stripe.
    - Teams (needs Apps Script 2026-12-14f): add, edit, hide or delete teams (name, captain, email, goal, photo link); each team's
-     link; a gift's team on Add / Edit; a Team column and a By team report. */
+     link; a gift's team on Add / Edit; a Team column and a By team report.
+   - Team emails (Dec 15, 2026; needs Apps Script 2026-12-15a): "Email the captain" on add (on by default), an "Email captain"
+     button that resends the team link, private edit link and share message, and the captain's private edit link. */
 (function () {
   'use strict';
 
-  var VERSION = 'campaign-admin-2026 2026-12-14c';
+  var VERSION = 'campaign-admin-2026 2026-12-15a';
   var ADMIN_AID = '7739373';   /* hidden ChabadOne page "Campaign Office" (not in menus or search), made Dec 11, 2026 */
   var API = 'https://script.google.com/macros/s/AKfycbx3Z5vbbWZe9Up8Mqhmb6VO43123zp5NSJ612cavhiTP1mqftf-0gAnmUvhUx-4njA/exec';
   var CAMPAIGN_URL = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7739262/jewish/2026-Annual-Matching-Campaign.htm#amc26-give';
@@ -547,8 +549,9 @@
   function paneTeams() {
     var d = S.data, te = S.tEdit;
     var name = inp('text', 'e.g. The Cohen Family Team', 60), captain = inp('text', 'Optional', 60), email = inp('email', 'Optional (office only)', 120),
-      goal = inp('text', 'Optional, e.g. 5000'), photo = inp('url', 'https://... (a link to a photo)', 400), show = inp('checkbox'), note = inp('text', 'Office only', 200);
-    show.checked = true;
+      goal = inp('text', 'Optional, e.g. 5000'), photo = inp('url', 'https://... (a link to a photo)', 400), show = inp('checkbox'), note = inp('text', 'Office only', 200),
+      sendMail = inp('checkbox');
+    show.checked = true; sendMail.checked = true;
     if (te) { name.value = te.name; captain.value = te.captain || ''; email.value = te.email || ''; goal.value = te.goal || ''; photo.value = te.photo || ''; show.checked = te.show !== false; note.value = te.note || ''; }
     var save = btn(te ? 'Save changes' : 'Add team', 'a-navy'), cancel = btn('Cancel', 'a-ghost');
     cancel.addEventListener('click', function () { S.tEdit = null; setMsg(''); paint(); });
@@ -556,7 +559,8 @@
       if (name.value.trim().length < 2) { setMsg('Please enter a team name.', 'err'); return; }
       if (photo.value.trim() && !/^https:\/\//i.test(photo.value.trim())) { setMsg('The photo must be a link that starts with https://', 'err'); return; }
       save.disabled = true;
-      var data = { name: name.value, captain: captain.value, email: email.value, goal: num(goal.value) || '', photo: photo.value.trim(), show: show.checked ? 'yes' : 'no', note: note.value };
+      var data = { name: name.value, captain: captain.value, email: email.value, goal: num(goal.value) || '', photo: photo.value.trim(), show: show.checked ? 'yes' : 'no', note: note.value,
+        sendEmail: sendMail.checked ? 'yes' : 'no' };
       if (te) { data.row = te.row; data.id = te.id; }
       run(te ? 'updateTeam' : 'addTeam', data, te ? 'Team updated. The page shows the change within a minute.' : 'Team added. It shows on the page within a minute.')
         .then(function (ok) { save.disabled = false; if (ok && te) { S.tEdit = null; paint(); setMsg('Team updated. The page shows the change within a minute.', 'ok'); } });
@@ -565,8 +569,10 @@
       add(el('div', 'a-grid'), field('Team name', name), field('Captain', captain), field('Captain email', email, 'Never shown on the page'),
         field('Goal', goal, 'Counts like the campaign (doubled)'), add(el('div', 'a-wide'), field('Photo link', photo, 'Optional. A Google Drive photo shared “Anyone with the link”, or any https link to an image')),
         add(el('div', 'a-wide'), field('Note (office only)', note)),
-        add(el('div', 'a-wide a-row'), add(el('label', 'a-chk'), show, el('span', null, 'Show on the page')))),
+        add(el('div', 'a-wide a-row'), add(el('label', 'a-chk'), show, el('span', null, 'Show on the page')),
+          te ? null : add(el('label', 'a-chk'), sendMail, el('span', null, 'Email the captain their team link, private edit link and share message')))),
       te ? el('p', 'a-sum', 'Team link (doesn’t change when you rename the team): ' + SITE_URL + '#team=' + te.id) : null,
+      te && te.editLink ? el('p', 'a-sum', 'Captain’s private edit link (only for the captain): ' + te.editLink) : null,
       add(el('div', 'a-row'), save, te ? cancel : null));
     var teams = (d.teams || []).slice().sort(function (a, b) { return (b.raised || 0) - (a.raised || 0); });
     var t = el('table'), hr = el('tr');
@@ -574,7 +580,13 @@
     t.appendChild(add(el('thead'), hr));
     var tb = el('tbody');
     teams.forEach(function (m) {
-      var ed = btn('Edit', 'a-edit'), del = btn('Delete', 'a-del'), cp = btn('Copy link', 'a-edit');
+      var ed = btn('Edit', 'a-edit'), del = btn('Delete', 'a-del'), cp = btn('Copy link', 'a-edit'), em = btn('Email captain', 'a-edit');
+      em.title = 'Sends the captain their team link, private edit link and share message again';
+      em.addEventListener('click', function () {
+        if (!m.email) { setMsg('This team has no captain email. Click Edit to add one.', 'err'); return; }
+        if (em.getAttribute('data-sure') !== '1') { em.setAttribute('data-sure', '1'); em.textContent = 'Send to ' + m.email + '?'; return; }
+        run('emailCaptain', { row: m.row, id: m.id }, 'Email sent to ' + m.email + '.');
+      });
       ed.addEventListener('click', function () { S.tEdit = m; setMsg(''); paint(); try { window.scrollTo(0, root.offsetTop); } catch (e) {} });
       del.addEventListener('click', function () {
         if (del.getAttribute('data-sure') !== '1') { del.setAttribute('data-sure', '1'); del.textContent = 'Sure? Delete'; return; }
@@ -587,7 +599,7 @@
       });
       tb.appendChild(add(el('tr'), add(el('td'), el('b', null, m.name)), el('td', null, (m.captain || '') + (m.email ? ' · ' + m.email : '')),
         el('td', 'n', money(m.raised || 0)), el('td', 'n', m.goal ? money(m.goal) : ''), el('td', 'n', String(m.gifts || 0)),
-        el('td', null, m.show === false ? 'Hidden' : 'Yes'), el('td', null, m.by || ''), add(el('td', 'a-act'), cp), add(el('td', 'a-act'), ed, del)));
+        el('td', null, m.show === false ? 'Hidden' : 'Yes'), el('td', null, m.by || ''), add(el('td', 'a-act'), cp, em), add(el('td', 'a-act'), ed, del)));
     });
     t.appendChild(tb);
     add(pane, form, add(el('div', 'a-card'), el('h2', null, 'Teams (' + teams.length + ')'),
