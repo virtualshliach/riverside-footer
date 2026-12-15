@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-15g';
+  var VERSION = 'matching-2026 2026-12-15h';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -87,7 +87,7 @@
     STORIES: [
       { k: 'Always here. Being there.', t: 'Someone to talk to. Someone who shows up.', img: 'being-there.jpg', pos: 'center 30%', alt: 'Rabbi Fuss visiting a community member in the hospital',
         n: '1,500', nl: 'Hours of Being There in 2026',
-        q: '\u201c\u2026your visit my first day in the [hospital] was like that of a beautiful angel.\u201d', qc: 'Jennifer M.*  (*Name changed to protect privacy.)' },
+        q: '\u201c\u2026your visit my first day in the [hospital] was like that of a beautiful angel.\u201d', qc: 'Jennifer M.*', qn: '*Names changed to protect privacy.' },
       { k: 'Young families', t: 'From babies to bar mitzvahs', img: 'families.jpg', pos: '85% 25%', alt: 'A mom and dad from our community, each holding their baby',
         n: '18', nl: 'babies born into our community in the last two years',
         p: 'Mommies & Munchkins for the little ones, and three bar mitzvahs in the past few months.' },
@@ -684,6 +684,11 @@
       R + '.am-sub,' + R + '.am-stx blockquote,' + R + '.am-quote blockquote,' + R + '.am-mnames .am-mmem{font-family:"Frank Ruhl Libre",Georgia,serif;font-style:italic;font-weight:500}',
       R + '.am-tl h2 em{font-style:normal;font-weight:inherit}' + R + '.am-tlend p,' + R + '.am-donor .am-ded{font-style:normal}' + R + '.am-stx cite{font-weight:400}',
       R + '.am-mcd b,#amc26-ov #dn26 .dn-st b{font-weight:800}' + R + '.am-foot small{font-size:12px}',
+      R + '.am-stx .am-qn{margin:2px 0 0;font-family:Mulish,Arial,sans-serif;font-style:normal;font-size:12px;font-weight:400;line-height:1.4;color:' + C.muted + '}',
+      /* Dec 15, 2026 (Quality Reviewer): pop-up header on small phones: "DOUBLE YOUR GIFT" on one line at 360 px */
+      '@media (max-width:380px){#amc26-ov .am-mh .am-mbrand{gap:10px}#amc26-ov .am-mbrand img{height:30px}#amc26-ov .am-mbrand small{font-size:12px;letter-spacing:.06em}#amc26-ov .am-mbrand h3{font-size:14px;letter-spacing:.02em}}',
+      /* below 400 px every gift tile breaks "becomes" / "$X" onto two lines, so all six tiles match */
+      '@media (max-width:399px){#amc26-ov #dn26 .dn-chips .dn-chipm:after{width:min-content;margin-left:auto;margin-right:auto;white-space:normal}}',
       R + '.am-pa,#amc26-ov .am-x,#amc26-tm .am-x{font-family:Mulish,Arial,sans-serif}',
       R + '.am-mnames li,' + R + '.am-matchers.am-mnames-on .am-mnames li{font-size:20px;letter-spacing:-.005em}' + R + '.am-mnames .am-mnm{font-weight:700}',
       R + '.am-mnames .am-mmem,' + R + '.am-matchers.am-mnames-on .am-mnames .am-mmem{font-size:14px}',
@@ -908,6 +913,8 @@
       var body = add(el('div', 'am-stx'), el('div', 'am-sk', st.k), el('h4', null, st.t));
       if (st.n) { var nn = el('div', 'am-sn'); add(nn, el('b', null, st.n), document.createTextNode(' ' + st.nl)); body.appendChild(nn); }
       if (st.q) add(body, add(el('blockquote'), document.createTextNode(st.q), el('cite', null, st.qc)));
+      /* Dec 15, 2026 (Quality Reviewer): the privacy footnote on its own line directly under the quote */
+      if (st.q && st.qn) add(body, el('p', 'am-qn', st.qn));
       if (st.p) body.appendChild(el('p', null, st.p));
       return add(el('div', 'am-slide' + (k ? '' : ' on')), ph, body);
     });
@@ -1626,7 +1633,11 @@
     (function liftChat() {
       function lift() {
         var on = !!(UI.sticky && /(^| )on( |$)/.test(UI.sticky.className));
+        /* Dec 15, 2026 (Quality Reviewer): hide the chat button while the gift pop-up is open, so it never covers the form */
+        var modal = !!(UI.ov && UI.ov.className === 'on');
         [].forEach.call(document.querySelectorAll('[id^="gb-widget"]'), function (w) {
+          if (modal) { if (w.style.getPropertyValue('visibility') !== 'hidden') w.style.setProperty('visibility', 'hidden', 'important'); }
+          else if (w.style.getPropertyValue('visibility') === 'hidden') w.style.removeProperty('visibility');
           if (on) { if (w.style.getPropertyValue('bottom') !== '86px') w.style.setProperty('bottom', '86px', 'important'); }
           else if (w.style.getPropertyValue('bottom') === '86px') w.style.setProperty('bottom', '14px', 'important');
         });

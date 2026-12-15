@@ -71,7 +71,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'donate-2026 2026-12-15c';
+  var VERSION = 'donate-2026 2026-12-15d';
   var MATCH = 'Annual Matching Campaign';
   var MATCH_TAG = 'matching-2026';
   var COVER_ID = 'dn26-cover';
@@ -1628,6 +1628,18 @@
     window.CFDonate = { version: VERSION, ui: UI, aid: AID, teams: function (list, pick) { try { UI.setTeams(list, pick); } catch (e) {} } };
     if (window.CFCampaign && window.CFCampaign.teamsNow) { try { var tn = window.CFCampaign.teamsNow(); UI.setTeams(tn.list, tn.pick); } catch (e) {} }
     uncover();                                     /* the form is drawn: show the page */
+    /* Dec 15, 2026 (Quality Reviewer): on the Donate pages (not the campaign page, which moves it itself), the "Message us"
+       chat button (GetButton, inline bottom:14px !important) sat on the amount buttons on phones; lift it about 70 px.
+       The widget can load late, so keep watching for it. */
+    if (!PAGE.campaign) {
+      var liftChat = function () {
+        [].forEach.call(document.querySelectorAll('[id^="gb-widget"]'), function (w) {
+          if (w.style.getPropertyValue('bottom') !== '84px') w.style.setProperty('bottom', '84px', 'important');
+        });
+      };
+      liftChat();
+      try { new MutationObserver(liftChat).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style'] }); } catch (e) {}
+    }
     log('ready' + (DEMO ? ' (preview demo)' : ''));
     if (!DEMO) handleReturn();
   }
