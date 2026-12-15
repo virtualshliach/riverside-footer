@@ -682,13 +682,13 @@
     var ctx = el('div', 'am-ctx');
     var whyB = el('button', 'am-whyb', 'Why this goal?'); whyB.type = 'button';
     whyB.setAttribute('aria-expanded', 'false'); whyB.setAttribute('aria-controls', 'amc26-whyp');
-    var whyP = el('p', 'am-whyp', 'Our 2027 budget is $772,000. It keeps Jewish life in Riverside going all year: Shabbat and the holidays, our Chanukah Festival downtown, Chabad at UCR, the JUDA After-School Program and Camp Gan Israel, Community Care, and the Riverside Mikvah. Grants and our year-round partners carry more than half. These three days raise $180,000 of it, and every gift is doubled.');
+    var whyP = el('p', 'am-whyp', 'Our 2027 budget is $803,500. It keeps Jewish life in Riverside going all year: Shabbat and the holidays, our Chanukah Festival downtown, Chabad at UCR, the JUDA After-School Program and Camp Gan Israel, Community Care, and the Riverside Mikvah. Grants and our year-round partners carry more than half. These three days raise $180,000 of it, and every gift is doubled.');
     whyP.id = 'amc26-whyp'; whyP.hidden = true;
     whyB.addEventListener('click', function () {
       var open = whyB.getAttribute('aria-expanded') === 'true';
       whyB.setAttribute('aria-expanded', open ? 'false' : 'true'); whyP.hidden = open;
     });
-    add(ctx, el('p', 'am-ctxl', 'Part of our $772,000 annual budget for Jewish life in Riverside'), whyB, whyP);
+    add(ctx, el('p', 'am-ctxl', 'Part of our $803,500 annual budget for Jewish life in Riverside'), whyB, whyP);
     var note = el('div', 'am-note');
     add(note, document.createTextNode('Tuesday, December 15 at 10\u00a0AM to '), el('span', 'am-nw', 'Thursday, December 17 at 10\u00a0PM'));
 
