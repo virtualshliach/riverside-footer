@@ -386,7 +386,7 @@
       R + '.am-matchers.am-mnames-on .am-mnames li{padding:6px 8px;font-size:21px}' +
       R + '.am-matchers.am-mnames-on .am-mnames li + li{border-top:0}' +
       R + '.am-matchers.am-mnames-on .am-mnames .am-mmem{font-size:14.5px;margin-top:2px}' +
-      '@media (min-width:640px){' + R + '.am-matchers.am-mnames-on .am-mnames{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;row-gap:6px}' + R + '.am-matchers.am-mnames-on .am-mnames li{padding:6px 8px;font-size:22px}}' +
+/* Dec 15, 2026, 10:53 AM (Rabbi Fuss): six matchers in an even grid: 3 across on desktop (from 901px), 2 across on tablet (600-900px), 1 centered column on phones. Every cell centered, every cell the same height (a blank line the size of the Hyman dedication sits under names without one, on grid widths only), and a partial last row is centered. Long names wrap instead of being cut off. */R + '.am-matchers.am-mnames-on .am-mnames{display:flex;flex-wrap:wrap;justify-content:center;align-items:stretch;max-width:900px;width:100%}' +R + '.am-matchers.am-mnames-on .am-mnames li{box-sizing:border-box;flex:0 0 33.3333%;max-width:33.3333%;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;text-align:center;padding:10px 10px;overflow-wrap:break-word}' +R + '.am-matchers.am-mnames-on .am-mnames li > span{max-width:100%}' +R + '.am-matchers.am-mnames-on .am-mnames .am-mmem-sp{visibility:hidden}' +'@media (max-width:900px){' +R + '.am-matchers.am-mnames-on .am-mnames{max-width:600px}' +R + '.am-matchers.am-mnames-on .am-mnames li{flex-basis:50%;max-width:50%}}' +'@media (max-width:599px){' +R + '.am-matchers.am-mnames-on .am-mnames li{flex-basis:100%;max-width:100%}' +R + '.am-matchers.am-mnames-on .am-mnames{max-width:360px}}' +'@media (min-width:640px){' +R + '.am-matchers.am-mnames-on .am-mnames li{font-size:22px}}' +
       '@media (max-width:600px){' + R + '.am-matchers.am-mnames-on{padding:26px 0}' + R + '.am-matchers.am-mnames-on .am-mnames{margin-top:10px}' + R + '.am-matchers.am-mnames-on .am-mnames li{padding:4px 6px;font-size:19px}' + R + '.am-matchers.am-mnames-on .am-mnames .am-mmem{font-size:14px}}',
       R + '.am-mline{text-align:center;font-size:16px;font-weight:700;color:' + C.teal + ';margin:0 auto;max-width:640px;text-wrap:balance}',
       '@media (max-width:600px){' + R + '.am-mline{font-size:15px}}',
@@ -1243,10 +1243,18 @@
     var w = String(n || '').replace(/[.,]/g, ' ').split(/\s+/).filter(function (x) { return x && !/^(jr|sr|ii|iii|md|phd|family|foundation)$/i.test(x); });
     return (w.length ? w[w.length - 1] : '').toLowerCase();
   }
+  /* Dec 15, 2026: the Campaign Office feed still sends 'Aryeh Leib & Edis Fuss' and 'Dr. Charles Hyman'; the page always shows 'Aryeh & Edis Fuss' and 'Charles Hyman',
+     whatever capitals or spacing the feed uses. Display only; the Campaign Office data is not changed. */
+  function matcherShown(n) {
+    var k = matcherKey(n), map = CFG.MATCHER_DISPLAY || {}, out = null;
+    Object.keys(map).forEach(function (key) { if (matcherKey(key) === k) out = map[key]; });
+    if (out) return out;
+    return String(n || '').trim().replace(/^dr\.?\s+/i, '').replace(/\bAryeh\s+Leib\b/i, 'Aryeh');
+  }
   function matcherKey(n) { return String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
   function paintMatcherNames() {
     var seen = {}, list = [];
-    function addName(n) { n = String(n || '').trim(); if (!n || seen[matcherKey(n)]) return; seen[matcherKey(n)] = 1; list.push(n); }
+    function addName(n) { n = String(n || '').trim(); if (!n || seen[matcherKey(n)] || seen[matcherKey(matcherShown(n))]) return; seen[matcherKey(n)] = 1; seen[matcherKey(matcherShown(n))] = 1; list.push(n); }
     (S.matchers || []).forEach(function (lv) { (lv.names || []).forEach(addName); });
     list.sort(function (a, b) { return matcherLast(a).localeCompare(matcherLast(b)) || a.localeCompare(b); });
     UI.mgrid.className = 'am-mgrid';
@@ -1254,8 +1262,10 @@
     var ul = el('ul', 'am-mnames');
     list.forEach(function (n) {
       var li = el('li'), note = (CFG.MATCHER_NOTES || {})[n];
-      li.appendChild(el('span', 'am-mnm', (CFG.MATCHER_DISPLAY || {})[n] || n));
+      li.appendChild(el('span', 'am-mnm', matcherShown(n)));
+      note = note || (CFG.MATCHER_NOTES || {})[matcherShown(n)];
       if (note) li.appendChild(el('span', 'am-mmem', note));
+      else li.appendChild(el('span', 'am-mmem am-mmem-sp', '\u00a0'));
       ul.appendChild(li);
     });
     UI.mgrid.appendChild(ul);
@@ -1483,7 +1493,7 @@
 
   /* Recent gifts ticker: on by itself once the donor count (test gifts already removed) reaches 15.
      Names exactly as the donor list shows them (d.n, or 'A friend'); anonymous gifts come as 'Anonymous'. Newest first, up to 30. */
-  var TICKER_MIN = 15, TICKER_MAX = 30;
+  var TICKER_MIN = 10, TICKER_MAX = 30; /* Dec 15, 2026, 10:46 AM (Rabbi Fuss): show from 10 donors (was 15) */
   function paintTicker() {
     var sec = UI.tick; if (!sec) return;
     var list = (S.wall || []).slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); }).slice(0, TICKER_MAX);
