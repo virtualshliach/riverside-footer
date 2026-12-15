@@ -71,7 +71,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'donate-2026 2026-12-14b';
+  var VERSION = 'donate-2026 2026-12-15a';
   var MATCH = 'Annual Matching Campaign';
   var MATCH_TAG = 'matching-2026';
   var COVER_ID = 'dn26-cover';
@@ -351,6 +351,11 @@
       '@keyframes dn26spin{to{transform:rotate(360deg)}}',
       R + '.dn-secure{font-size:12.8px;color:#6b7f86;margin-top:14px}',
       R + '.dn-ft{display:flex;align-items:center;gap:12px;padding:14px 26px;border-top:1px solid #e6eef0;background:#fff}',
+      /* Dec 15, 2026 (Rabbi Fuss): small trust line under the Continue / Give button. True: Stripe takes the payment over HTTPS (SSL/TLS, encrypted). */
+      R + '.dn-trust{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px 14px;margin:0 26px;padding:9px 0 13px;border-top:1px solid #eef3f4;background:#fff;font-family:Mulish,Montserrat,"Helvetica Neue",Arial,sans-serif;font-size:12px;font-weight:600;line-height:1.3;color:#5b6e75;letter-spacing:.01em}',
+      R + '.dn-trust span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}',
+      R + '.dn-trust svg{width:13px;height:13px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}',
+      '@media (max-width:400px){' + R + '.dn-trust{gap:4px 10px;margin:0 14px}}',
       R + '.dn-btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:13px 26px;border-radius:999px;font-weight:700;font-size:15.7px;letter-spacing:.02em;white-space:nowrap;transition:transform .2s ease,box-shadow .2s ease;text-decoration:none}',
       R + '.dn-gold{background:' + GOLD + ';color:' + DEEP + ';box-shadow:0 8px 24px rgba(233,185,73,.3)}',
       R + '.dn-gold:hover{transform:translateY(-1px)}',
@@ -1010,7 +1015,14 @@
     var next = el('button', 'dn-btn dn-gold', 'Continue'); next.type = 'button';
     add(ft, back, sum, next);
 
-    add(card, hd, steps, body, ft);
+    /* trust line: "Secure SSL · Encrypted · Donate with confidence", thin line icons (static markup, no page data) */
+    var trust = el('div', 'dn-trust');
+    trust.setAttribute('role', 'note');
+    trust.innerHTML =
+      '<span><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.6"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Secure SSL</span>' +
+      '<span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 13 3.6v4c0 3.1-2.1 5.5-5 6.6-2.9-1.1-5-3.5-5-6.6v-4z"/><path d="m5.8 8 1.5 1.5 3-3"/></svg>Encrypted</span>' +
+      '<span><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.2"/><path d="m5.6 8.1 1.7 1.7 3.2-3.3"/></svg>Donate with confidence</span>';
+    add(card, hd, steps, body, ft, trust);
     var foot = el('p', 'dn-foot');
     var tel = el('a', null, CAMPAIGN ? '(951) 222-2005' : CFG.PHONE); tel.href = 'tel:' + CFG.PHONE.replace(/\D/g, '');
     if (CAMPAIGN) {
@@ -1072,6 +1084,7 @@
       steps.style.display = n === 4 ? 'none' : '';
       back.style.visibility = n === 1 || n === 4 ? 'hidden' : 'visible';
       ft.style.display = n === 4 ? 'none' : '';
+      trust.style.display = ft.style.display;
       ft.className = 'dn-ft' + (n === 3 ? ' dn-on3' : '');   /* payment step on phones: the summary above says it, so the footer keeps room for Give */
       next.textContent = 'Continue';
       sumLine();
