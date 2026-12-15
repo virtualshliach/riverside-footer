@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-14o';
+  var VERSION = 'matching-2026 2026-12-14s';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -442,6 +442,65 @@
       R + '.am-stime{font-size:12px;opacity:.85;white-space:nowrap}',
       R + '.am-sticky .am-btn{padding:12px 22px;font-size:13px}',
 
+      /* teams (Dec 14, 2026): leaderboard, team links (#team=<id>), start a team */
+      R + '.am-teams{background:#fff}',
+      R + '.am-tintro{text-align:center;max-width:680px;margin:0 auto 26px;color:' + C.muted + ';font-size:16px;line-height:1.55;text-wrap:balance}',
+      R + '.am-tgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}',
+      R + '.am-team{flex:0 0 calc((100% - 32px) / 3);box-sizing:border-box;min-width:0;background:#fff;border:1px solid ' + C.line + ';border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:0 6px 18px rgba(4,42,52,.06);scroll-margin-top:90px}',
+      R + '.am-team.hl{border-color:' + C.gold + ';box-shadow:0 0 0 3px ' + C.goldLL + ',0 10px 26px rgba(4,42,52,.12)}',
+      R + '.am-thd{display:flex;align-items:center;gap:12px;min-width:0}',
+      R + '.am-tph{flex:0 0 56px;width:56px;height:56px;border-radius:50%;background:' + C.teal + ' center/cover no-repeat;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px}',
+      R + '.am-tph.g{background-color:' + C.gold + '}',
+      R + '.am-thd b{display:block;font-size:17px;font-weight:900;color:' + C.tealDD + ';line-height:1.25;overflow-wrap:anywhere}',
+      R + '.am-thd small{display:block;color:' + C.muted + ';font-size:13px;margin-top:2px}',
+      R + '.am-trank{margin-left:auto;align-self:flex-start;font-size:12px;font-weight:900;color:' + C.gold + '}',
+      R + '.am-tnum{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;color:' + C.muted + '}',
+      R + '.am-tnum b{font-size:22px;font-weight:900;color:' + C.teal + '}',
+      R + '.am-tbar{height:8px;border-radius:8px;background:' + C.tealL + ';overflow:hidden}',
+      R + '.am-tbar i{display:block;height:100%;background:linear-gradient(90deg,' + C.gold + ',' + C.goldL + ');border-radius:8px}',
+      R + '.am-tact{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}',
+      R + '.am-tact .am-btn{padding:12px 16px;font-size:12px;flex:1 1 100%}',
+      R + '.am-tact .am-tlink{flex:1 1 0}',
+      R + '.am-tfoot [hidden]{display:none!important}',
+      R + '.am-tlink{border:1px solid ' + C.line + ';background:#fff;color:' + C.teal + ';border-radius:40px;padding:10px 14px;font:800 12px/1 Mulish,Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}',
+      R + '.am-tlink:hover{border-color:' + C.teal + '}',
+      R + '.am-tdon{border-top:1px solid ' + C.line + ';padding-top:10px;font-size:14px;max-height:220px;overflow:auto}',
+      R + '.am-tdon div{display:flex;justify-content:space-between;gap:10px;padding:4px 0}',
+      R + '.am-tdon div b{color:' + C.teal + ';white-space:nowrap}',
+      R + '.am-tdon p{margin:0;color:' + C.muted + '}',
+      R + '.am-tfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:24px}',
+      R + '.am-tempty{text-align:center;color:' + C.muted + ';margin:0 0 6px}',
+      R + '.am-tcopied{display:block;text-align:center;font-size:12px;color:' + C.teal + '}' + R + '.am-tcopied:empty{display:none}',
+      '@media (max-width:980px){' + R + '.am-team{flex-basis:calc((100% - 16px) / 2)}}',
+      '@media (max-width:600px){' + R + '.am-team{flex-basis:100%}}',
+      /* start a team pop-up */
+      '#amc26-tm{position:fixed;inset:0;z-index:9999;background:rgba(4,30,37,.62);display:none;align-items:flex-start;justify-content:center;padding:28px 12px;overflow:auto;font-family:Mulish,Arial,sans-serif}',
+      '#amc26-tm.on{display:flex}',
+      '#amc26-tm .am-modal{background:#fff;border-radius:18px;width:100%;max-width:520px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:am-pop .25s ease}',
+      '#amc26-tm .am-mh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:' + C.tealDD + ';color:#fff;border-bottom:3px solid ' + C.gold + '}',
+      '#amc26-tm .am-mbrand{display:flex;align-items:center;gap:14px;min-width:0}',
+      '#amc26-tm .am-mbrand img{height:44px;width:auto;flex:none}',
+      '#amc26-tm .am-mbrand small{display:block;font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:' + C.goldL + '}',
+      '#amc26-tm .am-mbrand h3{margin:0;color:#fff;font-weight:900;letter-spacing:.04em;text-transform:uppercase;font-size:18px;line-height:1.15}',
+      '#amc26-tm .am-x{flex:0 0 36px;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:transparent;font-size:20px;line-height:1;color:#fff;cursor:pointer}',
+      '#amc26-tm .am-tmb{padding:20px 22px 24px;color:' + C.ink + '}',
+      '#amc26-tm .am-tmb p{margin:0 0 14px;color:' + C.muted + ';font-size:15px;line-height:1.5}',
+      '#amc26-tm label{display:block;font-weight:800;font-size:14px;margin:0 0 12px;color:' + C.tealDD + '}',
+      '#amc26-tm label span{display:block;margin-bottom:6px}',
+      '#amc26-tm input{width:100%;box-sizing:border-box;font:16px Mulish,Arial,sans-serif;padding:12px 14px;border:1.5px solid #d5e2e6;border-radius:10px;color:' + C.ink + '}',
+      '#amc26-tm input:focus{outline:3px solid ' + C.goldLL + ';border-color:' + C.gold + '}',
+      '#amc26-tm .am-terr{color:#b3261e;font-weight:700;font-size:14px;min-height:1em;margin:4px 0 10px}',
+      '#amc26-tm .am-btn{display:flex;width:100%;border:0;border-radius:40px;padding:15px 20px;font:900 14px Mulish,Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase;background:' + C.gold + ';color:#fff;cursor:pointer}',
+      '#amc26-tm .am-btn:disabled{opacity:.6}',
+      '#amc26-tm .am-tok{text-align:center}',
+      '#amc26-tm .am-ok-ico{width:56px;height:56px;border-radius:50%;background:#1d9a7c;color:#fff;font-size:28px;line-height:56px;margin:0 auto 6px;font-weight:900}',
+      '#amc26-tm .am-tok h4{margin:4px 0 8px;font-size:22px;color:' + C.tealDD + '}',
+      '#amc26-tm .am-tok input{text-align:center;font-size:14px;margin:8px 0 12px}',
+      '#amc26-tm .am-trow{display:flex;gap:10px}',
+      '#amc26-tm .am-trow .am-btn{flex:1}',
+      '#amc26-tm .am-btn.am-ghostb{background:#fff;color:' + C.teal + ';border:1.5px solid ' + C.teal + '}',
+      '#amc26-tm .am-hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}',
+
       /* gift pop-up */
       '#amc26-ov{position:fixed;inset:0;z-index:9999;background:rgba(4,30,37,.62);display:none;align-items:flex-start;justify-content:center;padding:28px 12px;overflow:auto;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);font-family:Mulish,Arial,sans-serif}',
       '#amc26-ov.on{display:flex}',
@@ -637,6 +696,18 @@
     UI.mgrid = el('div', 'am-mgrid');
     add(mat.w, UI.mgrid, el('p', 'am-mnote', 'Our matchers give their full match up front. (Installment plans available.)'));
 
+    /* teams (Dec 14, 2026) */
+    var tms = section('am-teams', 'Teams', 'Give together');
+    UI.tgrid = el('div', 'am-tgrid');
+    UI.tmore = el('button', 'am-more', 'Show all teams \u25be'); UI.tmore.type = 'button'; UI.tmore.hidden = true;
+    UI.tmore.addEventListener('click', function () { UI.tAll = true; paintTeams(); });
+    var startT = el('button', 'am-btn am-gold', 'Start a team'); startT.type = 'button';
+    startT.addEventListener('click', function () { openTeamForm(); });
+    UI.tempty = el('p', 'am-tempty', '');
+    add(tms.w, el('p', 'am-tintro', 'Join a team, or start your own and invite family and friends. Every team gift is doubled too.'),
+      UI.tempty, UI.tgrid, add(el('div', 'am-tfoot'), UI.tmore, startT));
+    UI.tSec = tms.s;
+
     /* donors */
     var don = section('am-donors', 'Our community', null);
     UI.dTitle = el('h2', null, 'Lighting the way together');
@@ -743,7 +814,7 @@
     UI.sticky = add(el('div', 'am-sticky'), add(el('div', 'am-wrap'), UI.sRaised, add(el('div', 'am-bar'), UI.sFill), UI.sTime, giveBtn('Donate')));
     UI.sticky.setAttribute('aria-hidden', 'true');
 
-    add(root, top, bn, stats, ctx, note, mat.s, don.s, why.s, tl.s, tiers.s, share, foot, UI.sticky);
+    add(root, top, bn, stats, ctx, note, mat.s, tms.s, don.s, why.s, tl.s, tiers.s, share, foot, UI.sticky);
     startTimeline();
     startStories();
     host.insertBefore(root, host.firstChild);
@@ -765,6 +836,7 @@
     x.addEventListener('click', closeGive);
     ov.addEventListener('click', function (e) { if (e.target === ov) closeGive(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && ov.className === 'on') closeGive(); });
+    buildTeamForm();
     return root;
   }
 
@@ -957,6 +1029,131 @@
       UI.mgrid.appendChild(c);
     });
   }
+  /* ---------- teams ---------- */
+  function teamUrl(id) { return location.protocol + '//' + location.host + location.pathname.replace(/\/payment_intent\/.*$/i, '') + '#team=' + id; }
+  function hashTeam() { var m = /(?:^|[#&])team=([a-z0-9-]{1,40})/i.exec(location.hash || ''); return m ? m[1].toLowerCase() : ''; }
+  function giveTeam(id) {
+    openGive();
+    if (window.CFDonate && window.CFDonate.teams) try { window.CFDonate.teams(S.teams || [], id); } catch (e) { log('team preset: ' + e); }
+  }
+  function shareTeam(t, msgEl) {
+    var url = teamUrl(t.id), text = 'Join ' + t.name + ' in the Chabad of Riverside Annual Matching Campaign. Every gift is doubled!';
+    function done() { msgEl.textContent = 'Link copied. Paste it in a text or email.'; setTimeout(function () { msgEl.textContent = ''; }, 3500); }
+    if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { navigator.share({ title: t.name, text: text, url: url }).catch(function () {}); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); });
+    else window.prompt('Copy this link:', url);
+  }
+  /* a Google Drive share link (".../file/d/<id>/view" or "open?id=<id>") shows as an image through lh3 */
+  function photoUrl(u) { u = String(u || ''); var m = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/.exec(u); return m ? 'https://lh3.googleusercontent.com/d/' + m[1] + '=s300' : u; }
+  function paintTeams() {
+    if (!UI.tgrid) return;
+    UI.tgrid.textContent = '';
+    if (!S.loaded) { UI.tempty.textContent = 'Loading teams\u2026'; UI.tempty.hidden = false; UI.tmore.hidden = true; return; }
+    var list = S.teams || [], pick = S.teamPick;
+    UI.tempty.hidden = list.length > 0;
+    UI.tempty.textContent = 'No teams yet. Be the first to start one!';
+    var max = UI.tAll ? list.length : 6;
+    if (pick) list.forEach(function (t, i) { if (t.id === pick && i >= max) max = i + 1; });
+    list.slice(0, max).forEach(function (t, i) {
+      var ph = el('div', 'am-tph' + (i % 2 ? ' g' : ''));
+      if (t.photo) { ph.style.backgroundImage = 'url("' + photoUrl(t.photo).replace(/["\\]/g, '') + '")'; ph.setAttribute('role', 'img'); ph.setAttribute('aria-label', t.name); }
+      else ph.textContent = initials(t.name);
+      var hd = add(el('div', 'am-thd'), ph, add(el('div'), el('b', null, t.name), t.captain ? el('small', null, 'Captain: ' + t.captain) : null), el('span', 'am-trank', '#' + (i + 1)));
+      var p = t.goal > 0 ? Math.min(100, t.raised / t.goal * 100) : 0;
+      var num = add(el('div', 'am-tnum'), add(el('span'), el('b', null, money(t.raised)), document.createTextNode(t.goal > 0 ? ' of ' + money(t.goal) : ' raised')),
+        el('span', null, t.donors + (t.donors === 1 ? ' donor' : ' donors')));
+      var bar = null;
+      if (t.goal > 0) { bar = el('div', 'am-tbar'); var fi = el('i'); fi.style.width = p.toFixed(1) + '%'; bar.appendChild(fi); }
+      var give = el('button', 'am-btn am-gold', 'Give with this team'); give.type = 'button';
+      give.addEventListener('click', function () { giveTeam(t.id); });
+      var dB = el('button', 'am-tlink', 'Donors'); dB.type = 'button'; dB.setAttribute('aria-expanded', 'false');
+      var shB = el('button', 'am-tlink', 'Share'); shB.type = 'button';
+      var msg = el('span', 'am-tcopied', '');
+      var dl = el('div', 'am-tdon'); dl.hidden = true;
+      dB.addEventListener('click', function () {
+        var open = dl.hidden; dl.hidden = !open; dB.setAttribute('aria-expanded', String(open));
+        if (!open) return;
+        dl.textContent = '';
+        var ds = (S.wall || []).filter(function (d) { return d.tm === t.id; });
+        if (!ds.length) dl.appendChild(el('p', null, 'No gifts yet. Be the first!'));
+        ds.forEach(function (d) { dl.appendChild(add(el('div'), el('span', null, d.n || 'A friend'), el('b', null, money(d.a)))); });
+      });
+      shB.addEventListener('click', function () { shareTeam(t, msg); });
+      var card = add(el('div', 'am-team' + (t.id === pick ? ' hl' : '')), hd, num, bar, add(el('div', 'am-tact'), give, dB, shB), msg, dl);
+      card.id = 'amc26-team-' + t.id;
+      UI.tgrid.appendChild(card);
+    });
+    UI.tmore.hidden = list.length <= max;
+    if (pick && !UI.tScrolled && list.some(function (t) { return t.id === pick; })) {
+      UI.tScrolled = true;
+      var c = document.getElementById('amc26-team-' + pick);
+      if (c) setTimeout(function () { try { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }, 300);
+      if (window.CFDonate && window.CFDonate.teams) try { window.CFDonate.teams(S.teams || [], pick); } catch (e) {}
+    }
+  }
+  function buildTeamForm() {
+    var tm = el('div'); tm.id = 'amc26-tm';
+    tm.setAttribute('role', 'dialog'); tm.setAttribute('aria-modal', 'true'); tm.setAttribute('aria-labelledby', 'amc26-tmt');
+    var logo = el('img'); logo.src = asset('chabad-jcc-logo-white-gold.png'); logo.alt = CFG.ORG;
+    var t = el('h3', null, 'Start a team'); t.id = 'amc26-tmt';
+    var x = el('button', 'am-x', '\u00d7'); x.type = 'button'; x.setAttribute('aria-label', 'Close');
+    var body = el('div', 'am-tmb');
+    add(tm, add(el('div', 'am-modal'), add(el('div', 'am-mh'), add(el('div', 'am-mbrand'), logo, add(el('div'), el('small', null, 'Annual Matching Campaign'), t)), x), body));
+    document.body.appendChild(tm);
+    UI.tm = tm; UI.tmb = body;
+    function close() { tm.className = ''; document.body.classList.remove('amc26-lock'); }
+    x.addEventListener('click', close);
+    tm.addEventListener('click', function (e) { if (e.target === tm) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && tm.className === 'on') close(); });
+    UI.tmClose = close;
+  }
+  function fld(label, type, max, ph) {
+    var i = document.createElement('input'); i.type = type; if (max) i.maxLength = max; if (ph) i.placeholder = ph;
+    return { w: add(el('label'), el('span', null, label), i), i: i };
+  }
+  function openTeamForm() {
+    var b = UI.tmb; b.textContent = '';
+    var nm = fld('Team name', 'text', 60, 'e.g. The Cohen Family Team'), cp = fld('Your name (team captain)', 'text', 60), em = fld('Your email', 'email', 120),
+      gl = fld('Team goal (optional)', 'text', 9, 'e.g. 5,000');
+    em.i.autocomplete = 'email'; cp.i.autocomplete = 'name'; gl.i.inputMode = 'numeric';
+    var hp = document.createElement('input'); hp.type = 'text'; hp.tabIndex = -1; hp.autocomplete = 'off'; hp.setAttribute('aria-hidden', 'true');
+    var hpw = add(el('div', 'am-hp'), hp);
+    var err = el('div', 'am-terr', ''); err.setAttribute('role', 'alert');
+    var go = el('button', 'am-btn', 'Create my team'); go.type = 'button';
+    add(b, el('p', null, 'Rally family and friends behind a shared goal. You’ll get a link to share; every gift made with it counts toward your team and is doubled.'),
+      nm.w, cp.w, em.w, gl.w, hpw, err, go);
+    go.addEventListener('click', function () {
+      var name = nm.i.value.trim(), cap = cp.i.value.trim(), mail = em.i.value.trim(), goal = Number(String(gl.i.value).replace(/[$,\s]/g, '')) || 0;
+      if (name.length < 2) { err.textContent = 'Please enter a team name.'; nm.i.focus(); return; }
+      if (cap.length < 2) { err.textContent = 'Please enter your name.'; cp.i.focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { err.textContent = 'Please enter a valid email.'; em.i.focus(); return; }
+      if (goal < 0 || goal > 1000000) { err.textContent = 'Please enter a goal up to $1,000,000.'; gl.i.focus(); return; }
+      err.textContent = ''; go.disabled = true; go.textContent = 'Creating\u2026';
+      var req = PV && PV.teamCreate ? Promise.resolve(PV.teamCreate) : fetch(CFG.API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
+        body: JSON.stringify({ action: 'teamCreate', name: name, captain: cap, email: mail, goal: goal, website: hp.value }) }).then(function (r) { return r.json(); });
+      req.then(function (r) {
+        go.disabled = false; go.textContent = 'Create my team';
+        if (!r || !r.ok) { err.textContent = (r && r.error) || 'That didn\u2019t work. Please try again.'; return; }
+        var team = { id: r.team.id, name: r.team.name, captain: cap, goal: goal, raised: 0, donors: 0 };
+        if (!(S.teams || []).some(function (x) { return x.id === team.id; })) { S.teams = (S.teams || []).concat([team]); }
+        S.teamPick = team.id; UI.tAll = true; paintTeams();
+        b.textContent = '';
+        var link = document.createElement('input'); link.type = 'text'; link.readOnly = true; link.value = teamUrl(team.id);
+        var cp2 = el('button', 'am-btn am-ghostb', 'Copy link'); cp2.type = 'button';
+        var give2 = el('button', 'am-btn', 'Make the first gift'); give2.type = 'button';
+        var note = el('div', 'am-terr', '');
+        cp2.addEventListener('click', function () { shareTeam(team, note); link.select(); });
+        give2.addEventListener('click', function () { UI.tmClose(); giveTeam(team.id); });
+        add(b, add(el('div', 'am-tok'), el('div', 'am-ok-ico', '\u2713'), el('h4', null, team.name + ' is live!'),
+          el('p', null, 'Share this link with family and friends. Every gift made with it counts toward your team.'), link,
+          add(el('div', 'am-trow'), cp2, give2), note));
+        load();
+      }, function () { go.disabled = false; go.textContent = 'Create my team'; err.textContent = 'We couldn\u2019t reach the campaign. Please check your connection and try again.'; });
+    });
+    UI.tm.className = 'on'; document.body.classList.add('amc26-lock');
+    setTimeout(function () { try { nm.i.focus(); } catch (e) {} }, 40);
+  }
+
   function paintWall() {
     if (!S.loaded) { UI.dgrid.textContent = ''; UI.dEmpty.hidden = false; UI.dEmpty.textContent = 'Loading donors\u2026'; UI.more.hidden = true; return; }
     var q = String(UI.search.value || '').trim().toLowerCase();
@@ -989,7 +1186,9 @@
     S.donors = Number(s.donors) || 0;
     S.matchers = s.matchers || null;
     S.wall = s.wall || [];
-    paintNums(); paintMatchers(); paintWall(); UI.ph = ''; tick();
+    S.teams = s.teams || [];
+    paintNums(); paintMatchers(); paintWall(); paintTeams(); UI.ph = ''; tick();
+    if (window.CFDonate && window.CFDonate.teams) try { window.CFDonate.teams(S.teams, undefined); } catch (e) {}
   }
   function load() {
     if (PV && PV.stats) { apply(PV.stats); return; }
@@ -1012,6 +1211,8 @@
       paintNums();
       setTimeout(load, 15000);
     },
+    /* donate-2026.js asks for the teams once it has loaded (the numbers may have come first) */
+    teamsNow: function () { return { list: S.teams || [], pick: S.teamPick || '' }; },
     /* donate-2026.js: the gift is recorded and the campaign script has synced it, so load the real numbers now */
     synced: function () { load(); setTimeout(load, 6000); }
   };
@@ -1043,7 +1244,9 @@
     try { UI.root = build(host); } catch (e) { uncover(); throw e; }
     document.body.className += ' amc26-on';
     document.title = 'Annual Matching Campaign - ' + CFG.ORG;
-    paintNums(); paintMatchers(); paintWall(); tick();
+    S.teamPick = hashTeam();
+    window.addEventListener('hashchange', function () { var h = hashTeam(); if (h) { S.teamPick = h; UI.tScrolled = false; paintTeams(); } });
+    paintNums(); paintMatchers(); paintWall(); paintTeams(); tick();
     setInterval(tick, 1000);
     load();
     setInterval(function () { if (!document.hidden && phase() !== 'after') load(); }, CFG.REFRESH_S * 1000);

@@ -15,11 +15,13 @@
    - Fix mistakes (Dec 14, 2026; needs campaign Apps Script 2026-12-14b): Edit on every gift (by hand: everything;
      online: donor wall name, anonymous, dedication, note, since the charge itself can't change here) and on every matcher.
    - Remove an online gift (needs Apps Script 2026-12-14e): it leaves the wall and the total (Campaign Settings > Exclude payments)
-     but stays in the Sheet and in Stripe; "Removed gifts" under All gifts puts it back. A refund is still made in Stripe. */
+     but stays in the Sheet and in Stripe; "Removed gifts" under All gifts puts it back. A refund is still made in Stripe.
+   - Teams (needs Apps Script 2026-12-14f): add, edit, hide or delete teams (name, captain, email, goal, photo link); each team's
+     link; a gift's team on Add / Edit; a Team column and a By team report. */
 (function () {
   'use strict';
 
-  var VERSION = 'campaign-admin-2026 2026-12-14b';
+  var VERSION = 'campaign-admin-2026 2026-12-14c';
   var ADMIN_AID = '7739373';   /* hidden ChabadOne page "Campaign Office" (not in menus or search), made Dec 11, 2026 */
   var API = 'https://script.google.com/macros/s/AKfycbx3Z5vbbWZe9Up8Mqhmb6VO43123zp5NSJ612cavhiTP1mqftf-0gAnmUvhUx-4njA/exec';
   var CAMPAIGN_URL = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7739262/jewish/2026-Annual-Matching-Campaign.htm#amc26-give';
@@ -124,7 +126,7 @@
   }
 
   /* ---------- state ---------- */
-  var S = { pw: sget(PW_KEY), data: null, tab: 'add', filter: '', src: '', sort: { k: 'date', d: -1 }, edit: null, mEdit: null };
+  var S = { pw: sget(PW_KEY), data: null, tab: 'add', filter: '', src: '', sort: { k: 'date', d: -1 }, edit: null, mEdit: null, tEdit: null };
   var root, body, msg;
 
   function setMsg(t, kind) { if (!msg) return; msg.textContent = t || ''; msg.className = 'a-msg' + (kind ? ' ' + kind : ''); }
@@ -183,9 +185,9 @@
     if (signOutB) signOutB.style.display = '';
     kpiBox = el('div', 'a-kpis');
     tabBox = el('div', 'a-tabs');
-    [['add', 'Add a gift'], ['gifts', 'All gifts'], ['reports', 'Reports'], ['matchers', 'Matchers'], ['settings', 'Settings']].forEach(function (t) {
+    [['add', 'Add a gift'], ['gifts', 'All gifts'], ['reports', 'Reports'], ['teams', 'Teams'], ['matchers', 'Matchers'], ['settings', 'Settings']].forEach(function (t) {
       var b = el('button', 'a-tab', t[1]); b.type = 'button'; b.setAttribute('data-t', t[0]);
-      b.addEventListener('click', function () { S.tab = t[0]; S.edit = null; S.mEdit = null; setMsg(''); paint(); });
+      b.addEventListener('click', function () { S.tab = t[0]; S.edit = null; S.mEdit = null; S.tEdit = null; setMsg(''); paint(); });
       tabBox.appendChild(b);
     });
     msg = el('p', 'a-msg');
@@ -205,7 +207,7 @@
       add(el('div', 'a-kpi'), el('b', null, String(t.count)), el('span', null, 'gifts · ' + t.monthly + ' monthly · ' + t.split + ' split')));
     [].forEach.call(tabBox.children, function (b) { b.className = 'a-tab' + (b.getAttribute('data-t') === S.tab ? ' on' : ''); });
     pane.textContent = '';
-    ({ add: paneAdd, edit: paneEdit, gifts: paneGifts, reports: paneReports, matchers: paneMatchers, settings: paneSettings })[S.tab]();
+    ({ add: paneAdd, edit: paneEdit, gifts: paneGifts, reports: paneReports, teams: paneTeams, matchers: paneMatchers, settings: paneSettings })[S.tab]();
   }
 
   /* ---------- add a gift ---------- */
@@ -216,11 +218,17 @@
     if (g.src === 'Online') paneEditOnline(g); else paneAdd(g);
   }
   function splitDed(t) { var m = /^(In honor of|In memory of)\s+(.*)$/i.exec(String(t || '').trim()); return m ? [m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase(), m[2]] : ['', String(t || '').trim()]; }
+  function teamSel(cur) {
+    var x = sel([['', 'No team']].concat((S.data.teams || []).map(function (t) { return [t.id, t.name + (t.show === false ? ' (hidden)' : '')]; })));
+    x.value = cur || ''; if (x.value !== (cur || '')) x.value = '';
+    return x;
+  }
+  function teamName(id) { var t = (S.data.teams || []).filter(function (x) { return x.id === id; })[0]; return t ? t.name : ''; }
   function backToGifts() { S.edit = null; S.tab = 'gifts'; setMsg(''); paint(); }
   /* online (Stripe) gift: the charge can't change here, only how it shows */
   function paneEditOnline(g) {
     var wall = inp('text', 'e.g. The Cohen Family', 80), anon = inp('checkbox'), dedKind = sel([['', 'No dedication'], ['In honor of', 'In honor of'], ['In memory of', 'In memory of']]),
-      dedName = inp('text', 'Name', 100), note = inp('text', '', 300);
+      dedName = inp('text', 'Name', 100), note = inp('text', '', 300), team = teamSel(g.team);
     var dd = splitDed(g.ded);
     wall.value = g.wall || ''; anon.checked = !!g.anon; dedKind.value = dd[0]; dedName.value = dd[1]; note.value = g.note || '';
     if (!dd[0] && dd[1]) dedKind.value = 'In honor of';
@@ -233,7 +241,7 @@
       if (dedKind.value && !dedName.value.trim()) { setMsg('Please enter who the gift is dedicated to.', 'err'); return; }
       save.disabled = true;
       run('updateGift', { src: 'Online', key: g.key, wall: anon.checked ? '' : wall.value, anon: anon.checked ? 'yes' : 'no',
-        ded: dedKind.value ? dedKind.value + ' ' + dedName.value.trim() : '', note: note.value }, 'Gift updated. The page shows the change within a minute.')
+        ded: dedKind.value ? dedKind.value + ' ' + dedName.value.trim() : '', note: note.value, team: team.value }, 'Gift updated. The page shows the change within a minute.')
         .then(function (ok) { save.disabled = false; if (ok) { S.edit = null; S.tab = 'gifts'; paint(); setMsg('Gift updated. The page shows the change within a minute.', 'ok'); } });
     });
     var info = el('div', 'a-sum');
@@ -241,7 +249,7 @@
       document.createTextNode('This is a card gift through Stripe, so the amount and the charge can’t be changed here (refunds and changes are made in Stripe). You can fix how it shows on the donor wall, the dedication and the office note.'));
     add(pane, add(el('div', 'a-card'), add(el('div', 'a-row a-head'), el('h2', null, 'Edit online gift'), cancel.cloneNode(true)),
       info,
-      add(el('div', 'a-grid'), field('Name on the donor wall', wall, 'Empty: uses first and last name'), field('Dedication', dedKind), dedNameW,
+      add(el('div', 'a-grid'), field('Name on the donor wall', wall, 'Empty: uses first and last name'), field('Dedication', dedKind), dedNameW, field('Team', team),
         add(el('div', 'a-wide'), field('Note (office only)', note)),
         add(el('div', 'a-wide a-row'), add(el('label', 'a-chk'), anon, el('span', null, 'Anonymous (shows “Anonymous” on the wall)')))),
       add(el('div', 'a-row'), save, cancel)));
@@ -257,7 +265,7 @@
       payments: inp('number'), amount: inp('text', '0.00'), wall: inp('text', 'e.g. The Cohen Family', 80),
       anon: inp('checkbox'), showWall: inp('checkbox'), matched: inp('checkbox'),
       dedKind: sel([['', 'No dedication'], ['In honor of', 'In honor of'], ['In memory of', 'In memory of']]), dedName: inp('text', 'Name', 100),
-      note: inp('text', '', 300), by: inp('text', 'Your name', 60)
+      note: inp('text', '', 300), by: inp('text', 'Your name', 60), team: teamSel(eg ? eg.team : '')
     };
     f.date.value = today(); f.payments.min = 2; f.payments.max = 36; f.payments.value = 12;
     f.amount.inputMode = 'decimal'; f.showWall.checked = true; f.matched.checked = true; f.method.value = 'Check';
@@ -284,7 +292,7 @@
       field('First name', f.first), field('Last name', f.last), field('Email', f.email),
       field('Phone', f.phone), field('Amount (each payment)', f.amount), payW,
       field('Name on the donor wall', f.wall, 'Empty: uses first and last name'),
-      field('Dedication', f.dedKind), dedNameW,
+      field('Dedication', f.dedKind), dedNameW, field('Team', f.team),
       add(el('div', 'a-wide'), field('Note (office only)', f.note)),
       field('Entered by', f.by),
       add(el('div', 'a-wide a-row'),
@@ -327,7 +335,7 @@
         method: f.method.value, schedule: f.schedule.value, payments: f.payments.value, amount: amt,
         wall: f.anon.checked ? '' : f.wall.value, anon: f.anon.checked ? 'yes' : 'no', showWall: f.showWall.checked ? 'yes' : 'no',
         matched: f.matched.checked ? 'yes' : 'no', ded: f.dedKind.value ? f.dedKind.value + ' ' + f.dedName.value.trim() : '',
-        note: f.note.value, by: f.by.value || (editing ? '' : 'Admin page')
+        note: f.note.value, by: f.by.value || (editing ? '' : 'Admin page'), team: f.team.value
       };
       if (editing) {
         data.src = 'Manual'; data.row = eg.row; data.id = eg.key;
@@ -351,10 +359,11 @@
   /* ---------- all gifts ---------- */
   function rowsFiltered() {
     var q = S.filter.toLowerCase();
+    S.data.gifts.forEach(function (g) { g.teamN = teamName(g.team); });
     return S.data.gifts.filter(function (g) {
       if (S.src && g.src !== S.src) return false;
       if (!q) return true;
-      return [g.name, g.shown, g.email, g.phone, g.ded, g.method, g.type, g.note].join(' ').toLowerCase().indexOf(q) > -1;
+      return [g.name, g.shown, g.email, g.phone, g.ded, g.method, g.type, g.note, g.teamN].join(' ').toLowerCase().indexOf(q) > -1;
     }).sort(function (a, b) {
       var k = S.sort.k, x = a[k], y = b[k];
       if (typeof x === 'number' || typeof y === 'number') return ((Number(x) || 0) - (Number(y) || 0)) * S.sort.d;
@@ -369,7 +378,7 @@
     function draw() {
       var rows = rowsFiltered();
       var cols = [['date', 'Date'], ['shown', 'Donor wall'], ['name', 'Name'], ['email', 'Email'], ['type', 'Type'], ['method', 'Method'],
-        ['amount', 'Amount', 1], ['pledge', 'Gift total', 1], ['counts', 'Counts as', 1], ['ded', 'Dedication'], ['src', 'Source']];
+        ['amount', 'Amount', 1], ['pledge', 'Gift total', 1], ['counts', 'Counts as', 1], ['ded', 'Dedication'], ['teamN', 'Team'], ['src', 'Source']];
       var t = el('table'), hr = el('tr');
       cols.forEach(function (c) {
         var th = el('th', c[2] ? 'n' : null, c[1] + (S.sort.k === c[0] ? (S.sort.d > 0 ? ' ▲' : ' ▼') : ''));
@@ -479,6 +488,7 @@
       table('By day', group(g, function (x) { return x.day; }), 'Day', true),
       table('By payment method', group(g, function (x) { return x.method || (x.src === 'Online' ? 'Stripe' : 'Other'); }), 'Method'),
       table('By type', group(g, function (x) { return x.type; }), 'Type'),
+      table('By team', group(g, function (x) { return teamName(x.team) || 'No team'; }), 'Team'),
       table('By donor', group(g, function (x) { return (x.email || x.name || x.shown || '').trim(); }).map(function (r) {
         var any = g.filter(function (x) { return (x.email || x.name || x.shown || '').trim() === r.k; })[0];
         if (any && any.email && any.name) r.k = any.name + ' (' + any.email + ')';
@@ -532,6 +542,59 @@
       d.matchers.length ? add(el('div', 'a-scroll'), t) : el('p', null, 'No matchers yet. The page shows each level with “Coming soon”.')));
   }
 
+  /* ---------- teams ---------- */
+  var SITE_URL = CAMPAIGN_URL.split('#')[0];
+  function paneTeams() {
+    var d = S.data, te = S.tEdit;
+    var name = inp('text', 'e.g. The Cohen Family Team', 60), captain = inp('text', 'Optional', 60), email = inp('email', 'Optional (office only)', 120),
+      goal = inp('text', 'Optional, e.g. 5000'), photo = inp('url', 'https://... (a link to a photo)', 400), show = inp('checkbox'), note = inp('text', 'Office only', 200);
+    show.checked = true;
+    if (te) { name.value = te.name; captain.value = te.captain || ''; email.value = te.email || ''; goal.value = te.goal || ''; photo.value = te.photo || ''; show.checked = te.show !== false; note.value = te.note || ''; }
+    var save = btn(te ? 'Save changes' : 'Add team', 'a-navy'), cancel = btn('Cancel', 'a-ghost');
+    cancel.addEventListener('click', function () { S.tEdit = null; setMsg(''); paint(); });
+    save.addEventListener('click', function () {
+      if (name.value.trim().length < 2) { setMsg('Please enter a team name.', 'err'); return; }
+      if (photo.value.trim() && !/^https:\/\//i.test(photo.value.trim())) { setMsg('The photo must be a link that starts with https://', 'err'); return; }
+      save.disabled = true;
+      var data = { name: name.value, captain: captain.value, email: email.value, goal: num(goal.value) || '', photo: photo.value.trim(), show: show.checked ? 'yes' : 'no', note: note.value };
+      if (te) { data.row = te.row; data.id = te.id; }
+      run(te ? 'updateTeam' : 'addTeam', data, te ? 'Team updated. The page shows the change within a minute.' : 'Team added. It shows on the page within a minute.')
+        .then(function (ok) { save.disabled = false; if (ok && te) { S.tEdit = null; paint(); setMsg('Team updated. The page shows the change within a minute.', 'ok'); } });
+    });
+    var form = add(el('div', 'a-card' + (te ? ' a-editing' : '')), el('h2', null, te ? 'Edit team: ' + te.name : 'Add a team'),
+      add(el('div', 'a-grid'), field('Team name', name), field('Captain', captain), field('Captain email', email, 'Never shown on the page'),
+        field('Goal', goal, 'Counts like the campaign (doubled)'), add(el('div', 'a-wide'), field('Photo link', photo, 'Optional. A Google Drive photo shared “Anyone with the link”, or any https link to an image')),
+        add(el('div', 'a-wide'), field('Note (office only)', note)),
+        add(el('div', 'a-wide a-row'), add(el('label', 'a-chk'), show, el('span', null, 'Show on the page')))),
+      te ? el('p', 'a-sum', 'Team link (doesn’t change when you rename the team): ' + SITE_URL + '#team=' + te.id) : null,
+      add(el('div', 'a-row'), save, te ? cancel : null));
+    var teams = (d.teams || []).slice().sort(function (a, b) { return (b.raised || 0) - (a.raised || 0); });
+    var t = el('table'), hr = el('tr');
+    ['Team', 'Captain', 'Raised', 'Goal', 'Gifts', 'On page', 'Started by', 'Link', ''].forEach(function (h, i) { hr.appendChild(el('th', i === 2 || i === 3 || i === 4 ? 'n' : null, h)); });
+    t.appendChild(add(el('thead'), hr));
+    var tb = el('tbody');
+    teams.forEach(function (m) {
+      var ed = btn('Edit', 'a-edit'), del = btn('Delete', 'a-del'), cp = btn('Copy link', 'a-edit');
+      ed.addEventListener('click', function () { S.tEdit = m; setMsg(''); paint(); try { window.scrollTo(0, root.offsetTop); } catch (e) {} });
+      del.addEventListener('click', function () {
+        if (del.getAttribute('data-sure') !== '1') { del.setAttribute('data-sure', '1'); del.textContent = 'Sure? Delete'; return; }
+        run('deleteTeam', { row: m.row, id: m.id }, 'Team deleted. Its gifts still count in the campaign total.');
+      });
+      cp.addEventListener('click', function () {
+        var u = SITE_URL + '#team=' + m.id;
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(function () { setMsg('Link copied: ' + u, 'ok'); }, function () { window.prompt('Copy this link:', u); });
+        else window.prompt('Copy this link:', u);
+      });
+      tb.appendChild(add(el('tr'), add(el('td'), el('b', null, m.name)), el('td', null, (m.captain || '') + (m.email ? ' · ' + m.email : '')),
+        el('td', 'n', money(m.raised || 0)), el('td', 'n', m.goal ? money(m.goal) : ''), el('td', 'n', String(m.gifts || 0)),
+        el('td', null, m.show === false ? 'Hidden' : 'Yes'), el('td', null, m.by || ''), add(el('td', 'a-act'), cp), add(el('td', 'a-act'), ed, del)));
+    });
+    t.appendChild(tb);
+    add(pane, form, add(el('div', 'a-card'), el('h2', null, 'Teams (' + teams.length + ')'),
+      teams.length ? add(el('div', 'a-scroll'), t) : el('p', null, 'No teams yet. Add one above, or anyone can start one on the campaign page.'),
+      el('p', 'a-msg', 'Teams started on the page show right away. Edit or hide any team here; deleting a team keeps its gifts in the campaign total.')));
+  }
+
   /* ---------- settings ---------- */
   function paneSettings() {
     var s = S.data.settings;
@@ -555,8 +618,8 @@
 
   /* ---------- CSV ---------- */
   function csv(rows, name, plain) {
-    var cols = plain ? Object.keys(rows[0] || {}) : ['date', 'src', 'type', 'method', 'payments', 'amount', 'pledge', 'counts', 'name', 'shown', 'email', 'phone', 'ded', 'status', 'note'];
-    var head = plain ? cols : ['Date', 'Source', 'Type', 'Method', 'Payments', 'Amount', 'Gift total', 'Counts as', 'Name', 'Donor wall', 'Email', 'Phone', 'Dedication', 'Status', 'Note'];
+    var cols = plain ? Object.keys(rows[0] || {}) : ['date', 'src', 'type', 'method', 'payments', 'amount', 'pledge', 'counts', 'name', 'shown', 'email', 'phone', 'ded', 'teamN', 'status', 'note'];
+    var head = plain ? cols : ['Date', 'Source', 'Type', 'Method', 'Payments', 'Amount', 'Gift total', 'Counts as', 'Name', 'Donor wall', 'Email', 'Phone', 'Dedication', 'Team', 'Status', 'Note'];
     function q(v) { v = String(v == null ? '' : v); if (/^[=+\-@]/.test(v)) v = "'" + v; return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
     var out = [head.map(q).join(',')].concat(rows.map(function (r) { return cols.map(function (c) { return q(r[c]); }).join(','); })).join('\r\n');
     var a = document.createElement('a');

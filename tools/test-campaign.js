@@ -236,6 +236,8 @@ function full(url, aid) {
   ok(/Installment plans available/.test(root.textContent), '"(Installment plans available)" note');
   ok(/The Cohen Family/.test(root.querySelector('.am-dgrid').textContent) && /In honor of Sam/.test(root.querySelector('.am-dgrid').textContent) && /3 Donors/.test(root.textContent), 'donor wall with dedication, donor count as the heading');
   ok(!/Monthly|Split/.test(root.querySelector('.am-dgrid').textContent), 'donor wall shows only the total, no Monthly or Split label');
+  ok(root.querySelector('.am-teams') && /Give together/.test(root.querySelector('.am-teams').textContent) && /Start a team/.test(root.querySelector('.am-teams').textContent), 'Teams section with Start a team');
+  ok(f.d.getElementById('amc26-tm') && f.d.getElementById('dn26-team'), 'start-a-team pop-up and the gift form team choice exist');
   ok(/if \(!S\.loaded\)/.test(fs.readFileSync(path.join(ROOT, 'matching-2026.js'), 'utf8')) && /REFRESH_S: 12/.test(fs.readFileSync(path.join(ROOT, 'matching-2026.js'), 'utf8')), 'numbers show a loading shimmer, never $0, until the Sheet answers; refresh every 12 s');
   ok(!root.querySelector('.am-why > img') && /1,500\+/.test(root.querySelector('.am-slider').textContent) && /2,054\+/.test(root.querySelector('.am-slider').textContent) && /2,500\+/.test(root.querySelector('.am-slider').textContent) && /13,415/.test(root.querySelector('.am-slider').textContent), 'impact graphic replaced by the stories slider, which carries its four numbers');
   ok(!root.querySelector('.am-quote') && /beautiful angel/.test(root.querySelector('.am-slider').textContent) && /Name changed to protect privacy/.test(root.querySelector('.am-slider').textContent), 'hospital quote moved into the first story slide, with the privacy note');
@@ -254,6 +256,7 @@ function full(url, aid) {
   ok(/noindex/.test(ADMIN), 'admin page asks search engines not to index it');
   ok(/'updateGift'/.test(ADMIN) && /'updateMatcher'/.test(ADMIN) && /Back to check, cash and other ways to pay/.test(ADMIN), 'office page can edit gifts and matchers, and go back from the card option');
   ok(/'removeOnline'/.test(ADMIN) && /'restoreOnline'/.test(ADMIN) && /Removed gifts/.test(ADMIN), 'office page can remove an online gift from the wall and total, and put it back');
+  ok(/'addTeam'/.test(ADMIN) && /'updateTeam'/.test(ADMIN) && /'deleteTeam'/.test(ADMIN) && /By team/.test(ADMIN), 'office page has a Teams tab (add, edit, delete) and a By team report');
   var AURL = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7739373/jewish/Campaign-Office.htm';
   var DATA = { settings: { goal: 772000, start: '2026-12-15T10:00:00-08:00', end: '2026-12-17T22:00:00-08:00', match: 2, months: 12, extra: 0 },
     totals: { raised: 2000, online: 0, manual: 2000, count: 1, monthly: 0, split: 0 },

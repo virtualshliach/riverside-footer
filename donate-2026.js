@@ -71,7 +71,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'donate-2026 2026-12-14a';
+  var VERSION = 'donate-2026 2026-12-14b';
   var MATCH = 'Annual Matching Campaign';
   var MATCH_TAG = 'matching-2026';
   var COVER_ID = 'dn26-cover';
@@ -494,7 +494,7 @@
     tries = tries || 0;
     if (!CFG.CAMPAIGN_API || DEMO || !g || !/^pi_/.test(g.id || '')) return Promise.resolve(null);
     return fetch(CFG.CAMPAIGN_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
-      body: JSON.stringify({ action: 'campaignPaid', id: g.id, wall: g.wall || '', anon: !!g.anon, installments: g.split || '' }) })
+      body: JSON.stringify({ action: 'campaignPaid', id: g.id, wall: g.wall || '', anon: !!g.anon, installments: g.split || '', team: g.team || '' }) })
       .then(function (r) { return r.json(); }, function (e) {
         if (tries < 2) return new Promise(function (res) { setTimeout(res, 3000); }).then(function () { return campaignPaid(g, tries + 1); });
         log('campaign not told about ' + g.id + ' (its sync will find it): ' + e); return null;
@@ -943,7 +943,16 @@
     var optin = document.createElement('input'); optin.type = 'checkbox'; optin.id = 'dn26-optin';
     var optW = add(el('label', 'dn-opt'), optin, el('span', null, 'Send me the weekly newsletter')); optW.setAttribute('for', optin.id);
     /* campaign: how the gift shows on the donor wall */
-    var wallIn = null, anonChk = null, wallBox = null;
+    var wallIn = null, anonChk = null, wallBox = null, teamSel = null, teamBox = null;
+    function setTeams(list, pick) {
+      if (!teamSel) return;
+      var cur = pick === undefined ? teamSel.value : (pick || '');
+      teamSel.textContent = '';
+      var o0 = document.createElement('option'); o0.value = ''; o0.textContent = 'No team'; teamSel.appendChild(o0);
+      (list || []).forEach(function (t) { if (!t || !t.id) return; var o = document.createElement('option'); o.value = t.id; o.textContent = t.name; teamSel.appendChild(o); });
+      teamSel.value = cur; if (teamSel.value !== cur) teamSel.value = '';
+      teamBox.hidden = !(list && list.length);
+    }
     if (CAMPAIGN) {
       wallIn = document.createElement('input'); wallIn.type = 'text'; wallIn.className = 'dn-in'; wallIn.id = 'dn26-wall';
       wallIn.maxLength = 80; wallIn.autocomplete = 'off'; wallIn.placeholder = 'e.g. The Cohen Family (leave empty to use your name)';
@@ -952,8 +961,13 @@
       var anonW = add(el('label', 'dn-opt'), anonChk, el('span', null, 'Give anonymously (show “Anonymous” on the donor wall)')); anonW.setAttribute('for', anonChk.id);
       anonChk.addEventListener('change', function () { wallIn.disabled = anonChk.checked; wallW.style.opacity = anonChk.checked ? '.5' : ''; });
       wallBox = add(el('div', 'dn-wallbox'), el('h4', 'dn-sub', 'Donor wall'), wallW, anonW);
+      /* teams (Dec 14, 2026): "Give with a team (optional)", filled in by the campaign page (CFDonate.teams) */
+      teamSel = document.createElement('select'); teamSel.className = 'dn-in'; teamSel.id = 'dn26-team';
+      var teamW = add(el('label', 'dn-fld'), el('span', null, 'Give with a team (optional)'), teamSel); teamW.setAttribute('for', teamSel.id);
+      teamBox = add(el('div', 'dn-wallbox'), el('h4', 'dn-sub', 'Team'), teamW); teamBox.hidden = true;
+      setTeams([], '');
     }
-    add(p2, el('h3', null, 'Your details'), grid, el('h4', 'dn-sub', 'Billing address'), agrid, wallBox, noteW, optW, trap,
+    add(p2, el('h3', null, 'Your details'), grid, el('h4', 'dn-sub', 'Billing address'), agrid, wallBox, teamBox, noteW, optW, trap,
       el('p', 'dn-secure', 'We’ll email your confirmation and tax receipt to this address.'));
     function v(k) { return String(inputs[k].el.value || '').trim(); }
 
@@ -1090,6 +1104,7 @@
     function gift() {
       return { amount: inst(), monthly: st.monthly, split: st.split || 0, pledge: st.split ? Math.round(inst() * st.split * 100) / 100 : st.amount,
         wall: CAMPAIGN && !anonChk.checked ? String(wallIn.value || '').replace(/\s+/g, ' ').trim().slice(0, 80) : '', anon: CAMPAIGN && !!anonChk.checked,
+        team: CAMPAIGN && teamSel ? teamSel.value : '',
         fund: CAMPAIGN ? MATCH : st.fund, ded: st.ded, dedname: st.ded ? v2() : '', tr: trVal(),
         first: v('first'), last: v('last'), email: v('email'), phone: v('phone'), addr: addr(),
         note: String(note.value || '').replace(/\s+/g, ' ').trim().slice(0, CFG.NOTE_MAX), optin: !!optin.checked, fee: feeWanted(), kiddush: kidVal() };
@@ -1337,7 +1352,7 @@
       if (hit) pickAmt(a, hit); else { other.value = String(a); pickAmt(a, null); }
       show(1);
     }
-    return { root: root, show: show, setErr: setErr, thanks: thanks, completed: completed, state: st, nudge: nudge, preset: preset };
+    return { root: root, show: show, setErr: setErr, thanks: thanks, completed: completed, state: st, nudge: nudge, preset: preset, setTeams: setTeams };
   }
 
   /* ---------- "Complete your gift" bar and "Maybe next time?" ---------- */
@@ -1547,7 +1562,8 @@
     var title = document.querySelector('h1.article-header__title, .article-header h1, #co_content_container h1');
     if (title && PAGE.h1From.test(title.textContent)) title.textContent = PAGE.h1;
     document.title = PAGE.docTitle + ' - ' + CFG.ORG;
-    window.CFDonate = { version: VERSION, ui: UI, aid: AID };
+    window.CFDonate = { version: VERSION, ui: UI, aid: AID, teams: function (list, pick) { try { UI.setTeams(list, pick); } catch (e) {} } };
+    if (window.CFCampaign && window.CFCampaign.teamsNow) { try { var tn = window.CFCampaign.teamsNow(); UI.setTeams(tn.list, tn.pick); } catch (e) {} }
     uncover();                                     /* the form is drawn: show the page */
     log('ready' + (DEMO ? ' (preview demo)' : ''));
     if (!DEMO) handleReturn();
