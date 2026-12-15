@@ -598,7 +598,7 @@
           '-webkit-mask:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,.75) 18%,#000 34%);mask:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,.75) 18%,#000 34%)}' +
         R + '.am-photo{object-position:var(--mp,50% 30%)}' +
         /* Dec 14, 2026, 11:39 PM (Rabbi Fuss): on phones the teens' menorah photo shows the whole picture, so the menorah and flames at the bottom stay in view */
-        R + '.am-photo.am-mfit{object-fit:contain;object-position:center bottom}' +
+        R + '.am-photo.am-mfit{object-fit:contain;object-position:center bottom;bottom:auto;height:calc(100% - 26px);-webkit-mask:linear-gradient(90deg,transparent 0,#000 11%,#000 89%,transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 11%,#000 89%,transparent 100%)}' +
         R + '.am-pnav{right:auto;left:50%;transform:translateX(-50%);bottom:4px;padding:1px 4px;background:rgba(4,42,52,.45)}' + R + '.am-pa{width:26px;height:24px;font-size:20px;line-height:22px}' + R + '.am-pd{width:16px;height:20px}' + R + '.am-pd::after{left:5px;top:7px;width:6px;height:6px}' +
         R + '.am-fade{display:block;position:absolute;z-index:2;left:0;right:0;bottom:0;height:72px;background:linear-gradient(180deg,rgba(10,87,105,0) 0%,rgba(10,87,105,.2) 45%,rgba(10,87,105,.65) 80%,' + C.teal + ' 100%)}' +
         /* like desktop's dark side behind the text, but from the top down */
