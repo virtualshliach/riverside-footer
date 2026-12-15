@@ -257,6 +257,23 @@
       R + '.am-fade{display:none}',
       R + '.am-note{background:' + C.tealD + ';color:rgba(255,255,255,.9);font-size:15px;line-height:1.45;text-align:center;padding:9px 14px}',
       R + '.am-note b{color:' + C.goldLL + '}',
+      /* Dec 14, 2026, 9:30 PM (Rabbi Fuss approved): 'Recent gifts' ticker under the campaign-dates band; switches on by itself at 15 donors */
+      R + '.am-tick{display:none;background:#fffdf9;border-bottom:1px solid #ece3d3}',
+      R + '.am-tick.on{display:block}',
+      R + '.am-tickw{max-width:1140px;margin:0 auto;display:flex;align-items:center;gap:14px;padding:0 0 0 16px;height:46px}',
+      R + '.am-tickl{flex:none;display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#8C6129;white-space:nowrap}',
+      R + '.am-tickl i{width:7px;height:7px;border-radius:50%;background:' + C.gold + ';display:inline-block;box-shadow:0 0 0 3px rgba(176,129,65,.18)}',
+      R + '.am-tickv{flex:1;min-width:0;overflow:hidden;position:relative;height:100%;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6px,#000 calc(100% - 28px),transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 6px,#000 calc(100% - 28px),transparent 100%)}',
+      R + '.am-tickt{display:flex;align-items:center;height:100%;width:max-content;animation:amtick var(--dur,60s) linear infinite}',
+      R + '.am-tick:hover .am-tickt,' + R + '.am-tick:focus-within .am-tickt{animation-play-state:paused}',
+      R + '.am-ticki{display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap;font-size:14px;color:#1d2a2f;padding:0 14px}',
+      R + '.am-ticki b{font-weight:600}',
+      R + '.am-ticki .a{color:' + C.teal + ';font-weight:700}',
+      R + '.am-ticki .s{color:#cdbfa6;padding-left:14px;font-weight:700}',
+      R + '.am-tickall{flex:none;font-size:12.5px;font-weight:600;color:' + C.teal + ';text-decoration:underline;text-underline-offset:3px;padding:0 16px 0 4px;white-space:nowrap;background:none;border:0;cursor:pointer;font-family:inherit}',
+      '@keyframes amtick{from{transform:translateX(0)}to{transform:translateX(-50%)}}',
+      '@media (max-width:600px){' + R + '.am-tickw{height:42px;gap:10px;padding-left:14px}' + R + '.am-tickl{font-size:10px;letter-spacing:.1em}' + R + '.am-ticki{font-size:13.5px}' + R + '.am-tickall{display:none}}',
+      '@media (prefers-reduced-motion:reduce){' + R + '.am-tickt{animation:none}}',
       /* Dec 14, 2026 (Rabbi Fuss): context line under the progress bar, with a "Why this goal?" toggle */
       R + '.am-ctx{background:' + C.cream + ';color:' + C.muted + ';text-align:center;padding:22px 16px 22px;border-bottom:1px solid ' + C.line + '}',
       R + '.am-ctx p{margin:0 auto;max-width:560px}',
@@ -736,6 +753,20 @@
     var note = el('div', 'am-note');
     add(note, document.createTextNode('Tuesday, December 15 at 10\u00a0AM to '), el('span', 'am-nw', 'Thursday, December 17 at 10\u00a0PM'));
 
+    /* Recent gifts ticker (Dec 14, 2026, Rabbi Fuss approved): hidden until 15 donors */
+    var tickS = el('div', 'am-tick'); tickS.id = 'amc26-tick';
+    tickS.setAttribute('role', 'region'); tickS.setAttribute('aria-label', 'Recent gifts');
+    var tickL = add(el('span', 'am-tickl'), el('i'), document.createTextNode('Recent gifts')); tickL.firstChild.setAttribute('aria-hidden', 'true');
+    UI.tickT = el('div', 'am-tickt');
+    var tickAll = el('button', 'am-tickall', 'See all donors'); tickAll.type = 'button';
+    tickAll.addEventListener('click', function () {
+      var d = document.querySelector('#amc26 .am-donors'); if (!d) return;
+      if (UI.showTab) UI.showTab('donors');
+      d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    add(tickS, add(el('div', 'am-tickw'), tickL, add(el('div', 'am-tickv'), UI.tickT), tickAll));
+    UI.tick = tickS;
+
     /* matchers */
     var mat = section('am-matchers', 'Our matchers', 'Every dollar you give is doubled');
     UI.mgrid = el('div', 'am-mgrid');
@@ -894,7 +925,7 @@
     UI.sticky = add(el('div', 'am-sticky'), add(el('div', 'am-wrap'), UI.sRaised, add(el('div', 'am-bar'), UI.sFill), UI.sTime, giveBtn('Donate')));
     UI.sticky.setAttribute('aria-hidden', 'true');
 
-    add(root, top, bn, stats, ctx, note, mat.s, why.s, tl.s, tiers.s, don.s, share, foot, UI.sticky); /* Dec 14, 2026, 8:33 PM: Donors | Teams tabs sit after the gift tiles, near the bottom */
+    add(root, top, bn, stats, ctx, note, tickS, mat.s, why.s, tl.s, tiers.s, don.s, share, foot, UI.sticky); /* Dec 14, 2026, 8:33 PM: Donors | Teams tabs sit after the gift tiles, near the bottom */
     startTimeline();
     startStories();
     host.insertBefore(root, host.firstChild);
@@ -1299,6 +1330,29 @@
     }, function () { b.textContent = ''; add(b, el('div', 'am-terr', 'We couldn’t reach the campaign. Please check your connection and reload the page.')); });
   }
 
+  /* Recent gifts ticker: on by itself once the donor count (test gifts already removed) reaches 15.
+     Names exactly as the donor list shows them (d.n, or 'A friend'); anonymous gifts come as 'Anonymous'. Newest first, up to 30. */
+  var TICKER_MIN = 15, TICKER_MAX = 30;
+  function paintTicker() {
+    var sec = UI.tick; if (!sec) return;
+    var list = (S.wall || []).slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); }).slice(0, TICKER_MAX);
+    if (!S.loaded || (Number(S.donors) || 0) < TICKER_MIN || !list.length) { sec.className = 'am-tick'; UI.tickKey = ''; return; }
+    var key = list.map(function (d) { return (d.n || '') + '|' + d.a + '|' + d.t; }).join(';');
+    sec.className = 'am-tick on';
+    if (key === UI.tickKey) return;   /* nothing new: keep the scroll going */
+    UI.tickKey = key;
+    var track = UI.tickT; track.textContent = '';
+    function item(d, dup) {
+      var n = el('span', 'am-ticki');
+      if (dup) n.setAttribute('aria-hidden', 'true');
+      var sep = el('span', 's', '\u00b7'); sep.setAttribute('aria-hidden', 'true');
+      return add(n, el('b', null, d.n || 'A friend'), el('span', 'a', money(d.a)), sep);
+    }
+    list.forEach(function (d) { track.appendChild(item(d, false)); });
+    list.forEach(function (d) { track.appendChild(item(d, true)); });
+    var half = track.scrollWidth / 2;
+    track.style.setProperty('--dur', Math.max(30, Math.round(half / 45)) + 's');
+  }
   function paintWall() {
     if (!S.loaded) { UI.dgrid.textContent = ''; UI.dEmpty.hidden = false; UI.dEmpty.textContent = 'Loading donors\u2026'; UI.more.hidden = true; return; }
     var q = String(UI.search.value || '').trim().toLowerCase();
@@ -1337,7 +1391,7 @@
     var hid = (s.wall || []).filter(function (d) { return /^yudell\s+re[iy][sz]$/i.test(String(d.n || '').trim()) && Number(d.a) === 24; });
     S.raised = Math.max(0, S.raised - hid.reduce(function (a, d) { return a + (Number(d.a) || 0); }, 0));
     S.teams = s.teams || [];
-    paintNums(); paintMatchers(); paintWall(); paintTeams(); UI.ph = ''; tick();
+    paintNums(); paintMatchers(); paintWall(); paintTeams(); paintTicker(); UI.ph = ''; tick();
     if (window.CFDonate && window.CFDonate.teams) try { window.CFDonate.teams(S.teams, undefined); } catch (e) {}
   }
   function load() {
