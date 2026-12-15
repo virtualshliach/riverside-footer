@@ -75,7 +75,7 @@
     /* "Why it matters" slider (Rabbi Fuss, Dec 14 2026): one story per area that is growing; numbers and words from his 2026 donor deck */
     STORIES: [
       { k: 'Always here. Being there.', t: 'Someone to talk to. Someone who shows up.', img: 'being-there.jpg', pos: 'center 30%', alt: 'Rabbi Fuss visiting a community member in the hospital',
-        n: '1,500+', nl: 'Hours of Being There in 2026',
+        n: '1,500', nl: 'Hours of Being There in 2026',
         q: '\u201c\u2026your visit my first day in the [hospital] was like that of a beautiful angel.\u201d', qc: 'Jennifer M.*  (*Name changed to protect privacy.)' },
       { k: 'Young families', t: 'From babies to bar mitzvahs', img: 'families.jpg', pos: '85% 25%', alt: 'A mom and dad from our community, each holding their baby',
         n: '18', nl: 'babies born into our community in the last two years',
@@ -258,7 +258,7 @@
       R + '.am-ctx{background:' + C.cream + ';color:' + C.muted + ';text-align:center;padding:22px 16px 22px;border-bottom:1px solid ' + C.line + '}',
       R + '.am-ctx p{margin:0 auto;max-width:560px}',
       R + '.am-ctxl{font-size:16px;font-weight:500;color:#33424A;line-height:1.45;letter-spacing:.01em}',
-      R + '.am-whyb{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:2px 4px;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:#9A6B2F;text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
+      R + '.am-whyb{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:2px 4px;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:#8C6129;text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
       R + '.am-whyb:hover{color:#7d5524}',
       R + '.am-whyb:focus-visible{outline:2px solid #9A6B2F;outline-offset:2px;border-radius:3px}',
       R + '.am-whyb .am-whyc{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}',
@@ -269,7 +269,7 @@
 
       /* sections */
       R + 'section{padding:72px 0}',
-      R + '.am-eyebrow{color:#9a6b2f;font-weight:900;letter-spacing:.2em;text-transform:uppercase;font-size:12px;text-align:center}',
+      R + '.am-eyebrow{color:#8C6129;font-weight:900;letter-spacing:.2em;text-transform:uppercase;font-size:12px;text-align:center}',
       R + 'h2{font-size:clamp(28px,3.6vw,40px);font-weight:900;color:' + C.teal + ';text-align:center;margin:8px 0 10px;letter-spacing:.01em;line-height:1.15;text-wrap:balance}',
       R + '.am-rule{width:60px;height:3px;background:' + C.gold + ';margin:12px auto 18px;border-radius:2px}',
       R + '.am-lead{text-align:center;color:' + C.muted + ';max-width:640px;margin:0 auto 34px}',
@@ -315,7 +315,7 @@
       R + '.am-lvl{margin:0 0 30px}',
       R + '.am-lvh{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 14px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:' + C.teal + '}',
       R + '.am-lvh i{flex:1;max-width:220px;height:1px;background:#e6d9c2}',
-      R + '.am-lvh em{font-style:normal;color:#9a6b2f}',
+      R + '.am-lvh em{font-style:normal;color:#8C6129}',
       R + '.am-lvc{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}',
       R + '.am-lvc .am-mcard{flex:0 1 270px}',
       R + '.am-lvc.big .am-mcard{flex-basis:340px;padding:26px 24px}',
@@ -347,6 +347,7 @@
       '@media (prefers-reduced-motion:reduce){' + R + '.am-skel{animation:none}}',
       R + '.am-amt small{display:block;font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:' + C.muted + '}',
       R + '.am-more{display:block;margin:20px auto 0;background:none;border:0;color:' + C.teal + ';font-weight:900;letter-spacing:.12em;font-size:12px;text-transform:uppercase}',
+      R + '.am-more[hidden]{display:none}',
       R + '.am-empty{text-align:center;color:' + C.muted + ';padding:10px 0 4px}',
 
       /* why it matters */
@@ -363,10 +364,10 @@
       R + '.am-slide.on{opacity:1;visibility:visible}',
       R + '.am-sph{background-size:cover;background-repeat:no-repeat}',
       R + '.am-stx{display:flex;flex-direction:column;justify-content:center;padding:34px 40px}',
-      R + '.am-sk{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#9a6b2f}',
+      R + '.am-sk{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#8C6129}',
       R + '.am-stx h4{margin:10px 0 14px;font-size:31px;line-height:1.2;color:' + C.tealD + '}',
       R + '.am-sn{font-size:17px;font-weight:700;color:' + C.teal + ';line-height:1.35}',
-      R + '.am-sn b{display:block;font-size:52px;line-height:1.05;margin-bottom:2px;font-weight:900;color:' + C.gold + ';margin-right:4px;vertical-align:-3px}',
+      R + '.am-sn b{display:block;font-size:52px;line-height:1.05;margin-bottom:2px;font-weight:900;color:#9a6b2f;margin-right:4px;vertical-align:-3px}',
       R + '.am-stx p{margin:14px 0 0;font-size:17px;line-height:1.5;color:' + C.muted + '}',
       R + '.am-stx blockquote{margin:16px 0 0;font-family:"Frank Ruhl Libre",Georgia,serif;font-style:italic;font-size:22px;line-height:1.45;color:' + C.tealD + '}',
       R + '.am-stx cite{display:block;margin-top:8px;font-family:Mulish,Arial,sans-serif;font-style:normal;font-size:12.5px;color:' + C.muted + '}',
@@ -481,7 +482,7 @@
       '#amc26-tm{position:fixed;inset:0;z-index:9999;background:rgba(4,30,37,.62);display:none;align-items:flex-start;justify-content:center;padding:28px 12px;overflow:auto;font-family:Mulish,Arial,sans-serif}',
       '#amc26-tm.on{display:flex}',
       '#amc26-tm .am-modal{background:#fff;border-radius:18px;width:100%;max-width:520px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:am-pop .25s ease}',
-      '#amc26-tm .am-mh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:' + C.tealDD + ';color:#fff;border-bottom:3px solid ' + C.gold + '}',
+      '#amc26-tm .am-mh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:' + C.tealDD + ';color:#fff;border-bottom:3px solid #9a6b2f}',
       '#amc26-tm .am-mbrand{display:flex;align-items:center;gap:14px;min-width:0}',
       '#amc26-tm .am-mbrand img{height:44px;width:auto;flex:none}',
       '#amc26-tm .am-mbrand small{display:block;font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:' + C.goldL + '}',
@@ -510,7 +511,7 @@
       '#amc26-ov.on{display:flex}',
       '#amc26-ov .am-modal{background:#fff;border-radius:18px;width:100%;max-width:640px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:am-pop .25s ease}',
       '@keyframes am-pop{from{transform:translateY(14px);opacity:0}}',
-      '#amc26-ov .am-mh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:' + C.tealDD + ';color:#fff;border-bottom:3px solid ' + C.gold + '}',
+      '#amc26-ov .am-mh{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;background:' + C.tealDD + ';color:#fff;border-bottom:3px solid #9a6b2f}',
       '#amc26-ov .am-mbrand{display:flex;align-items:center;gap:14px;min-width:0}',
       '#amc26-ov .am-mbrand img{height:44px;width:auto;flex:none}',
       '#amc26-ov .am-mbrand small{display:block;font-size:10px;font-weight:900;letter-spacing:.2em;text-transform:uppercase;color:' + C.goldL + '}',
@@ -573,6 +574,7 @@
       R + '.am-tiers .am-tier b{display:block;font-family:Mulish,Montserrat,Arial,sans-serif;font-size:30px;font-weight:900;line-height:1.1;color:#fff}',
       R + '.am-tiers .am-tier .am-p{display:block;font-size:15px;font-weight:800;line-height:1.3;color:' + C.goldLL + '}',
       R + '.am-tiers .am-tier small{display:block;font-size:13px;line-height:1.3;opacity:.85;color:#fff}',
+      R + '.am-tiers .am-tier.feat{border-color:' + C.goldL + ';background:rgba(226,184,102,.14);box-shadow:0 0 0 1px ' + C.goldL + ',0 0 22px rgba(226,184,102,.28)}',
       R + '.am-tiers .am-mtag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;background:' + C.goldLL + ';color:#063b48;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:20px;padding:3px 10px}',
       R + '.am-tiers .am-other{display:block;width:100%;max-width:760px;margin:16px auto 0;padding:13px 18px;border-radius:14px;border:1px dashed rgba(247,226,176,.6);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer;transition:border-color .2s,background .2s}',
       R + '.am-tiers .am-other:hover,' + R + '.am-tiers .am-other:focus-visible{border-color:' + C.goldL + ';background:rgba(255,255,255,.12)}',
@@ -728,6 +730,8 @@
     add(tms.w, el('p', 'am-tintro', 'Join a team, or start your own and invite family and friends. Every team gift is doubled too.'),
       UI.tempty, UI.tgrid, add(el('div', 'am-tfoot'), UI.tmore, startT));
     UI.tSec = tms.s;
+    tms.s.id = 'amc26-teams';
+    tms.s.style.scrollMarginTop = '20px';
 
     /* donors */
     var don = section('am-donors', 'Our community', null);
@@ -795,8 +799,8 @@
       var per = Math.round(t[0] / t[1] * 100) / 100;
       add(b, ic, add(el('span'), el('b', null, money(t[0])), el('span', 'am-p', 'Doubled to ' + money(t[0] * CFG.MATCH)),
         el('small', null, 'or ' + t[1] + ' × ' + (per % 1 ? '$' + per.toFixed(2) : money(per)))));
-      /* Dec 14, 2026: $180 was the most common 2025 matching campaign gift (9 of 121 households, CRM Matching 2025) */
-      if (t[0] === 180) b.appendChild(el('span', 'am-mtag', 'Most chosen'));
+      /* Dec 14, 2026, 7:45 PM (Rabbi Fuss): "Double Chai" tag on $360, which is also the featured tile */
+      if (t[0] === 360) { b.appendChild(el('span', 'am-mtag', 'Double Chai')); b.className += ' feat'; }
       b.addEventListener('click', function () {
         [].forEach.call(tg.querySelectorAll('.am-tier.sel'), function (x) { x.classList.remove('sel'); });
         b.classList.add('sel');
@@ -1221,6 +1225,10 @@
     S.matchers = s.matchers || null;
     /* Dec 14, 2026: Yudell Reis's $24 test gifts stay off the public donor wall and team donor lists (display only; the records stay in the Sheet) */
     S.wall = (s.wall || []).filter(function (d) { return !(/^yudell\s+re[iy][sz]$/i.test(String(d.n || '').trim()) && Number(d.a) === 24); });
+    /* Dec 14, 2026, 7:48 PM: the donor count still included the hidden test gifts, so it said 5 while 4 showed */
+    S.donors = Math.max(0, S.donors - ((s.wall || []).length - S.wall.length));
+    var hid = (s.wall || []).filter(function (d) { return /^yudell\s+re[iy][sz]$/i.test(String(d.n || '').trim()) && Number(d.a) === 24; });
+    S.raised = Math.max(0, S.raised - hid.reduce(function (a, d) { return a + (Number(d.a) || 0); }, 0));
     S.teams = s.teams || [];
     paintNums(); paintMatchers(); paintWall(); paintTeams(); UI.ph = ''; tick();
     if (window.CFDonate && window.CFDonate.teams) try { window.CFDonate.teams(S.teams, undefined); } catch (e) {}
@@ -1313,6 +1321,23 @@
     uncover();
     log('ready');
     /* a link to the gift form (#give, ?give, #amc26-give) or a return from a bank page opens the pop-up */
+    /* Dec 14, 2026, 7:54 PM: tonight's email links to #amc26-teams; scroll to the Teams section once it is drawn (no form opens) */
+    function teamsHash() {
+      if (location.hash !== '#amc26-teams') return;
+      var tries = 0;
+      (function go() {
+        var t = document.getElementById('amc26-teams');
+        if (t && t.offsetParent !== null) { try { t.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { t.scrollIntoView(); } return; }
+        if (++tries < 40) setTimeout(go, 250);
+      })();
+    }
+    setTimeout(teamsHash, 400);
+    /* photos and the numbers can still change the page height after the first scroll, so settle it again */
+    [1500, 3000, 5000, 8000].forEach(function (ms) { setTimeout(function () {
+      var t = document.getElementById('amc26-teams');
+      if (location.hash === '#amc26-teams' && t && Math.abs(t.getBoundingClientRect().top - 20) > 30) teamsHash();
+    }, ms); });
+    window.addEventListener('hashchange', teamsHash);
     if (/^#(amc26-)?give$/.test(window.location.hash) || /[?&]give(=|&|$)/.test(window.location.search) || /[?&]payment_intent=/.test(window.location.search)) {
       setTimeout(function () { openGive(); }, 300);
     }
