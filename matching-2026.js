@@ -799,7 +799,7 @@
     /* matchers */
     var namesOnly = !CFG.MATCHER_TIERS;
     /* Dec 15, 2026, 12:19 AM (Rabbi Fuss): compact matchers section, one small gold label instead of the heading and the line */
-    var mat = namesOnly ? section('am-matchers', 'Every gift doubled by our matchers', '') : section('am-matchers', 'Our matchers', 'Every dollar you give is doubled');
+    var mat = namesOnly ? section('am-matchers', 'Doubled by our matchers', '') : section('am-matchers', 'Our matchers', 'Every dollar you give is doubled');
     UI.mgrid = el('div', 'am-mgrid');
     add(mat.w, UI.mgrid, el('p', 'am-mnote', 'Our matchers give their full match up front. (Installment plans available.)'));
     if (!CFG.SHOW_MATCHERS) {
