@@ -44,7 +44,7 @@
     PHOTO_S: 5,
     /* the campaign's Apps Script web app (bound to the "Annual Matching Campaign 2026" Sheet) */
     API: 'https://script.google.com/macros/s/AKfycbx3Z5vbbWZe9Up8Mqhmb6VO43123zp5NSJ612cavhiTP1mqftf-0gAnmUvhUx-4njA/exec',
-    GOAL: 180000,   /* fallback only, used if the Campaign Office sends no goal (Dec 14, 2026: the goal is $180,000, set in the Campaign Office) */
+    GOAL: 150000,   /* fallback only, used if the Campaign Office sends no goal (Dec 15, 2026, 10:11 AM: Rabbi Fuss changed the goal to $150,000, set in the Campaign Office; a bonus round may follow) */
     START: '2026-12-15T10:00:00-08:00',
     END: '2026-12-17T22:00:00-08:00',
     MATCH: 2,
@@ -820,7 +820,7 @@
     var ctx = el('div', 'am-ctx');
     var whyB = el('button', 'am-whyb'); whyB.type = 'button'; add(whyB, el('span', null, 'Why this goal?'), el('span', 'am-whyc')); whyB.lastChild.setAttribute('aria-hidden', 'true');
     whyB.setAttribute('aria-expanded', 'false'); whyB.setAttribute('aria-controls', 'amc26-whyp');
-    var whyP = el('p', 'am-whyp', 'Our 2027 budget is $803,500. It keeps Jewish life in Riverside going all year: Shabbat and the holidays, our Chanukah Festival downtown, Chabad at UCR, the JUDA After-School Program and Camp Gan Israel, Community Care, and the Riverside Mikvah. These three days raise $180,000 of it, and every gift is doubled.');
+    var whyP = el('p', 'am-whyp', 'Our 2027 budget is $803,500. It keeps Jewish life in Riverside going all year: Shabbat and the holidays, our Chanukah Festival downtown, Chabad at UCR, the JUDA After-School Program and Camp Gan Israel, Community Care, and the Riverside Mikvah. These three days raise $150,000 of it, and every gift is doubled.');
     whyP.id = 'amc26-whyp'; whyP.hidden = true;
     whyB.addEventListener('click', function () {
       var open = whyB.getAttribute('aria-expanded') === 'true';
