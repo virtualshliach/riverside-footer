@@ -518,6 +518,10 @@
       '#amc26-tm .am-tok h4{margin:4px 0 8px;font-size:22px;color:' + C.tealDD + '}',
       '#amc26-tm .am-tok input{text-align:center;font-size:14px;margin:8px 0 12px}',
       '#amc26-tm .am-trow{display:flex;gap:10px}',
+      '#amc26-tm .am-tshare{display:block;width:100%;box-sizing:border-box;margin:8px 0 12px;padding:12px 14px;border:1px solid #d9e1e3;border-radius:12px;font:inherit;font-size:15px;line-height:1.45;color:#1f2d33;resize:vertical;text-align:left}',
+      '#amc26-tm .am-tshare-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}',
+      '#amc26-tm .am-tshareb{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #0a5769;border-radius:30px;background:#fff;color:#0a5769;font:800 14px/1 Mulish,Arial,sans-serif;text-decoration:none;cursor:pointer;padding:0 6px}',
+      '#amc26-tm .am-tshareb:hover{background:#e6f0f2}',
       '#amc26-tm .am-trow .am-btn{flex:1}',
       '#amc26-tm .am-btn.am-ghostb{background:#fff;color:' + C.teal + ';border:1.5px solid ' + C.teal + '}',
       '#amc26-tm .am-hp{position:absolute!important;left:-10000px!important;width:1px;height:1px;overflow:hidden}',
@@ -1111,12 +1115,19 @@
     openGive();
     if (window.CFDonate && window.CFDonate.teams) try { window.CFDonate.teams(S.teams || [], id); } catch (e) { log('team preset: ' + e); }
   }
+  /* Dec 14, 2026, 8:40 PM (Rabbi Fuss): the suggested team share message */
+  function teamShareText(t) {
+    return 'I started a team for Chabad Jewish Center of Riverside’s Annual Matching Campaign, because it means so much to me. Every gift is doubled through Thursday at 10 PM. Will you join me? ' + teamUrl(t.id);
+  }
+  function copyText(text, done, fail) {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, function () { window.prompt('Copy this message:', text); if (fail) fail(); });
+    else window.prompt('Copy this message:', text);
+  }
   function shareTeam(t, msgEl) {
-    var url = teamUrl(t.id), text = 'Join ' + t.name + ' in the Chabad Jewish Center of Riverside Annual Matching Campaign. Every gift is doubled!';
+    var url = teamUrl(t.id), text = teamShareText(t);
     function done() { msgEl.textContent = 'Link copied. Paste it in a text or email.'; setTimeout(function () { msgEl.textContent = ''; }, 3500); }
-    if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { navigator.share({ title: t.name, text: text, url: url }).catch(function () {}); return; }
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); });
-    else window.prompt('Copy this link:', url);
+    if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { navigator.share({ title: t.name, text: text }).catch(function () {}); return; }
+    copyText(text, done);
   }
   /* a Google Drive share link (".../file/d/<id>/view" or "open?id=<id>") shows as an image through lh3 */
   function photoUrl(u) { u = String(u || ''); var m = /drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?(?:export=\w+&)?id=)([\w-]{20,})/.exec(u); return m ? 'https://lh3.googleusercontent.com/d/' + m[1] + '=s300' : u; }
@@ -1213,15 +1224,24 @@
         if (!(S.teams || []).some(function (x) { return x.id === team.id; })) { S.teams = (S.teams || []).concat([team]); }
         S.teamPick = team.id; UI.tAll = true; paintTeams();
         b.textContent = '';
-        var link = document.createElement('input'); link.type = 'text'; link.readOnly = true; link.value = teamUrl(team.id);
-        var cp2 = el('button', 'am-btn am-ghostb', 'Copy link'); cp2.type = 'button';
+        var ta = document.createElement('textarea'); ta.className = 'am-tshare'; ta.rows = 7; ta.value = teamShareText(team);
+        ta.setAttribute('aria-label', 'Your share message');
+        var enc = encodeURIComponent;
+        function shareBtn(label, href) { var a = el('a', 'am-tshareb', label); a.href = href(); a.target = '_blank'; a.rel = 'noopener';
+          a.addEventListener('click', function () { a.href = href(); });
+          a.addEventListener('pointerdown', function () { a.href = href(); }); return a; }
+        var wa = shareBtn('WhatsApp', function () { return 'https://wa.me/?text=' + enc(ta.value); });
+        var sms = shareBtn('Text', function () { return 'sms:?&body=' + enc(ta.value); }); sms.removeAttribute('target');
+        var eml = shareBtn('Email', function () { return 'mailto:?subject=' + enc(team.name + ': Annual Matching Campaign') + '&body=' + enc(ta.value); }); eml.removeAttribute('target');
+        var cp2 = el('button', 'am-tshareb', 'Copy'); cp2.type = 'button';
         var give2 = el('button', 'am-btn', 'Make the first gift'); give2.type = 'button';
         var note = el('div', 'am-terr', '');
-        cp2.addEventListener('click', function () { shareTeam(team, note); link.select(); });
+        cp2.addEventListener('click', function () { copyText(ta.value, function () { note.textContent = 'Message copied. Paste it anywhere.'; setTimeout(function () { note.textContent = ''; }, 3500); }); });
         give2.addEventListener('click', function () { UI.tmClose(); giveTeam(team.id); });
         add(b, add(el('div', 'am-tok'), el('div', 'am-ok-ico', '\u2713'), el('h4', null, team.name + ' is live!'),
-          el('p', null, 'Share this link with family and friends. Every gift made with it counts toward your team.'), link,
-          add(el('div', 'am-trow'), cp2, give2), note));
+          el('p', null, 'Share this message with family and friends. Every gift made with your link counts toward your team.'), ta,
+          add(el('div', 'am-tshare-row'), wa, sms, eml, cp2), note,
+          add(el('div', 'am-trow'), give2)));
         load();
       }, function () { go.disabled = false; go.textContent = 'Create my team'; err.textContent = 'We couldn\u2019t reach the campaign. Please check your connection and try again.'; });
     });
