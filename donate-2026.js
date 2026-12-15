@@ -364,6 +364,10 @@
       R + '.dn-ok{width:64px;height:64px;border-radius:50%;background:' + TEAL + ';color:#fff;font-size:32px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}',
       R + '.dn-ok.wait{background:' + GOLD + ';color:' + DEEP + '}',
       R + '.dn-foot{text-align:center;font-size:13.6px;color:#6b7f86;margin-top:16px}',
+      R + '.dn-fq{display:block;margin-top:6px}',
+      R + '.dn-chips .dn-chipm:after{content:attr(data-dbl);display:block;margin-top:3px;font-size:12.5px;font-weight:700;color:#8C6129;letter-spacing:.01em}',
+      R + '.dn-chip.on.dn-chipm:after{color:#7a5423}',
+      '@media (max-width:420px){' + R + '.dn-chips .dn-chipm:after{font-size:11.5px;white-space:nowrap}}',
       R + '.dn-foot a{color:#0A5769;font-weight:700}',
       /* preview-only stand-in for Stripe's box */
       R + '.dn-demo{border:1.5px dashed #b9cbd1;border-radius:12px;padding:14px}',
@@ -725,6 +729,8 @@
     }
     (PAGE.amounts || CFG.AMOUNTS).forEach(function (a) {
       var b = el('button', 'dn-chip', money(a)); b.type = 'button';
+      /* Dec 15, 2026, 12:42 AM (Rabbi Fuss): in the campaign gift pop-up, a small line under each amount shows what it becomes when matched */
+      if (CAMPAIGN) { b.className += ' dn-chipm'; b.setAttribute('data-dbl', 'becomes ' + money(a * 2)); }
       b.addEventListener('click', function () { pickAmt(a, b); });
       chips.appendChild(b);
     });
@@ -1007,7 +1013,14 @@
     add(card, hd, steps, body, ft);
     var foot = el('p', 'dn-foot');
     var tel = el('a', null, CAMPAIGN ? '(951) 222-2005' : CFG.PHONE); tel.href = 'tel:' + CFG.PHONE.replace(/\D/g, '');
-    add(foot, document.createTextNode((CAMPAIGN ? 'Chabad Jewish Center of Riverside' : CFG.ORG) + ' is a 501(c)(3) nonprofit. Your gift is tax-deductible. Questions? Call '), tel, document.createTextNode('.'));
+    if (CAMPAIGN) {
+      /* Dec 15, 2026, 12:42 AM (Rabbi Fuss): "Questions?" on its own centered line, with the phone and info@jewishriverside.com */
+      var mail = el('a', null, 'info@jewishriverside.com'); mail.href = 'mailto:info@jewishriverside.com';
+      add(foot, document.createTextNode('Chabad Jewish Center of Riverside is a 501(c)(3) nonprofit. Your gift is tax-deductible.'),
+        add(el('span', 'dn-fq'), document.createTextNode('Questions? Call '), tel, document.createTextNode(' or email '), mail));
+    } else {
+      add(foot, document.createTextNode(CFG.ORG + ' is a 501(c)(3) nonprofit. Your gift is tax-deductible. Questions? Call '), tel, document.createTextNode('.'));
+    }
     add(root, card, foot);
     host.parentNode.insertBefore(root, host);
 
