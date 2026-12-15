@@ -520,6 +520,7 @@
       '#amc26-tm .am-trow{display:flex;gap:10px}',
       '#amc26-tm .am-tshare{display:block;width:100%;box-sizing:border-box;margin:8px 0 12px;padding:12px 14px;border:1px solid #d9e1e3;border-radius:12px;font:inherit;font-size:15px;line-height:1.45;color:#1f2d33;resize:vertical;text-align:left}',
       '#amc26-tm .am-tshare-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:10px}',
+      '@media (max-width:480px){#amc26-tm .am-tshare-row{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}',
       '#amc26-tm .am-tshareb{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #0a5769;border-radius:30px;background:#fff;color:#0a5769;font:800 14px/1 Mulish,Arial,sans-serif;text-decoration:none;cursor:pointer;padding:0 6px}',
       '#amc26-tm .am-tshareb:hover{background:#e6f0f2}',
       '#amc26-tm .am-trow .am-btn{flex:1}',
@@ -1108,7 +1109,8 @@
     });
   }
   /* ---------- teams ---------- */
-  function teamUrl(id) { return location.protocol + '//' + location.host + location.pathname.replace(/\/payment_intent\/.*$/i, '') + '#team=' + id; }
+  /* Dec 14, 2026, 8:58 PM: short team link; jewishriverside.com/matching redirects to the campaign page and keeps #team=<id> */
+  function teamUrl(id) { return 'https://www.jewishriverside.com/matching#team=' + id; }
   function hashTeamEarly() { return /(?:^|[#&])team=/i.test(location.hash || ''); }
   function hashTeam() { var m = /(?:^|[#&])team=([a-z0-9-]{1,40})/i.exec(location.hash || ''); return m ? m[1].toLowerCase() : ''; }
   function giveTeam(id) {
@@ -1226,6 +1228,7 @@
         b.textContent = '';
         var ta = document.createElement('textarea'); ta.className = 'am-tshare'; ta.rows = 7; ta.value = teamShareText(team);
         ta.setAttribute('aria-label', 'Your share message');
+        setTimeout(function () { try { ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + ta.offsetHeight - ta.clientHeight) + 'px'; } catch (e) {} }, 30);
         var enc = encodeURIComponent;
         function shareBtn(label, href) { var a = el('a', 'am-tshareb', label); a.href = href(); a.target = '_blank'; a.rel = 'noopener';
           a.addEventListener('click', function () { a.href = href(); });
