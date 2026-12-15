@@ -224,7 +224,13 @@
       '@media (max-width:480px){#dn26 .dn-seg3 .dn-wide{display:none}#dn26 .dn-seg3 button{padding-left:6px;padding-right:6px}}' +
       '#dn26 .dn-splitrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:10px 0 4px;font-size:14px;color:#4a5d64}' +
       '#dn26 .dn-splitrow .dn-chip{min-width:52px;padding:8px 12px}' +
-      '#dn26 .dn-wallbox{margin-top:16px}#dn26 .dn-doubled{font-weight:700;color:#9a6b2f}';
+      '#dn26 .dn-wallbox{margin-top:16px}#dn26 .dn-doubled{font-weight:700;color:#9a6b2f}' +
+      /* Dec 14, 2026: campaign branding in the gift pop-up: Mulish headings, gold #9A6B2F buttons with white text */
+      '#dn26,#dn26 .dn-foot{font-family:Mulish,Montserrat,"Helvetica Neue",Arial,sans-serif}' +
+      '#dn26 h3,#dn26 .dn-hd h2{font-family:Mulish,Montserrat,Arial,sans-serif;font-weight:900}' +
+      '#dn26 .dn-gold{background:#9a6b2f;color:#fff;box-shadow:0 8px 24px rgba(154,107,47,.3)}' +
+      '#dn26 .dn-gold:hover{background:#835a27}' +
+      '#dn26 .dn-foot a{white-space:nowrap}';
   }
   function css() {
     if (document.getElementById('dn26-css')) return;
@@ -1000,8 +1006,8 @@
 
     add(card, hd, steps, body, ft);
     var foot = el('p', 'dn-foot');
-    var tel = el('a', null, CFG.PHONE); tel.href = 'tel:' + CFG.PHONE.replace(/\D/g, '');
-    add(foot, document.createTextNode(CFG.ORG + ' is a 501(c)(3) nonprofit. Your gift is tax-deductible. Questions? Call '), tel, document.createTextNode('.'));
+    var tel = el('a', null, CAMPAIGN ? '(951) 222-2005' : CFG.PHONE); tel.href = 'tel:' + CFG.PHONE.replace(/\D/g, '');
+    add(foot, document.createTextNode((CAMPAIGN ? 'Chabad Jewish Center of Riverside' : CFG.ORG) + ' is a 501(c)(3) nonprofit. Your gift is tax-deductible. Questions? Call '), tel, document.createTextNode('.'));
     add(root, card, foot);
     host.parentNode.insertBefore(root, host);
 
@@ -1252,8 +1258,14 @@
         el('p', null, bank
           ? 'Your bank payment is processing. A confirmation has been emailed to you.'
           : 'A confirmation has been emailed to you.'));
-      if (CAMPAIGN) p4.appendChild(el('p', 'dn-doubled', 'Thanks to our matchers, your gift is doubled: it counts as ' +
-        money(Math.round((g.split ? g.pledge : g.monthly ? g.amount * 12 : g.amount) * 200) / 100) + ' toward the\u00a0campaign.'));
+      if (CAMPAIGN) {
+        /* a monthly gift counts 12 months toward the campaign (Campaign Settings), then it is doubled */
+        var base = g.split ? (g.pledge || g.amount * g.split) : g.monthly ? g.amount * 12 : g.amount;
+        var dbl = money(Math.round(base * 200) / 100);
+        p4.appendChild(el('p', 'dn-doubled', 'Thanks to our matchers, your gift is doubled: ' +
+          (g.monthly ? 'your ' + money(g.amount) + ' a month counts as ' + dbl + ' toward the campaign over 12\u00a0months.'
+            : 'your ' + money(base) + ' counts as ' + dbl + ' toward the\u00a0campaign.')));
+      }
       if (g.fee > 0) p4.appendChild(el('p', null, 'Thank you for also covering the ' + money(g.fee) + ' processing fee' + (g.monthly ? ' each month.' : '.')));
       if (g.tr && g.tr.email) {
         var who = g.tr.name || g.tr.email;

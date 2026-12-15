@@ -74,11 +74,11 @@
     TL_STEP_S: 2.6,
     /* "Why it matters" slider (Rabbi Fuss, Dec 14 2026): one story per area that is growing; numbers and words from his 2026 donor deck */
     STORIES: [
-      { k: 'Always here. Being there.', t: 'Someone to talk to. Someone who shows up.', img: 'being-there.jpg', pos: 'center 30%', alt: 'Rabbi Fuss and his son visiting a community member in the hospital',
+      { k: 'Always here. Being there.', t: 'Someone to talk to. Someone who shows up.', img: 'being-there.jpg', pos: 'center 30%', alt: 'Rabbi Fuss visiting a community member in the hospital',
         n: '1,500+', nl: 'Hours of Being There in 2026',
         q: '\u201c\u2026your visit my first day in the [hospital] was like that of a beautiful angel.\u201d', qc: 'Jennifer M.*  (*Name changed to protect privacy.)' },
       { k: 'Young families', t: 'From babies to bar mitzvahs', img: 'families.jpg', pos: '85% 25%', alt: 'A mom and dad from our community, each holding their baby',
-        n: '18', nl: 'new babies in our community families in the last two years',
+        n: '18', nl: 'babies born into our community in the last two years',
         p: 'Mommies & Munchkins for the little ones, and three bar mitzvahs in the past few months.' },
       { k: 'Kids & teens', t: 'Where Jewish kids grow up together', img: 'kids.jpg', pos: 'center 40%', alt: 'Camp Gan Israel campers and counselors on a summer trip',
         p: 'The JUDA After-School Program, our biggest Camp Gan Israel summer ever, and a Youth Lounge of their own.' },
@@ -86,14 +86,14 @@
         n: '2,054+', nl: 'student engagements in 2026',
         p: 'Full time on campus since August 2023, with Shabbat dinners, holidays and friendship for 100+ Jewish students.' },
       { k: 'Shabbat & holidays', t: 'Every week, not just holidays', img: 'holidays.jpg', pos: 'center 35%', alt: 'Two women of our community lighting the menorah together',
-        n: '+32%', nl: 'more people at our holidays than last year',
+        n: '32%', nl: 'more people at our holidays than last year',
         p: 'Warm Shabbat services every week, Torah classes, and holidays that keep growing.' },
       { k: 'Our Chanukah Festival', t: 'Downtown Riverside lights up', img: 'festival.jpg', pos: 'center 40%', alt: 'The 22nd Chanukah Festival at the Historic Courthouse in Downtown Riverside',
-        n: '2,500+', nl: 'joined our 22nd Festival',
+        n: 'Thousands', nl: 'joined our 22nd Festival',
         p: 'Music, latkes, kids\u2019 crafts and the whole city celebrating together at the Historic Courthouse.' },
       { k: 'Room to grow', t: 'One campus on University Drive', img: 'campus.jpg', pos: 'center 50%', alt: 'Aerial view of the three lots on University Drive that make up our campus',
         n: '13,415', nl: 'sq ft of building space across 2.7 acres',
-        p: 'Expanding into our next-door building to welcome more young families, kids, teens, and college students.' }
+        p: 'Room to welcome more young families, kids, teens, and college students.' }
     ],
     STORY_S: 7,
     REFRESH_S: 12,   /* Dec 14, 2026: new gifts show within about 10-20 seconds (the campaign script syncs every 10 s) */
@@ -154,6 +154,7 @@
     return d + (d === 1 ? ' day ago' : ' days ago');
   }
 
+  var liftChatNow = function () {};
   var S = { goal: CFG.GOAL, raised: null, donors: null, start: CFG.START, end: CFG.END, match: CFG.MATCH, matchers: null, wall: [] };
 
   /* ---------- styles (the mockup's palette and type) ---------- */
@@ -219,7 +220,7 @@
       R + '.am-tx{position:relative;z-index:3;max-width:640px;color:#fff}',
       R + '.am-tags{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:14px}',
       R + '.am-tag{display:inline-block;background:' + C.goldL + ';color:' + C.tealDD + ';font-weight:900;font-size:12px;letter-spacing:.16em;text-transform:uppercase;padding:7px 15px;border-radius:999px;margin:0;vertical-align:middle;white-space:nowrap}',
-      R + '.am-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.55);border-radius:30px;padding:5px 12px;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:rgba(255,255,255,.08);margin:0;vertical-align:middle;white-space:nowrap}',
+      R + '.am-pill{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.55);border-radius:30px;padding:5px 12px;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;background:rgba(255,255,255,.08);margin:0;vertical-align:middle;white-space:nowrap}',
       R + '.am-pill i{width:8px;height:8px;border-radius:50%;background:#58e08a;box-shadow:0 0 0 0 rgba(88,224,138,.7);animation:am-pulse 1.8s infinite}',
       '@keyframes am-pulse{70%{box-shadow:0 0 0 9px rgba(88,224,138,0)}100%{box-shadow:0 0 0 0 rgba(88,224,138,0)}}',
       R + '.am-bn h1{font-weight:900;font-size:50px;line-height:1.05;letter-spacing:-.005em;color:#fff}',
@@ -230,7 +231,7 @@
       R + '.am-count{display:flex;gap:8px}',
       R + '.am-count div{background:rgba(4,42,52,.45);border:1px solid rgba(255,255,255,.22);border-radius:9px;padding:6px 0;width:58px;text-align:center}',
       R + '.am-count b{display:block;font-size:21px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}',
-      R + '.am-count small{font-size:8px;letter-spacing:.15em;text-transform:uppercase;opacity:.8}',
+      R + '.am-count small{font-size:11px;letter-spacing:.15em;text-transform:uppercase;opacity:.8}',
 
       /* stats bar */
       R + '.am-stats{background:' + C.teal + ';color:#fff}',
@@ -246,8 +247,8 @@
       R + '.am-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:40px;padding:15px 30px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;font-size:14px;text-decoration:none;transition:transform .15s,box-shadow .15s}',
       R + '.am-btn:hover{transform:translateY(-1px)}',
       R + '.am-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}',
-      R + '.am-gold{background:' + C.gold + ';color:#fff;box-shadow:0 8px 20px rgba(176,129,65,.35)}',
-      R + '.am-gold:hover{background:#9f733a}',
+      R + '.am-gold{background:#9a6b2f;color:#fff;box-shadow:0 8px 20px rgba(154,107,47,.35)}',
+      R + '.am-gold:hover{background:#835a27}',
       R + '.am-mcd{display:none}',
       R + '.am-nw{white-space:nowrap}',
       R + '.am-fade{display:none}',
@@ -265,7 +266,7 @@
 
       /* sections */
       R + 'section{padding:72px 0}',
-      R + '.am-eyebrow{color:' + C.gold + ';font-weight:900;letter-spacing:.2em;text-transform:uppercase;font-size:12px;text-align:center}',
+      R + '.am-eyebrow{color:#9a6b2f;font-weight:900;letter-spacing:.2em;text-transform:uppercase;font-size:12px;text-align:center}',
       R + 'h2{font-size:clamp(28px,3.6vw,40px);font-weight:900;color:' + C.teal + ';text-align:center;margin:8px 0 10px;letter-spacing:.01em;line-height:1.15;text-wrap:balance}',
       R + '.am-rule{width:60px;height:3px;background:' + C.gold + ';margin:12px auto 18px;border-radius:2px}',
       R + '.am-lead{text-align:center;color:' + C.muted + ';max-width:640px;margin:0 auto 34px}',
@@ -311,7 +312,7 @@
       R + '.am-lvl{margin:0 0 30px}',
       R + '.am-lvh{display:flex;align-items:center;justify-content:center;gap:14px;margin:0 0 14px;font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:' + C.teal + '}',
       R + '.am-lvh i{flex:1;max-width:220px;height:1px;background:#e6d9c2}',
-      R + '.am-lvh em{font-style:normal;color:' + C.gold + '}',
+      R + '.am-lvh em{font-style:normal;color:#9a6b2f}',
       R + '.am-lvc{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}',
       R + '.am-lvc .am-mcard{flex:0 1 270px}',
       R + '.am-lvc.big .am-mcard{flex-basis:340px;padding:26px 24px}',
@@ -359,7 +360,7 @@
       R + '.am-slide.on{opacity:1;visibility:visible}',
       R + '.am-sph{background-size:cover;background-repeat:no-repeat}',
       R + '.am-stx{display:flex;flex-direction:column;justify-content:center;padding:34px 40px}',
-      R + '.am-sk{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:' + C.gold + '}',
+      R + '.am-sk{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#9a6b2f}',
       R + '.am-stx h4{margin:10px 0 14px;font-size:31px;line-height:1.2;color:' + C.tealD + '}',
       R + '.am-sn{font-size:17px;font-weight:700;color:' + C.teal + ';line-height:1.35}',
       R + '.am-sn b{display:block;font-size:52px;line-height:1.05;margin-bottom:2px;font-weight:900;color:' + C.gold + ';margin-right:4px;vertical-align:-3px}',
@@ -681,7 +682,7 @@
     var ctx = el('div', 'am-ctx');
     var whyB = el('button', 'am-whyb', 'Why this goal?'); whyB.type = 'button';
     whyB.setAttribute('aria-expanded', 'false'); whyB.setAttribute('aria-controls', 'amc26-whyp');
-    var whyP = el('p', 'am-whyp', 'Every year, Jewish life in Riverside runs on a $772,000 budget: Shabbat and holidays, the Riverside Mikvah, Chabad at UCR, JUDA After-School Program, Community Care, and so much more. These three days fund $180,000 of it, and every gift is doubled.');
+    var whyP = el('p', 'am-whyp', 'Our 2027 budget is $772,000. It keeps Jewish life in Riverside going all year: Shabbat and the holidays, our Chanukah Festival downtown, Chabad at UCR, the JUDA After-School Program and Camp Gan Israel, Community Care, and the Riverside Mikvah. Grants and our year-round partners carry more than half. These three days raise $180,000 of it, and every gift is doubled.');
     whyP.id = 'amc26-whyp'; whyP.hidden = true;
     whyB.addEventListener('click', function () {
       var open = whyB.getAttribute('aria-expanded') === 'true';
@@ -689,7 +690,7 @@
     });
     add(ctx, el('p', 'am-ctxl', 'Part of our $772,000 annual budget for Jewish life in Riverside'), whyB, whyP);
     var note = el('div', 'am-note');
-    add(note, document.createTextNode('Tuesday, December 15 at 10\u00a0AM \u2192 '), el('span', 'am-nw', 'Thursday, December 17 at 10\u00a0PM'));
+    add(note, document.createTextNode('Tuesday, December 15 at 10\u00a0AM to '), el('span', 'am-nw', 'Thursday, December 17 at 10\u00a0PM'));
 
     /* matchers */
     var mat = section('am-matchers', 'Our matchers', 'Every dollar you give is doubled');
@@ -782,7 +783,7 @@
     /* share */
     var share = el('div', 'am-share');
     var url = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/' + AID + '/jewish/2026-Annual-Matching-Campaign.htm';
-    var msg = 'Every gift to the Chabad of Riverside Annual Matching Campaign is doubled. One light becomes two! ';
+    var msg = 'Every gift to the Chabad Jewish Center of Riverside Annual Matching Campaign is doubled. One light becomes two! ';
     var row = el('div', 'am-row');
     function shareA(text, h) { var a = el('a', null, text); a.href = h; a.target = '_blank'; a.rel = 'noopener'; return a; }
     var enc = encodeURIComponent;
@@ -1014,7 +1015,7 @@
       named.forEach(function (m) { var g = lvls.filter(function (x) { return x.lv[0] === m.lv[0]; })[0]; if (!g) lvls.push(g = { lv: m.lv, names: [] }); g.names.push(m.n); });
       lvls.sort(function (a, b) { return b.lv[1] - a.lv[1]; });
       lvls.forEach(function (g) {
-        var h = add(el('div', 'am-lvh'), el('i'), document.createTextNode(g.lv[0] + ' '), el('em', null, money(g.lv[1]) + (g.lv[2] ? '+' : '') + ' match'), el('i'));
+        var h = add(el('div', 'am-lvh'), el('i'), document.createTextNode(g.lv[0] + ' '), el('em', null, money(g.lv[1]) + ' match'), el('i'));
         var box;
         if (g.lv[1] >= 18000) { box = el('div', 'am-lvc' + (g.lv[1] >= 25000 ? ' big' : '')); g.names.forEach(function (n, i) { box.appendChild(card(n, g.lv[0], i % 2)); }); }
         else { box = el('div', 'am-chips'); g.names.forEach(function (n) { box.appendChild(el('span', 'am-chip', n)); }); }
@@ -1025,7 +1026,7 @@
     /* no names yet (Rabbi Fuss: set up by level, empty for now) */
     CFG.LEVELS.slice().reverse().forEach(function (l, i) {
       var c = add(el('div', 'am-mcard'), el('div', 'am-av' + (i % 2 ? ' g' : ''), l[0].charAt(0)),
-        add(el('div'), el('b', null, l[0] + ' \u00b7 ' + money(l[1]) + (l[2] ? '+' : '')), el('span', null, 'Names coming soon')));
+        add(el('div'), el('b', null, l[0] + ' \u00b7 ' + money(l[1])), el('span', null, 'Names coming soon')));
       UI.mgrid.appendChild(c);
     });
   }
@@ -1037,7 +1038,7 @@
     if (window.CFDonate && window.CFDonate.teams) try { window.CFDonate.teams(S.teams || [], id); } catch (e) { log('team preset: ' + e); }
   }
   function shareTeam(t, msgEl) {
-    var url = teamUrl(t.id), text = 'Join ' + t.name + ' in the Chabad of Riverside Annual Matching Campaign. Every gift is doubled!';
+    var url = teamUrl(t.id), text = 'Join ' + t.name + ' in the Chabad Jewish Center of Riverside Annual Matching Campaign. Every gift is doubled!';
     function done() { msgEl.textContent = 'Link copied. Paste it in a text or email.'; setTimeout(function () { msgEl.textContent = ''; }, 3500); }
     if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent)) { navigator.share({ title: t.name, text: text, url: url }).catch(function () {}); return; }
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); });
@@ -1185,7 +1186,8 @@
     S.raised = Number(s.raised) || 0;
     S.donors = Number(s.donors) || 0;
     S.matchers = s.matchers || null;
-    S.wall = s.wall || [];
+    /* Dec 14, 2026: Yudell Reis's $24 test gifts stay off the public donor wall and team donor lists (display only; the records stay in the Sheet) */
+    S.wall = (s.wall || []).filter(function (d) { return !(/^yudell\s+re[iy][sz]$/i.test(String(d.n || '').trim()) && Number(d.a) === 24); });
     S.teams = s.teams || [];
     paintNums(); paintMatchers(); paintWall(); paintTeams(); UI.ph = ''; tick();
     if (window.CFDonate && window.CFDonate.teams) try { window.CFDonate.teams(S.teams, undefined); } catch (e) {}
@@ -1243,6 +1245,20 @@
     css();
     try { UI.root = build(host); } catch (e) { uncover(); throw e; }
     document.body.className += ' amc26-on';
+    /* Dec 14, 2026: the "Message us" chat button (GetButton, inline bottom:14px !important) sat on top of the sticky
+       Donate bar; lift it above the bar on this page only. The widget can load late, so keep watching for it. */
+    (function liftChat() {
+      function lift() {
+        var on = !!(UI.sticky && /(^| )on( |$)/.test(UI.sticky.className));
+        [].forEach.call(document.querySelectorAll('[id^="gb-widget"]'), function (w) {
+          if (on) { if (w.style.getPropertyValue('bottom') !== '86px') w.style.setProperty('bottom', '86px', 'important'); }
+          else if (w.style.getPropertyValue('bottom') === '86px') w.style.setProperty('bottom', '14px', 'important');
+        });
+      }
+      liftChatNow = lift;
+      lift();
+      try { new MutationObserver(lift).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] }); } catch (e) {}
+    })();
     document.title = 'Annual Matching Campaign - ' + CFG.ORG;
     S.teamPick = hashTeam();
     window.addEventListener('hashchange', function () { var h = hashTeam(); if (h) { S.teamPick = h; UI.tScrolled = false; paintTeams(); } });
@@ -1257,6 +1273,7 @@
       var r = UI.stats.getBoundingClientRect(), on = r.bottom < 0 && UI.ov.className !== 'on';
       UI.sticky.className = 'am-sticky' + (on ? ' on' : '');
       UI.sticky.setAttribute('aria-hidden', on ? 'false' : 'true');
+      liftChatNow();
     }
     window.addEventListener('scroll', sticky, { passive: true });
     sticky();
