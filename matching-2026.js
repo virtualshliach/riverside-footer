@@ -44,7 +44,7 @@
     PHOTO_S: 5,
     /* the campaign's Apps Script web app (bound to the "Annual Matching Campaign 2026" Sheet) */
     API: 'https://script.google.com/macros/s/AKfycbx3Z5vbbWZe9Up8Mqhmb6VO43123zp5NSJ612cavhiTP1mqftf-0gAnmUvhUx-4njA/exec',
-    GOAL: 772000,
+    GOAL: 180000,   /* fallback only, used if the Campaign Office sends no goal (Dec 14, 2026: the goal is $180,000, set in the Campaign Office) */
     START: '2026-12-15T10:00:00-08:00',
     END: '2026-12-17T22:00:00-08:00',
     MATCH: 2,
@@ -253,6 +253,15 @@
       R + '.am-fade{display:none}',
       R + '.am-note{background:' + C.tealD + ';color:#bcd7dd;font-size:12px;text-align:center;padding:8px 14px}',
       R + '.am-note b{color:' + C.goldLL + '}',
+      /* Dec 14, 2026 (Rabbi Fuss): context line under the progress bar, with a "Why this goal?" toggle */
+      R + '.am-ctx{background:' + C.cream + ';color:' + C.muted + ';text-align:center;padding:12px 16px 13px;border-bottom:1px solid ' + C.line + '}',
+      R + '.am-ctx p{margin:0 auto;max-width:560px}',
+      R + '.am-ctxl{font-size:13px;line-height:1.45;letter-spacing:.01em}',
+      R + '.am-whyb{display:inline-block;margin-top:3px;padding:2px 4px;border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:#9A6B2F;text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
+      R + '.am-whyb:hover{color:#7d5524}',
+      R + '.am-whyb:focus-visible{outline:2px solid #9A6B2F;outline-offset:2px;border-radius:3px}',
+      R + '.am-whyp{margin-top:8px!important;font-size:13.5px;line-height:1.6;color:' + C.muted + ';text-align:center}',
+      R + '.am-whyp[hidden]{display:none}',
 
       /* sections */
       R + 'section{padding:72px 0}',
@@ -481,7 +490,7 @@
         R + '.am-donw .am-btn{padding:14px 20px}' +
         R + '.am-mcd{display:flex;grid-column:1/-1;justify-content:center;align-items:baseline;gap:8px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.92}' +
         R + '.am-mcd b{font-size:15px;letter-spacing:.04em;font-variant-numeric:tabular-nums;text-transform:none}}',
-      '@media (max-width:600px){' + R + '.am-slides{min-height:600px}' + R + '.am-slide{grid-template-rows:240px auto}' + R + '.am-stx{padding:18px 20px 6px}' + R + '.am-stx h4{font-size:22px;margin:6px 0 10px}' + R + '.am-sn{font-size:15px}' + R + '.am-sn b{font-size:36px}' + R + '.am-stx p{font-size:15px;margin-top:10px}' + R + '.am-stx blockquote{font-size:18px}' + R + 'section{padding:52px 0}' + R + '.am-tgrid,' + R + '.am-imps,' + R + '.am-ygrid{grid-template-columns:1fr}' + R + '.am-quote blockquote{font-size:20px}' +
+      '@media (max-width:600px){' + R + '.am-ctx{padding:10px 16px 11px}' + R + '.am-ctxl{font-size:12px}' + R + '.am-whyp{font-size:13px}' + R + '.am-slides{min-height:600px}' + R + '.am-slide{grid-template-rows:240px auto}' + R + '.am-stx{padding:18px 20px 6px}' + R + '.am-stx h4{font-size:22px;margin:6px 0 10px}' + R + '.am-sn{font-size:15px}' + R + '.am-sn b{font-size:36px}' + R + '.am-stx p{font-size:15px;margin-top:10px}' + R + '.am-stx blockquote{font-size:18px}' + R + 'section{padding:52px 0}' + R + '.am-tgrid,' + R + '.am-imps,' + R + '.am-ygrid{grid-template-columns:1fr}' + R + '.am-quote blockquote{font-size:20px}' +
         R + '.am-raised{font-size:34px}' + R + '.am-pct{font-size:28px}' + R + '.am-intro{font-size:19px}' +
         R + '.am-sticky .am-bar,' + R + '.am-stime{display:none}' + R + '.am-sticky .am-wrap{justify-content:space-between}' +
         R + '.am-foot .am-wrap{grid-template-columns:1fr;text-align:center}' + R + '.am-foot img{margin:0 auto}' +
@@ -597,11 +606,11 @@
 
     /* stats bar */
     UI.raised = el('div', 'am-raised', '');
-    UI.raisedS = el('small', null, 'Raised of ' + money(CFG.GOAL));
+    UI.raisedS = el('small', null, 'Raised');
     UI.fill = el('div', 'am-fill');
     UI.bar = add(el('div', 'am-bar'), UI.fill);
     UI.bar.setAttribute('role', 'progressbar'); UI.bar.setAttribute('aria-valuemin', '0'); UI.bar.setAttribute('aria-label', 'Raised toward the goal');
-    UI.donorsM = el('span', null, ''); UI.goalM = el('span', null, 'Goal ' + money(CFG.GOAL));
+    UI.donorsM = el('span', null, ''); UI.goalM = el('span', null, '');
     UI.pct = el('div', 'am-pct', '');
     var stats = add(el('div', 'am-stats'), add(el('div', 'am-wrap'),
       add(el('div'), UI.raised),
@@ -609,6 +618,17 @@
       UI.pct,
       add(el('div', 'am-donw'), giveBtn('Donate now')),
       (UI.mcd = add(el('div', 'am-mcd'), (UI.mcdL = el('span', null, '')), (UI.mcdT = el('b', null, ''))))));
+    /* Dec 14, 2026 (Rabbi Fuss and Tzippy): the campaign goal is part of the year's budget; "Why this goal?" opens the explanation inline */
+    var ctx = el('div', 'am-ctx');
+    var whyB = el('button', 'am-whyb', 'Why this goal?'); whyB.type = 'button';
+    whyB.setAttribute('aria-expanded', 'false'); whyB.setAttribute('aria-controls', 'amc26-whyp');
+    var whyP = el('p', 'am-whyp', 'Every year, Jewish life in Riverside runs on a $772,000 budget: Shabbat and holidays, the Riverside Mikvah, Chabad at UCR, JUDA After-School Program, Community Care, and so much more. These three days fund $180,000 of it, and every gift is doubled.');
+    whyP.id = 'amc26-whyp'; whyP.hidden = true;
+    whyB.addEventListener('click', function () {
+      var open = whyB.getAttribute('aria-expanded') === 'true';
+      whyB.setAttribute('aria-expanded', open ? 'false' : 'true'); whyP.hidden = open;
+    });
+    add(ctx, el('p', 'am-ctxl', 'Part of our $772,000 annual budget for Jewish life in Riverside'), whyB, whyP);
     var note = el('div', 'am-note');
     add(note, document.createTextNode('Tuesday, December 15 at 10\u00a0AM \u2192 '), el('span', 'am-nw', 'Thursday, December 17 at 10\u00a0PM'));
 
@@ -723,7 +743,7 @@
     UI.sticky = add(el('div', 'am-sticky'), add(el('div', 'am-wrap'), UI.sRaised, add(el('div', 'am-bar'), UI.sFill), UI.sTime, giveBtn('Donate')));
     UI.sticky.setAttribute('aria-hidden', 'true');
 
-    add(root, top, bn, stats, note, mat.s, don.s, why.s, tl.s, tiers.s, share, foot, UI.sticky);
+    add(root, top, bn, stats, ctx, note, mat.s, don.s, why.s, tl.s, tiers.s, share, foot, UI.sticky);
     startTimeline();
     startStories();
     host.insertBefore(root, host.firstChild);
@@ -781,11 +801,14 @@
     UI.raisedS.textContent = 'Raised of ' + money(goal);
     UI.goalM.textContent = 'Goal ' + money(goal);
     if (!S.loaded) {   /* Dec 14, 2026: no $0 / 0% while the numbers load */
+      /* Dec 14, 2026: no goal figure (not even the fallback) until the Campaign Office numbers arrive, so no old goal flashes */
+      UI.raisedS.textContent = ''; add(UI.raisedS, skel('6.5em'));
+      UI.goalM.textContent = ''; UI.goalM.appendChild(skel('5em'));
       UI.raised.textContent = ''; add(UI.raised, skel('5.2em'), UI.raisedS);
       UI.fill.style.width = '0'; UI.sFill.style.width = '0';
       UI.pct.textContent = ''; add(UI.pct, skel('2.2em'), el('small', null, 'of goal'));
       UI.donorsM.textContent = '';
-      UI.sRaised.textContent = ''; add(UI.sRaised, skel('4.4em'), el('small', null, 'of ' + money(goal)));
+      UI.sRaised.textContent = ''; add(UI.sRaised, skel('4.4em'), el('small', null, ''), skel('3.6em'));
       UI.bar.className = UI.bar.className.replace(/ am-loading/g, '') + ' am-loading';
       return;
     }
