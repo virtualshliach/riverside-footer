@@ -96,6 +96,22 @@
   /* The Donate page loads a hidden copy of itself (#cf-sync) to send each gift to ChabadOne.
      That copy is never drawn, so it is never covered. */
   if (/cf-sync/.test(l.hash)) return;
+  /* Dec 15, 2026 (speed): on the Annual Matching Campaign page, connect to the campaign's Apps Script and ask for the
+     numbers right now, while the rest of the page loads; matching-2026.js uses this answer (window.AMC26_PRE).
+     Same address as CFG.API in matching-2026.js and AMC26_API in footer.js. */
+  if (aid === '7739262' && !isResponse && !window.AMC26_PRE) {
+    try {
+      ['https://script.google.com', 'https://script.googleusercontent.com'].forEach(function (o) {
+        var lk = document.createElement('link'); lk.rel = 'preconnect'; lk.href = o; lk.crossOrigin = 'anonymous';
+        (document.head || document.documentElement).appendChild(lk);
+      });
+      var api = 'https://script.google.com/macros/s/AKfycbx3Z5vbbWZe9Up8Mqhmb6VO43123zp5NSJ612cavhiTP1mqftf-0gAnmUvhUx-4njA/exec';
+      if (window.fetch) window.AMC26_PRE = { api: api, t: Date.now(), p: fetch(api, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', cache: 'no-store',
+        body: JSON.stringify({ action: 'campaignStats' }) }).then(function (r) { return r.json(); }) };
+      if (window.AMC26_PRE) window.AMC26_PRE.p.then(null, function () {});
+    } catch (e) {}
+  }
   var p = aid && Object.prototype.hasOwnProperty.call(COVERS, aid) ? COVERS[aid] : null;
   if (!p || document.getElementById(p.coverId)) return;
   if (isResponse && !p.onResponse) return;

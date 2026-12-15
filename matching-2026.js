@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-15e';
+  var VERSION = 'matching-2026 2026-12-15f';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -1508,14 +1508,39 @@
     paintNums(); paintMatchers(); paintWall(); paintTeams(); paintTicker(); UI.ph = ''; tick();
     if (window.CFDonate && window.CFDonate.teams) try { window.CFDonate.teams(S.teams, undefined); } catch (e) {}
   }
+  /* Dec 15, 2026 (speed): the Apps Script takes about 1 second to answer (sometimes 4 to 7 seconds), and the request
+     used to start only after the whole page, footer.js and this file had loaded. Now:
+     1) header.js starts the same request in the page's <head> (window.AMC26_PRE; footer.js starts it if header.js didn't),
+        and the first load() uses that answer instead of asking again;
+     2) the last numbers this browser saw are kept in localStorage (12 hours) and shown at once on a return visit,
+        then replaced by the live numbers as soon as they arrive (and every refresh after that). */
+  var CACHE_KEY = 'amc26-stats-v1', CACHE_MS = 12 * 3600 * 1000;
+  function readCache() {
+    try {
+      var c = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (c && c.s && c.s.ok && Date.now() - c.t >= 0 && Date.now() - c.t < CACHE_MS) return c.s;
+    } catch (e) {}
+    return null;
+  }
+  function saveCache(s) {
+    try { if (s && s.ok) localStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), s: s })); } catch (e) {}
+  }
+  function fetchStats() {
+    /* POST, not GET ?c=stats: Apps Script reserves the parameter name "c" and answers "Page not found" */
+    return fetch(CFG.API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', cache: 'no-store',
+      body: JSON.stringify({ action: 'campaignStats' }) })
+      .then(function (r) { return r.json(); });
+  }
   function load() {
     if (PV && PV.stats) { apply(PV.stats); return; }
     if (!CFG.API) return;
-    /* POST, not GET ?c=stats: Apps Script reserves the parameter name "c" and answers "Page not found" */
-    fetch(CFG.API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow', cache: 'no-store',
-      body: JSON.stringify({ action: 'campaignStats' }) })
-      .then(function (r) { return r.json(); })
-      .then(apply, function (e) { log('stats not loaded: ' + e); });
+    var pre = window.AMC26_PRE;
+    window.AMC26_PRE = null;   /* only the first load uses the early request; every later load asks again */
+    /* use it only if it asked the same Apps Script address as CFG.API, and only in the first 30 seconds */
+    var req = pre && pre.api === CFG.API && pre.p && typeof pre.p.then === 'function' && Date.now() - (pre.t || 0) < 30000
+      ? pre.p.then(function (s) { return s && s.ok ? s : fetchStats(); }, fetchStats)
+      : fetchStats();
+    req.then(function (s) { saveCache(s); apply(s); }, function (e) { log('stats not loaded: ' + e); });
   }
 
   /* donate-2026.js tells us right after a gift, so the numbers move at once (the Sheet catches up on the next load) */
@@ -1585,6 +1610,8 @@
     window.addEventListener('hashchange', function () { var h = hashTeam(); if (h) { S.teamPick = h; UI.tScrolled = false; if (UI.showTab) UI.showTab('teams'); paintTeams(); } var he = hashEdit(); if (he) openTeamEdit(he); });
     (function () { var he = hashEdit(); if (he) setTimeout(function () { openTeamEdit(he); }, 300); })();
     paintNums(); paintMatchers(); paintWall(); paintTeams(); tick();
+    /* a return visit: show the last numbers this browser saw right away (load() replaces them in about a second) */
+    if (!(PV && PV.stats)) { var cached = readCache(); if (cached) try { apply(cached); } catch (e) {} }
     setInterval(tick, 1000);
     load();
     setInterval(function () { if (!document.hidden && phase() !== 'after') load(); }, CFG.REFRESH_S * 1000);

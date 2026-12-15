@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var SITE = 'riverside-footer';
-  var V = '2026-12-15t';
+  var V = '2026-12-15u';
 
   /* page id (aid) -> project. file: name in this folder.
      cover: background color to hold the page while the project loads (optional).
@@ -339,6 +339,16 @@
     }
   }
 
+  /* Dec 15, 2026 (speed): the campaign page's numbers. header.js normally asks the Apps Script for them in the page's
+     <head>; if it didn't (an older cached header.js), ask now, alongside matching-2026.js, instead of after it. */
+  if (page.file === 'matching-2026.js' && !window.AMC26_PRE && window.fetch) {
+    try {
+      var AMC26_API = 'https://script.google.com/macros/s/AKfycbx3Z5vbbWZe9Up8Mqhmb6VO43123zp5NSJ612cavhiTP1mqftf-0gAnmUvhUx-4njA/exec';
+      window.AMC26_PRE = { api: AMC26_API, t: Date.now(), p: fetch(AMC26_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        redirect: 'follow', cache: 'no-store', body: JSON.stringify({ action: 'campaignStats' }) }).then(function (r) { return r.json(); }) };
+      window.AMC26_PRE.p.then(null, function () {});
+    } catch (e) {}
+  }
   load(page.file);
   if (window.console) console.log('[' + SITE + '] ' + V + ' aid ' + aid + ' -> ' + page.file);
 })();
