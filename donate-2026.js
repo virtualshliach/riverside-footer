@@ -1266,6 +1266,16 @@
           (g.monthly ? 'your ' + money(g.amount) + ' a month counts as ' + dbl + ' toward the campaign over 12\u00a0months.'
             : 'your ' + money(base) + ' counts as ' + dbl + ' toward the\u00a0campaign.')));
       }
+      if (CAMPAIGN && window.CFCampaign && window.CFCampaign.startTeam) {
+        /* Dec 14, 2026, 8:33 PM (Rabbi Fuss): a quiet line inviting the donor to start a team */
+        var tp = el('p', 'dn-teamcta');
+        tp.style.cssText = 'margin:14px 0 4px;font-size:15px;line-height:1.5;text-align:center;color:#33424A';
+        var tb = el('button', null, 'Start a team'); tb.type = 'button';
+        tb.style.cssText = 'border:0;background:none;padding:0;font:inherit;font-weight:700;color:#8C6129;text-decoration:underline;text-underline-offset:3px;cursor:pointer';
+        tb.addEventListener('click', function () { try { window.CFCampaign.startTeam(); } catch (e) {} });
+        add(tp, document.createTextNode('Want to double your impact? '), tb, document.createTextNode(' and share it with friends.'));
+        p4.appendChild(tp);
+      }
       if (g.fee > 0) p4.appendChild(el('p', null, 'Thank you for also covering the ' + money(g.fee) + ' processing fee' + (g.monthly ? ' each month.' : '.')));
       if (g.tr && g.tr.email) {
         var who = g.tr.name || g.tr.email;

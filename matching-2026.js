@@ -482,6 +482,15 @@
       R + '.am-tdon p{margin:0;color:' + C.muted + '}',
       R + '.am-tfoot{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:24px}',
       R + '.am-tempty{text-align:center;color:' + C.muted + ';margin:0 0 6px}',
+      /* Dec 14, 2026, 8:33 PM (Rabbi Fuss): Teams lives only as a tab next to Donors */
+      R + '.am-tabs{display:flex;justify-content:center;gap:6px;margin:0 auto 22px;border-bottom:1px solid ' + C.line + ';max-width:420px}',
+      R + '.am-tab{border:0;background:none;font:inherit;font-size:16px;font-weight:800;color:' + C.muted + ';padding:10px 22px;cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-1px}',
+      R + '.am-tab[aria-selected="true"]{color:' + C.teal + ';border-bottom-color:#9a6b2f}',
+      R + '.am-tab:focus-visible{outline:2px solid #9a6b2f;outline-offset:-2px}',
+      R + '.am-tabpane[hidden]{display:none}',
+      R + '.am-teams{background:transparent}',
+      R + '.am-tstart{display:block;margin:18px auto 0;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:#8C6129;text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
+      R + '.am-tstart:hover{color:#6f4c1f}',
       R + '.am-tcopied{display:block;text-align:center;font-size:12px;color:' + C.teal + '}' + R + '.am-tcopied:empty{display:none}',
       '@media (max-width:980px){' + R + '.am-team{flex-basis:calc((100% - 16px) / 2)}}',
       '@media (max-width:600px){' + R + '.am-team{flex-basis:100%}}',
@@ -731,18 +740,17 @@
     }
 
     /* teams (Dec 14, 2026) */
-    var tms = section('am-teams', 'Teams', 'Give together');
+    var tms = { s: el('div', 'am-teams am-tabpane'), w: null };
+    tms.w = tms.s;
     UI.tgrid = el('div', 'am-tgrid');
     UI.tmore = el('button', 'am-more', 'Show all teams \u25be'); UI.tmore.type = 'button'; UI.tmore.hidden = true;
     UI.tmore.addEventListener('click', function () { UI.tAll = true; paintTeams(); });
-    var startT = el('button', 'am-btn am-gold', 'Start a team'); startT.type = 'button';
+    var startT = el('button', 'am-tstart', 'Start a team'); startT.type = 'button';
     startT.addEventListener('click', function () { openTeamForm(); });
     UI.tempty = el('p', 'am-tempty', '');
-    add(tms.w, el('p', 'am-tintro', 'Join a team, or start your own and invite family and friends. Every team gift is doubled too.'),
-      UI.tempty, UI.tgrid, add(el('div', 'am-tfoot'), UI.tmore, startT));
+    add(tms.w, UI.tempty, UI.tgrid, add(el('div', 'am-tfoot'), UI.tmore), startT);
     UI.tSec = tms.s;
-    tms.s.id = 'amc26-teams';
-    tms.s.style.scrollMarginTop = '20px';
+    UI.tmore.textContent = 'See all teams ▾';
 
     /* donors */
     var don = section('am-donors', 'Our community', null);
@@ -757,8 +765,25 @@
     UI.search.addEventListener('input', function () { UI.shown = CFG.WALL_PAGE; paintWall(); });
     UI.sort.addEventListener('change', function () { UI.shown = CFG.WALL_PAGE; paintWall(); });
     UI.more.addEventListener('click', function () { UI.shown += CFG.WALL_PAGE; paintWall(); });
-    add(don.w, UI.dTitle, el('div', 'am-rule'), el('p', 'am-dnote', 'Amounts shown include the 2× match.'),
+    var dpane = el('div', 'am-tabpane');
+    add(dpane, el('p', 'am-dnote', 'Amounts shown include the 2× match.'),
       add(el('div', 'am-dtools'), UI.search, UI.sort), UI.dgrid, UI.dEmpty, UI.more);
+    var tabs = el('div', 'am-tabs'); tabs.id = 'amc26-teams'; tabs.style.scrollMarginTop = '20px';
+    tabs.setAttribute('role', 'tablist'); tabs.setAttribute('aria-label', 'Donors and teams');
+    var tabD = el('button', 'am-tab', 'Donors'); tabD.type = 'button'; tabD.setAttribute('role', 'tab');
+    var tabT = el('button', 'am-tab', 'Teams'); tabT.type = 'button'; tabT.setAttribute('role', 'tab');
+    add(tabs, tabD, tabT);
+    UI.tabD = tabD; UI.tabT = tabT; UI.dpane = dpane;
+    function showTab(which) {
+      var teams = which === 'teams';
+      tabD.setAttribute('aria-selected', teams ? 'false' : 'true'); tabT.setAttribute('aria-selected', teams ? 'true' : 'false');
+      dpane.hidden = teams; tms.s.hidden = !teams;
+    }
+    UI.showTab = showTab;
+    tabD.addEventListener('click', function () { showTab('donors'); });
+    tabT.addEventListener('click', function () { showTab('teams'); });
+    add(don.w, UI.dTitle, el('div', 'am-rule'), tabs, dpane, tms.s);
+    showTab(location.hash === '#amc26-teams' || hashTeamEarly() ? 'teams' : 'donors');
 
     /* why it matters: Rabbi Fuss's impact graphic on the left, a slider of program stories on the right
        (same height as the graphic), modelled on his 2026 donor deck */
@@ -863,7 +888,7 @@
     UI.sticky = add(el('div', 'am-sticky'), add(el('div', 'am-wrap'), UI.sRaised, add(el('div', 'am-bar'), UI.sFill), UI.sTime, giveBtn('Donate')));
     UI.sticky.setAttribute('aria-hidden', 'true');
 
-    add(root, top, bn, stats, ctx, note, mat.s, tms.s, don.s, why.s, tl.s, tiers.s, share, foot, UI.sticky);
+    add(root, top, bn, stats, ctx, note, mat.s, why.s, tl.s, tiers.s, don.s, share, foot, UI.sticky); /* Dec 14, 2026, 8:33 PM: Donors | Teams tabs sit after the gift tiles, near the bottom */
     startTimeline();
     startStories();
     host.insertBefore(root, host.firstChild);
@@ -1080,6 +1105,7 @@
   }
   /* ---------- teams ---------- */
   function teamUrl(id) { return location.protocol + '//' + location.host + location.pathname.replace(/\/payment_intent\/.*$/i, '') + '#team=' + id; }
+  function hashTeamEarly() { return /(?:^|[#&])team=/i.test(location.hash || ''); }
   function hashTeam() { var m = /(?:^|[#&])team=([a-z0-9-]{1,40})/i.exec(location.hash || ''); return m ? m[1].toLowerCase() : ''; }
   function giveTeam(id) {
     openGive();
@@ -1101,7 +1127,7 @@
     var list = S.teams || [], pick = S.teamPick;
     UI.tempty.hidden = list.length > 0;
     UI.tempty.textContent = 'No teams yet. Be the first to start one!';
-    var max = UI.tAll ? list.length : 6;
+    var max = UI.tAll ? list.length : 3;
     if (pick) list.forEach(function (t, i) { if (t.id === pick && i >= max) max = i + 1; });
     list.slice(0, max).forEach(function (t, i) {
       var ph = el('div', 'am-tph' + (i % 2 ? ' g' : ''));
@@ -1267,6 +1293,11 @@
     },
     /* donate-2026.js asks for the teams once it has loaded (the numbers may have come first) */
     teamsNow: function () { return { list: S.teams || [], pick: S.teamPick || '' }; },
+    /* Dec 14, 2026, 8:33 PM: the thank-you pop-up's "Start a team" link opens the start-a-team form */
+    startTeam: function () {
+      try { if (UI.ov && UI.ov.className === 'on') closeGive(); } catch (e) {}
+      openTeamForm();
+    },
     /* donate-2026.js: the gift is recorded and the campaign script has synced it, so load the real numbers now */
     synced: function () { load(); setTimeout(load, 6000); }
   };
@@ -1313,7 +1344,7 @@
     })();
     document.title = 'Annual Matching Campaign - ' + CFG.ORG;
     S.teamPick = hashTeam();
-    window.addEventListener('hashchange', function () { var h = hashTeam(); if (h) { S.teamPick = h; UI.tScrolled = false; paintTeams(); } });
+    window.addEventListener('hashchange', function () { var h = hashTeam(); if (h) { S.teamPick = h; UI.tScrolled = false; if (UI.showTab) UI.showTab('teams'); paintTeams(); } });
     paintNums(); paintMatchers(); paintWall(); paintTeams(); tick();
     setInterval(tick, 1000);
     load();
@@ -1335,6 +1366,7 @@
     /* Dec 14, 2026, 7:54 PM: tonight's email links to #amc26-teams; scroll to the Teams section once it is drawn (no form opens) */
     function teamsHash() {
       if (location.hash !== '#amc26-teams') return;
+      if (UI.showTab) UI.showTab('teams');
       var tries = 0;
       (function go() {
         var t = document.getElementById('amc26-teams');
