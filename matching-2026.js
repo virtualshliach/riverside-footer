@@ -407,7 +407,7 @@
       /* Dec 15, 2026, 11:00 AM (Rabbi Fuss approved): approved donor notes on the donor wall. Quiet italic, 2 lines when closed; "Read more" opens the
          whole note inside a box of fixed height that scrolls, so the wall grid keeps its shape. */
       R + '.am-donor .am-dnote-w{margin-top:3px}',
-      R + '.am-donor .am-dnote-t{margin:0;font-size:12px;font-style:normal;color:' + C.muted + ';overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}',
+      R + '.am-donor .am-dnote-t{margin:0;font-size:12px;font-style:normal;color:' + C.gold + ';overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}',
       R + '.am-donor .am-dnote-w.open .am-dnote-t{display:block;max-height:5.8em;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px}',
       R + '.am-donor .am-dnote-b{display:inline-block;margin:-7px 0 -10px;padding:10px 0;min-height:44px;box-sizing:border-box;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:' + C.teal + ';text-decoration:underline;text-underline-offset:2px;cursor:pointer}',
       R + '.am-donor .am-dnote-b:focus-visible{outline:2px solid ' + C.teal + ';outline-offset:2px;border-radius:3px}',
@@ -1574,7 +1574,7 @@
     UI.openNotes = UI.openNotes || {};
     var open = !!UI.openNotes[key];
     var w = el('div', 'am-dnote-w' + (open ? ' open' : ''));
-    var p = el('p', 'am-dnote-t', '\u201c' + text + '\u201d');
+    var p = el('p', 'am-dnote-t', text);
     var b = el('button', 'am-dnote-b', open ? 'Show less' : 'Read more'); b.type = 'button';
     b.setAttribute('aria-expanded', String(open));
     b.hidden = !open;
