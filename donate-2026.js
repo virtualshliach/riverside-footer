@@ -71,7 +71,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'donate-2026 2026-12-15a';
+  var VERSION = 'donate-2026 2026-12-15b';
   var MATCH = 'Annual Matching Campaign';
   var MATCH_TAG = 'matching-2026';
   var COVER_ID = 'dn26-cover';
@@ -272,7 +272,7 @@
       R + '.dn-seg button{flex:1;padding:10px 12px;border-radius:999px;font-weight:700;color:#4a5d64;font-size:15.2px}',
       R + '.dn-seg button.on{background:#fff;color:' + NAVY + ';box-shadow:0 2px 8px rgba(15,39,48,.15)}',
       R + '.dn-seg button.dn-mon::before{content:"\\2665";color:#d4626a;margin-right:6px;font-size:.95em}',   /* small heart on Monthly (CSS only, so button text stays "Monthly") */
-      R + '.dn-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}',
+      R + '.dn-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}',
       R + '.dn-chip{padding:16px 8px;border-radius:12px;border:1.5px solid #d5e2e6;background:#fff;color:' + NAVY + ';font-weight:700;font-size:18.4px}',
       R + '.dn-chip:hover{border-color:' + TEAL + '}',
       R + '.dn-chip.on{border-color:' + GOLD + ';background:#fff8e6;box-shadow:0 0 0 2px ' + GOLD + '}',
@@ -373,6 +373,9 @@
       R + '.dn-chips .dn-chipm:after{content:attr(data-dbl);display:block;margin-top:3px;font-size:12.5px;font-weight:700;color:#8C6129;letter-spacing:.01em}',
       R + '.dn-chip.on.dn-chipm:after{color:#7a5423}',
       '@media (max-width:420px){' + R + '.dn-chips .dn-chipm:after{font-size:11.5px;white-space:nowrap}}',
+      /* Dec 15, 2026: on 360 px phones the "becomes $1,000" tiles ran off the right edge; tighter tiles there (390 px and up unchanged),
+         and on the narrowest phones "becomes $X" may wrap onto two centered lines instead of overflowing */
+      '@media (max-width:380px){' + R + '.dn-chips{gap:8px}' + R + '.dn-chips .dn-chip{padding:14px 3px;font-size:17px}' + R + '.dn-chips .dn-chipm:after{font-size:11px;letter-spacing:0;white-space:normal;line-height:1.25}}',
       R + '.dn-foot a{color:#0A5769;font-weight:700}',
       /* preview-only stand-in for Stripe's box */
       R + '.dn-demo{border:1.5px dashed #b9cbd1;border-radius:12px;padding:14px}',
