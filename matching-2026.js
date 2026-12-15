@@ -232,12 +232,6 @@
       R + '.am-pill i{width:8px;height:8px;border-radius:50%;background:#58e08a;box-shadow:0 0 0 0 rgba(88,224,138,.7);animation:am-pulse 1.8s infinite}',
       '@keyframes am-pulse{70%{box-shadow:0 0 0 9px rgba(88,224,138,0)}100%{box-shadow:0 0 0 0 rgba(88,224,138,0)}}',
       R + '.am-bn h1{font-weight:900;font-size:50px;line-height:1.05;letter-spacing:-.005em;color:#fff}',
-      /* Dec 15, 2026, 12:49 AM (Rabbi Fuss): on desktop and tablet the banner text sits in a narrower column on the left,
-         so the headline and line wrap onto more lines and much more of the photo shows, like the home page slider.
-         The photos reach further left and melt into the teal only right behind the text. */
-      '@media (min-width:761px){' + R + '.am-tx{max-width:min(450px,38%)}' +
-        R + '.am-photos{width:78%;-webkit-mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.6) 4%,#000 9%);mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.6) 4%,#000 9%)}' +
-        R + '.am-bn:before{content:"";position:absolute;z-index:2;inset:0;pointer-events:none;background:linear-gradient(90deg,' + C.tealDD + ' 0%,' + C.tealDD + ' 22%,rgba(4,42,52,.93) 31%,rgba(4,42,52,.72) 38%,rgba(4,42,52,.3) 44%,rgba(4,42,52,0) 50%)}}',
       R + '.am-bn h1 span{display:block;color:' + C.goldL + '}',
       R + '.am-sub{margin-top:14px;font-family:"Frank Ruhl Libre",Georgia,serif;font-style:italic;font-size:20px;color:#f1e9da}',
       R + '.am-cd{margin-top:22px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}',
@@ -480,6 +474,17 @@
       R + '.am-row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:16px}',
       R + '.am-row a,' + R + '.am-row button{border:1px solid ' + C.line + ';background:#fff;border-radius:30px;padding:10px 20px;font-weight:800;font-size:13px;text-decoration:none;color:' + C.teal + '}',
       R + '.am-row a:hover,' + R + '.am-row button:hover{border-color:' + C.teal + '}',
+      /* Dec 15, 2026: Email opens a small menu (Gmail, Outlook, Yahoo, mail app, copy link) */
+      R + '.am-eshare{position:relative;display:inline-block}',
+      R + '.am-eshare > button{border:1px solid ' + C.line + ';background:#fff;border-radius:30px;padding:10px 20px;font-weight:800;font-size:13px;color:' + C.teal + ';cursor:pointer;font-family:inherit}',
+      R + '.am-eshare > button:hover,' + R + '.am-eshare > button[aria-expanded="true"]{border-color:' + C.teal + '}',
+      R + '.am-emenu{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:60;min-width:230px;background:#fff;border:1px solid ' + C.line + ';border-radius:14px;box-shadow:0 14px 40px rgba(4,42,52,.22);padding:6px;text-align:left}',
+      R + '.am-emenu[hidden]{display:none}',
+      R + '.am-eback{display:none}',
+      R + '.am-emenu .am-emt{font-size:12px;font-weight:800;color:' + C.muted + ';padding:8px 12px 4px;letter-spacing:.02em}',
+      R + '.am-emenu a,' + R + '.am-emenu button{display:block;width:100%;box-sizing:border-box;border:0;border-radius:9px;background:none;padding:10px 12px;font:inherit;font-weight:700;font-size:14px;color:' + C.teal + ';text-align:left;text-decoration:none;cursor:pointer}',
+      R + '.am-emenu a:hover,' + R + '.am-emenu button:hover,' + R + '.am-emenu a:focus,' + R + '.am-emenu button:focus{background:' + C.tealL + ';outline:none}',
+      '@media (max-width:600px){' + R + '.am-emenu{position:fixed;left:12px;right:12px;bottom:12px;top:auto;transform:none;min-width:0;padding:8px;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.35)}' + R + '.am-emenu a,' + R + '.am-emenu button{padding:13px 14px;font-size:16px}' + R + '.am-eback:not([hidden]){display:block}' + R + '.am-eback{position:fixed;inset:0;background:rgba(4,42,52,.45);z-index:59}' + R + '.am-eback[hidden]{display:none}}',
 
       /* footer */
       R + '.am-foot{background:' + C.tealDD + ';color:#bcd2d7;padding:44px 0 90px;font-size:14px}',
@@ -598,8 +603,6 @@
       /* very wide screens: banner text goes to the left edge, the photo stops growing, the top bar spreads edge to edge; everything else stays centered */
       '@media (min-width:1440px){' + R + '.am-top .am-wrap{max-width:none;padding-left:48px;padding-right:48px}' + R + '.am-bn .am-wrap{max-width:none;padding-left:64px;padding-right:64px;height:calc(470px * var(--amz,1))}' +
         R + '.am-photos{width:56%}' + R + '.am-tx{zoom:var(--amz,1)}}',
-      /* wide screens: same wider photo and shorter fade as the rest of desktop */
-      '@media (min-width:1440px){' + R + '.am-photos{width:78%}}',
       '@media (max-width:900px){' + R + '.am-stats .am-wrap{grid-template-columns:1fr 1fr}' + R + '.am-barw{grid-column:1/-1;order:-1}' +
         R + '.am-donw{grid-column:1/-1}' + R + '.am-donw .am-btn{width:100%}' + R + '.am-tgrid{grid-template-columns:1fr 1fr}' +
         R + '.am-bn h1{font-size:40px}' + R + '.am-photos{width:70%}}',
@@ -933,14 +936,16 @@
 
     /* share */
     var share = el('div', 'am-share');
-    var url = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/' + AID + '/jewish/2026-Annual-Matching-Campaign.htm';
+    /* Dec 15, 2026, 1:10 AM (Rabbi Fuss): shares use a small share page that carries the campaign banner for link previews
+       (Facebook, WhatsApp, texts). The ChabadOne page itself only shows the generic Chabad logo. The share page sends people on to the campaign. */
+    var url = 'https://virtualshliach.github.io/riverside-footer/matching-share.html';
     var msg = 'Every gift to the Chabad Jewish Center of Riverside Annual Matching Campaign is doubled. One light becomes two! ';
     var row = el('div', 'am-row');
     function shareA(text, h) { var a = el('a', null, text); a.href = h; a.target = '_blank'; a.rel = 'noopener'; return a; }
     var enc = encodeURIComponent;
     add(row, shareA('WhatsApp', 'https://wa.me/?text=' + enc(msg + url)),
       shareA('Text', 'sms:?' + String.fromCharCode(38) + 'body=' + enc(msg + url)),
-      shareA('Email', 'mailto:?subject=' + enc('Every gift doubled: Annual Matching Campaign') + String.fromCharCode(38) + 'body=' + enc(msg + '\n\n' + url)),
+      emailShare(msg, url),
       shareA('Facebook', 'https://www.facebook.com/sharer/sharer.php?u=' + enc(url)));
     var copy = el('button', null, 'Copy link'); copy.type = 'button';
     copy.addEventListener('click', function () {
@@ -949,6 +954,46 @@
       else window.prompt('Copy this link:', url);
     });
     row.appendChild(copy);
+    /* Dec 15, 2026, 1:10 AM (Rabbi Fuss): a mailto: link only opens the device's default mail app, which many people never set up.
+       Tapping Email now opens a small menu: Gmail, Outlook, Yahoo, the mail app, and Copy link (plus the phone's own share sheet where there is one). */
+    function emailShare(msg, url) {
+      var wrap = el('div', 'am-eshare');
+      var btn = el('button', null, 'Email'); btn.type = 'button';
+      btn.setAttribute('aria-haspopup', 'menu'); btn.setAttribute('aria-expanded', 'false');
+      var subject = 'Every gift doubled: Annual Matching Campaign';
+      var body = msg + '\n\n' + url;
+      var menu = el('div', 'am-emenu'); menu.hidden = true; menu.setAttribute('role', 'menu'); menu.setAttribute('aria-label', 'Send by email');
+      var back = el('div', 'am-eback'); back.hidden = true;
+      menu.appendChild(el('div', 'am-emt', 'Send by email with'));
+      function item(label, href) {
+        var a = el('a', null, label); a.href = href; a.setAttribute('role', 'menuitem');
+        if (!/^mailto:/i.test(href)) { a.target = '_blank'; a.rel = 'noopener'; }
+        a.addEventListener('click', function () { setTimeout(close, 50); });
+        menu.appendChild(a); return a;
+      }
+      function mbtn(label, fn) { var b = el('button', null, label); b.type = 'button'; b.setAttribute('role', 'menuitem'); b.addEventListener('click', fn); menu.appendChild(b); return b; }
+      if (navigator.share && /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent || '')) {
+        mbtn('Share with other apps', function () { close(); navigator.share({ title: subject, text: msg, url: url }).catch(function () {}); });
+      }
+      item('Gmail', 'https://mail.google.com/mail/?view=cm&fs=1&su=' + enc(subject) + '&body=' + enc(body));
+      item('Outlook', 'https://outlook.live.com/mail/0/deeplink/compose?subject=' + enc(subject) + '&body=' + enc(body));
+      item('Yahoo Mail', 'https://compose.mail.yahoo.com/?subject=' + enc(subject) + '&body=' + enc(body));
+      item('Mail app (Apple Mail, Outlook app)', 'mailto:?subject=' + enc(subject) + String.fromCharCode(38) + 'body=' + enc(body));
+      var cp = mbtn('Copy link', function () {
+        function done() { cp.textContent = 'Link copied!'; setTimeout(function () { cp.textContent = 'Copy link'; close(); }, 1200); }
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, function () { window.prompt('Copy this link:', url); close(); });
+        else { window.prompt('Copy this link:', url); close(); }
+      });
+      function open() { menu.hidden = false; back.hidden = false; btn.setAttribute('aria-expanded', 'true'); var f = menu.querySelector('a,button'); if (f) try { f.focus(); } catch (e) {} }
+      function close() { menu.hidden = true; back.hidden = true; btn.setAttribute('aria-expanded', 'false'); }
+      btn.addEventListener('click', function (e) { e.stopPropagation(); if (menu.hidden) open(); else close(); });
+      back.addEventListener('click', close);
+      document.addEventListener('click', function (e) { if (!menu.hidden && !wrap.contains(e.target)) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { close(); try { btn.focus(); } catch (x) {} } });
+      add(wrap, btn, menu, back);
+      return wrap;
+    }
+
     add(share, add(el('div', 'am-wrap'), el('h3', null, 'Help spread the light'), el('p', null, 'Sharing this with one friend does more than you think.'), row));
 
     /* footer */
