@@ -444,6 +444,7 @@
       R + '.dn-in.bad{border-color:#c0392b;box-shadow:0 0 0 3px rgba(192,57,43,.14)}',
       R + 'h4.dn-sub{margin:20px 0 10px;font-size:13.6px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4a5d64}',
       R + '.dn-fld.third{flex:1 1 calc(33.33% - 8px)}',
+      R + '.dn-notepub{font-size:13px;line-height:1.4;color:#5d6b70;margin:-2px 0 0}' +
       R + '.dn-notecount{align-self:flex-end;font-size:12.5px;color:#6b7f86;margin-top:-6px;font-variant-numeric:tabular-nums}',
       R + '.dn-opt{display:flex;align-items:center;gap:10px;margin-top:16px;cursor:pointer;font-weight:600;color:' + NAVY + ';font-size:15.2px;line-height:1.35}',
       R + '.dn-opt input{flex:none;width:20px;height:20px;margin:0;accent-color:' + NAVY + ';cursor:pointer}',
@@ -971,6 +972,12 @@
     note.addEventListener('input', function () { noteCount.textContent = note.value.length + '/' + CFG.NOTE_MAX; });
     var noteW = add(el('label', 'dn-fld'), el('span', null, 'Add a note (optional)'), note, noteCount); noteW.setAttribute('for', note.id);
     noteW.style.marginTop = '16px';
+    /* Dec 15, 2026, 11:00 AM (Rabbi Fuss): campaign form only, donors know a note may be shown on the donor wall (only approved notes are shown) */
+    if (CAMPAIGN) {
+      var notePub = el('p', 'dn-notepub', 'Your note may appear on the donor wall.');
+      noteW.insertBefore(notePub, noteCount);
+      note.setAttribute('aria-describedby', noteCount.id);
+    }
     /* "Send me the weekly newsletter": stored only; the office adds people by hand */
     var optin = document.createElement('input'); optin.type = 'checkbox'; optin.id = 'dn26-optin';
     var optW = add(el('label', 'dn-opt'), optin, el('span', null, 'Send me the weekly newsletter')); optW.setAttribute('for', optin.id);
@@ -987,8 +994,11 @@
     }
     if (CAMPAIGN) {
       wallIn = document.createElement('input'); wallIn.type = 'text'; wallIn.className = 'dn-in'; wallIn.id = 'dn26-wall';
-      wallIn.maxLength = 80; wallIn.autocomplete = 'off'; wallIn.placeholder = 'e.g. The Cohen Family (leave empty to use your name)';
+      wallIn.maxLength = 80; wallIn.autocomplete = 'off'; wallIn.placeholder = 'e.g. The Cohen Family';
       var wallW = add(el('label', 'dn-fld'), el('span', null, 'Name on the donor wall (optional)'), wallIn); wallW.setAttribute('for', wallIn.id);
+      /* Dec 15, 2026 (Quality Reviewer): the hint moves out of the placeholder, which was cut off on phones, into grey helper text under the field */
+      var wallHint = el('p', 'dn-notepub', 'Leave empty to use your name.'); wallHint.id = 'dn26-wallhint';
+      wallW.appendChild(wallHint); wallIn.setAttribute('aria-describedby', wallHint.id);
       anonChk = document.createElement('input'); anonChk.type = 'checkbox'; anonChk.id = 'dn26-anon';
       var anonW = add(el('label', 'dn-opt'), anonChk, el('span', null, 'Give anonymously (show “Anonymous” on the donor wall)')); anonW.setAttribute('for', anonChk.id);
       anonChk.addEventListener('change', function () { wallIn.disabled = anonChk.checked; wallW.style.opacity = anonChk.checked ? '.5' : ''; });

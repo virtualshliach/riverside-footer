@@ -404,6 +404,13 @@
       R + '.am-donor b{display:block;font-size:14px;overflow-wrap:anywhere}',
       R + '.am-donor small{color:' + C.muted + ';font-size:12px}',
       R + '.am-donor .am-ded{font-size:12px;color:' + C.gold + ';font-style:italic;margin-top:3px;overflow-wrap:anywhere}',
+      /* Dec 15, 2026, 11:00 AM (Rabbi Fuss approved): approved donor notes on the donor wall. Quiet italic, 2 lines when closed; "Read more" opens the
+         whole note inside a box of fixed height that scrolls, so the wall grid keeps its shape. */
+      R + '.am-donor .am-dnote-w{margin-top:8px}',
+      R + '.am-donor .am-dnote-t{margin:0;font-family:"Frank Ruhl Libre",Georgia,serif;font-style:italic;font-weight:500;font-size:14px;line-height:1.45;color:' + C.muted + ';overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden}',
+      R + '.am-donor .am-dnote-w.open .am-dnote-t{display:block;max-height:5.8em;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-right:4px}',
+      R + '.am-donor .am-dnote-b{display:inline-block;margin:-7px 0 -10px;padding:10px 0;min-height:44px;box-sizing:border-box;border:0;background:none;font:inherit;font-size:12px;font-weight:700;color:' + C.teal + ';text-decoration:underline;text-underline-offset:2px;cursor:pointer}',
+      R + '.am-donor .am-dnote-b:focus-visible{outline:2px solid ' + C.teal + ';outline-offset:2px;border-radius:3px}',
       R + '.am-amt{font-weight:900;color:' + C.teal + ';font-size:17px;white-space:nowrap;text-align:right}',
       R + '.am-mload{grid-column:1/-1;text-align:center;color:' + C.muted + ';font-size:14px;margin:6px 0}',
       R + '.am-loading{background-image:linear-gradient(90deg,rgba(127,140,150,.10),rgba(127,140,150,.30),rgba(127,140,150,.10))!important;background-size:200% 100%!important;animation:amSkel 1.2s ease-in-out infinite}',
@@ -1499,6 +1506,29 @@
   /* Recent gifts ticker: on by itself once the donor count (test gifts already removed) reaches 15.
      Names exactly as the donor list shows them (d.n, or 'A friend'); anonymous gifts come as 'Anonymous'. Newest first, up to 30. */
   var TICKER_MIN = 10, TICKER_MAX = 30; /* Dec 15, 2026, 10:46 AM (Rabbi Fuss): show from 10 donors (was 15) */
+  /* Dec 15, 2026, 11:00 AM (Rabbi Fuss): donor notes on the donor wall, only notes he approved. This is an allowlist:
+     a note shows only if the gift matches one entry here (donor name and gift time, plus the note text itself when the
+     campaign feed sends it). Any new note stays private until it is added here. Anonymous gifts never show a note.
+     The campaign feed does not send notes today, so the approved text is kept here, word for word as the donor wrote it. */
+  var WALL_NOTES = [
+    { names: ['david tsikman', 'dovid and sarah tsikman', 'dovid & sarah tsikman'], t: 1797360499000, a: 720,
+      note: 'Our family is inspired and so proud of the work of Chabad in Riverside and UCR!' }
+  ];
+  function normName(n) { return String(n || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function wallNote(d) {
+    if (!d || /^anonymous$/i.test(String(d.n || '').trim())) return '';
+    for (var i = 0; i < WALL_NOTES.length; i++) {
+      var w = WALL_NOTES[i];
+      if (w.names.indexOf(normName(d.n)) < 0) continue;
+      if (w.t && Number(d.t) !== w.t) continue;
+      if (w.a && Number(d.a) !== w.a) continue;
+      var feed = d.note != null ? d.note : d.msg;
+      if (feed != null && String(feed).replace(/\s+/g, ' ').trim() !== w.note) continue;
+      return w.note;
+    }
+    return '';
+  }
+  function noteKey(d) { return (d.n || '') + '|' + d.a + '|' + d.t; }
   function paintTicker() {
     var sec = UI.tick; if (!sec) return;
     var list = (S.wall || []).slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); }).slice(0, TICKER_MAX);
@@ -1528,6 +1558,8 @@
     list.slice(0, UI.shown).forEach(function (d) {
       var info = add(el('div'), el('b', null, d.n || 'A friend'), el('small', null, d.t ? ago(d.t) : ''));
       if (d.d) info.appendChild(el('div', 'am-ded', d.d));
+      var nt = wallNote(d);
+      if (nt) info.appendChild(noteBox(d, nt));
       var amt = add(el('div', 'am-amt'), document.createTextNode(money(d.a)));
       UI.dgrid.appendChild(add(el('div', 'am-donor'), info, amt));
     });
@@ -1535,6 +1567,28 @@
     if (q && !list.length) { UI.dEmpty.hidden = false; UI.dEmpty.textContent = 'No donors match “' + UI.search.value + '”.'; }
     else UI.dEmpty.textContent = 'Be one of the first to light the way.';
     UI.more.hidden = list.length <= UI.shown;
+  }
+  /* the note under a donor's name: 2 lines when closed; "Read more" / "Show less" opens it inside the box */
+  function noteBox(d, text) {
+    var key = noteKey(d);
+    UI.openNotes = UI.openNotes || {};
+    var open = !!UI.openNotes[key];
+    var w = el('div', 'am-dnote-w' + (open ? ' open' : ''));
+    var p = el('p', 'am-dnote-t', text);
+    var b = el('button', 'am-dnote-b', open ? 'Show less' : 'Read more'); b.type = 'button';
+    b.setAttribute('aria-expanded', String(open));
+    b.hidden = !open;
+    b.addEventListener('click', function () {
+      var now = !w.classList.contains('open');
+      w.classList.toggle('open', now); UI.openNotes[key] = now;
+      b.textContent = now ? 'Show less' : 'Read more'; b.setAttribute('aria-expanded', String(now));
+    });
+    add(w, p, b);
+    /* show "Read more" only when the closed note is actually cut off (checked after it is on the page) */
+    var check = function () { if (!w.isConnected) return; if (!w.classList.contains('open')) b.hidden = p.scrollHeight <= p.clientHeight + 1; };
+    setTimeout(check, 0); setTimeout(check, 600);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(check);
+    return w;
   }
   function apply(s) {
     if (!s || !s.ok) return;
@@ -1651,14 +1705,18 @@
         /* Dec 15, 2026 (Quality Reviewer): hide the chat button while the gift pop-up is open, so it never covers the form */
         var modal = !!(UI.ov && UI.ov.className === 'on');
         [].forEach.call(document.querySelectorAll('[id^="gb-widget"]'), function (w) {
-          if (modal) { if (w.style.getPropertyValue('visibility') !== 'hidden') w.style.setProperty('visibility', 'hidden', 'important'); }
-          else if (w.style.getPropertyValue('visibility') === 'hidden') w.style.removeProperty('visibility');
           if (on) { if (w.style.getPropertyValue('bottom') !== '86px') w.style.setProperty('bottom', '86px', 'important'); }
           else if (w.style.getPropertyValue('bottom') === '86px') w.style.setProperty('bottom', '14px', 'important');
+          /* Dec 15, 2026 (Quality Reviewer): on phones the chat button, even lifted, sat on donor card amounts above the sticky bar.
+             Hide it while the gift pop-up is open, and while the sticky bar shows on phones (760 px and narrower). Decided in one step, so it never flickers. */
+          var hide = modal || (on && window.innerWidth <= 760);
+          if (hide) { if (w.style.getPropertyValue('visibility') !== 'hidden') w.style.setProperty('visibility', 'hidden', 'important'); }
+          else if (w.style.getPropertyValue('visibility') === 'hidden') w.style.removeProperty('visibility');
         });
       }
       liftChatNow = lift;
       lift();
+      window.addEventListener('resize', lift);
       try { new MutationObserver(lift).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] }); } catch (e) {}
     })();
     document.title = 'Annual Matching Campaign - ' + CFG.ORG;
