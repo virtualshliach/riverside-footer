@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-15f';
+  var VERSION = 'matching-2026 2026-12-15g';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -55,9 +55,10 @@
        with no tiers, levels or amounts. Set MATCHER_TIERS to true to bring back the tiers grouped by level. */
     MATCHER_TIERS: false,
     /* A smaller second line under a matcher's name. The Campaign Office note is office only and is not sent to the page, so this line lives here. */
-    MATCHER_NOTES: { 'Dr. Charles Hyman': 'In loving memory of Abby Hyman' },
+    MATCHER_NOTES: { 'Dr. Charles Hyman': 'In loving memory of Abby Hyman', 'Charles Hyman': 'In loving memory of Abby Hyman' },
+    /* Dec 15, 2026 (Rabbi Fuss): no "Dr." title on the page; shown as 'Charles Hyman' with the memorial line beneath, as in the email (MATCHER_DISPLAY) */
     /* Dec 15, 2026 (Rabbi Fuss): show this matcher as 'Aryeh & Edis Fuss'. The name comes from the Campaign Office Sheet, so only the name shown on the page changes here. */
-    MATCHER_DISPLAY: { 'Aryeh Leib & Edis Fuss': 'Aryeh & Edis Fuss' },
+    MATCHER_DISPLAY: { 'Aryeh Leib & Edis Fuss': 'Aryeh & Edis Fuss', 'Dr. Charles Hyman': 'Charles Hyman' },
     /* "Our story" timeline (Rabbi Fuss's donor deck, slide 11, Dec 14 2026): year, caption, photo in campaign/timeline/ */
     TIMELINE: [
       ['2005', 'Welcomed to Riverside by Mayor Loveridge', 't00.jpg'],
@@ -170,11 +171,27 @@
   /* ---------- styles (the mockup's palette and type) ---------- */
   var C = { teal: '#0a5769', tealD: '#063b48', tealDD: '#042a34', tealL: '#e6f0f2', gold: '#b08141', goldL: '#e2b866', goldLL: '#f7e2b0',
     cream: '#fbf6ee', ink: '#1d2a2f', muted: '#5d6b70', line: '#e3e7e8' };
+  /* one type scale for the page (and the gift pop-up, in donate-2026.js): ties go up below 24 px and down from 24 px */
+  var TYPE_SCALE = [12, 13, 14, 16, 18, 20, 22, 24, 28, 32, 40, 52];
+  function typeScale(t) {
+    return t.replace(/font-size:([\d.]+)px/g, function (m, v) {
+      v = parseFloat(v);
+      var best = TYPE_SCALE[0];
+      for (var i = 1; i < TYPE_SCALE.length; i++) {
+        var d = Math.abs(TYPE_SCALE[i] - v), bd = Math.abs(best - v);
+        if (d < bd || (d === bd && v < 24)) best = TYPE_SCALE[i];
+      }
+      return 'font-size:' + best + 'px';
+    }).replace(/font-family:"Frank Ruhl Libre",Georgia,serif/g, 'font-family:Mulish,Arial,sans-serif')
+      .replace(/font-family:Georgia,serif/g, 'font-family:Mulish,Arial,sans-serif')
+      .replace(/font-weight:900/g, 'font-weight:800').replace(/font:900 /g, 'font:800 ')
+      .replace(/font-weight:600/g, 'font-weight:700').replace(/font-weight:500/g, 'font-weight:400');
+  }
   function css() {
     if (document.getElementById('amc26-css')) return;
     if (!document.getElementById('amc26-fonts')) {
       var l = document.createElement('link'); l.id = 'amc26-fonts'; l.rel = 'stylesheet';
-      l.href = 'https://fonts.googleapis.com/css2?family=Mulish:wght@400;600;700;800;900' + String.fromCharCode(38) +
+      l.href = 'https://fonts.googleapis.com/css2?family=Mulish:wght@400;700;800' + String.fromCharCode(38) +
         'family=Frank+Ruhl+Libre:wght@500;700' + String.fromCharCode(38) + 'display=swap';
       (document.head || document.documentElement).appendChild(l);
     }
@@ -660,7 +677,20 @@
       R + '.am-tiers .am-other:hover,' + R + '.am-tiers .am-other:focus-visible{border-color:' + C.goldL + ';background:rgba(255,255,255,.12)}',
       '@media (max-width:700px){' + R + '.am-tiers .am-tgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}' + R + '.am-tiers .am-tier{padding:20px 6px 18px}' + R + '.am-tiers .am-tier b{font-size:28px}' + R + '.am-tiers .am-lead{font-size:16px}}'
     ];
-    var st = document.createElement('style'); st.id = 'amc26-css'; st.textContent = rules.join('\n');
+    /* Dec 15, 2026 (Rabbi Fuss: "one clear font for everything"): the type system.
+       One family, Mulish, for everything; the Frank Ruhl Libre italic only for the banner line, the quotes and the memorial line.
+       Sizes snap to one scale (12 13 14 16 18 20 22 24 28 32 40 52 px; nothing under 12), weights to 400 / 700 / 800. */
+    var typeRules = [
+      R + '.am-sub,' + R + '.am-stx blockquote,' + R + '.am-quote blockquote,' + R + '.am-mnames .am-mmem{font-family:"Frank Ruhl Libre",Georgia,serif;font-style:italic;font-weight:500}',
+      R + '.am-tl h2 em{font-style:normal;font-weight:inherit}' + R + '.am-tlend p,' + R + '.am-donor .am-ded{font-style:normal}' + R + '.am-stx cite{font-weight:400}',
+      R + '.am-mcd b,#amc26-ov #dn26 .dn-st b{font-weight:800}' + R + '.am-foot small{font-size:12px}',
+      R + '.am-pa,#amc26-ov .am-x,#amc26-tm .am-x{font-family:Mulish,Arial,sans-serif}',
+      R + '.am-mnames li,' + R + '.am-matchers.am-mnames-on .am-mnames li{font-size:20px;letter-spacing:-.005em}' + R + '.am-mnames .am-mnm{font-weight:700}',
+      R + '.am-mnames .am-mmem,' + R + '.am-matchers.am-mnames-on .am-mnames .am-mmem{font-size:14px}',
+      R + '.am-intro{font-size:20px;font-weight:400}',
+      '@media (max-width:600px){' + R + '.am-mnames li,' + R + '.am-matchers.am-mnames-on .am-mnames li{font-size:18px}' + R + '.am-intro{font-size:18px}}'
+    ];
+    var st = document.createElement('style'); st.id = 'amc26-css'; st.textContent = typeScale(rules.join('\n')) + '\n' + typeRules.join('\n');
     (document.head || document.documentElement).appendChild(st);
   }
 

@@ -71,7 +71,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'donate-2026 2026-12-15b';
+  var VERSION = 'donate-2026 2026-12-15c';
   var MATCH = 'Annual Matching Campaign';
   var MATCH_TAG = 'matching-2026';
   var COVER_ID = 'dn26-cover';
@@ -218,6 +218,18 @@
   var SITE_LOGO = '#header_branding .site-logo-wrapper img, #header_branding img, .site-logo-wrapper img';
 
   /* ---------- styles ---------- */
+  /* Dec 15, 2026 (Rabbi Fuss: "one clear font for everything"): on the campaign page only, the gift pop-up follows the page's
+     type system (matching-2026.js typeScale): sizes snap to 12 13 14 16 18 20 22 24 28 32 px, weights to 400 / 700 / 800.
+     The Donate page (/donation) keeps its own look. */
+  function campaignType(t) {
+    var S = [12, 13, 14, 16, 18, 20, 22, 24, 28, 32, 40, 52];
+    return t.replace(/font-size:([\d.]+)px/g, function (m, v) {
+      v = parseFloat(v);
+      var best = S[0];
+      for (var i = 1; i < S.length; i++) { var dd = Math.abs(S[i] - v), bd = Math.abs(best - v); if (dd < bd || (dd === bd && v < 24)) best = S[i]; }
+      return 'font-size:' + best + 'px';
+    }).replace(/font-weight:900/g, 'font-weight:800').replace(/font-weight:600/g, 'font-weight:700').replace(/font-weight:500/g, 'font-weight:400');
+  }
   function cssCampaign() {
     return '#dn26 .dn-seg3 button{flex:1 1 0;white-space:nowrap}' +
       '#dn26 .dn-splitrow[hidden]{display:none}#dn26 .dn-seg button.dn-split::before{content:none}' +
@@ -483,7 +495,7 @@
     ];
     var st = document.createElement('style');
     st.id = 'dn26-css';
-    st.textContent = rules.join('\n') + (PAGE.campaign ? '\n' + cssCampaign() : '');
+    st.textContent = PAGE.campaign ? campaignType(rules.join('\n') + '\n' + cssCampaign()) : rules.join('\n');
     (document.head || document.documentElement).appendChild(st);
   }
 
