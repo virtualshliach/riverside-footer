@@ -11,11 +11,13 @@
    - A credit card gift: "Charge a card" opens the campaign's own gift form, so it goes to Stripe,
      the ChabadOne form and the Sheet like any online gift.
    - Matchers by level, campaign settings (goal, dates, extra), and reports (by day, method, type,
-     donor) with a CSV download. */
+     donor) with a CSV download.
+   - Fix mistakes (Dec 14, 2026; needs campaign Apps Script 2026-12-14b): Edit on every gift (by hand: everything;
+     online: donor wall name, anonymous, dedication, note, since the charge itself can't change here) and on every matcher. */
 (function () {
   'use strict';
 
-  var VERSION = 'campaign-admin-2026 2026-12-11a';
+  var VERSION = 'campaign-admin-2026 2026-12-14a';
   var ADMIN_AID = '7739373';   /* hidden ChabadOne page "Campaign Office" (not in menus or search), made Dec 11, 2026 */
   var API = 'https://script.google.com/macros/s/AKfycbx3Z5vbbWZe9Up8Mqhmb6VO43123zp5NSJ612cavhiTP1mqftf-0gAnmUvhUx-4njA/exec';
   var CAMPAIGN_URL = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7739262/jewish/2026-Annual-Matching-Campaign.htm#amc26-give';
@@ -95,6 +97,11 @@
       R + '.a-btn.a-ghost{background:#fff;border:1px solid #c9d6db;color:' + INK + '}',
       R + '.a-btn.a-navy{background:' + NAVY + ';color:#fff}',
       R + '.a-btn.a-del{background:#fff;color:#b23b3b;border:1px solid #e8c4c4;padding:6px 10px;font-size:12.5px}',
+      R + '.a-btn.a-edit{background:#fff;color:' + NAVY + ';border:1px solid #c9d6db;padding:6px 12px;font-size:12.5px}',
+      R + 'td.a-act{white-space:nowrap}' + R + 'td.a-act .a-btn+.a-btn{margin-left:6px}',
+      R + '.a-head{justify-content:space-between;margin-top:0;margin-bottom:6px}' + R + '.a-head h2{margin-bottom:0}',
+      R + '.a-mrow{margin-bottom:12px}' + R + '.a-head + .a-msg{margin:0 0 12px}' + R + '.a-head + .a-sum{margin:0 0 14px}',
+      R + '.a-card.a-editing{border-color:' + GOLD + ';box-shadow:0 0 0 2px #f3e6c6}',
       R + '.a-btn:disabled{opacity:.5;cursor:default}',
       R + '.a-msg{font-size:14px;margin-top:10px;min-height:1em}' + R + '.a-msg.err{color:#b23b3b}' + R + '.a-msg.ok{color:#1d7a5f}',
       R + '.a-sum{background:#faf5ea;border:1px solid #eadfc6;border-radius:10px;padding:10px 14px;font-size:14px;margin-top:12px}',
@@ -115,7 +122,7 @@
   }
 
   /* ---------- state ---------- */
-  var S = { pw: sget(PW_KEY), data: null, tab: 'add', filter: '', src: '', sort: { k: 'date', d: -1 } };
+  var S = { pw: sget(PW_KEY), data: null, tab: 'add', filter: '', src: '', sort: { k: 'date', d: -1 }, edit: null, mEdit: null };
   var root, body, msg;
 
   function setMsg(t, kind) { if (!msg) return; msg.textContent = t || ''; msg.className = 'a-msg' + (kind ? ' ' + kind : ''); }
@@ -176,7 +183,7 @@
     tabBox = el('div', 'a-tabs');
     [['add', 'Add a gift'], ['gifts', 'All gifts'], ['reports', 'Reports'], ['matchers', 'Matchers'], ['settings', 'Settings']].forEach(function (t) {
       var b = el('button', 'a-tab', t[1]); b.type = 'button'; b.setAttribute('data-t', t[0]);
-      b.addEventListener('click', function () { S.tab = t[0]; setMsg(''); paint(); });
+      b.addEventListener('click', function () { S.tab = t[0]; S.edit = null; S.mEdit = null; setMsg(''); paint(); });
       tabBox.appendChild(b);
     });
     msg = el('p', 'a-msg');
@@ -196,16 +203,54 @@
       add(el('div', 'a-kpi'), el('b', null, String(t.count)), el('span', null, 'gifts · ' + t.monthly + ' monthly · ' + t.split + ' split')));
     [].forEach.call(tabBox.children, function (b) { b.className = 'a-tab' + (b.getAttribute('data-t') === S.tab ? ' on' : ''); });
     pane.textContent = '';
-    ({ add: paneAdd, gifts: paneGifts, reports: paneReports, matchers: paneMatchers, settings: paneSettings })[S.tab]();
+    ({ add: paneAdd, edit: paneEdit, gifts: paneGifts, reports: paneReports, matchers: paneMatchers, settings: paneSettings })[S.tab]();
   }
 
   /* ---------- add a gift ---------- */
   var draft = null;
-  function paneAdd() {
-    var d = S.data;
+  function paneEdit() {
+    var g = S.edit;
+    if (!g) { S.tab = 'gifts'; paneGifts(); return; }
+    if (g.src === 'Online') paneEditOnline(g); else paneAdd(g);
+  }
+  function splitDed(t) { var m = /^(In honor of|In memory of)\s+(.*)$/i.exec(String(t || '').trim()); return m ? [m[1].charAt(0).toUpperCase() + m[1].slice(1).toLowerCase(), m[2]] : ['', String(t || '').trim()]; }
+  function backToGifts() { S.edit = null; S.tab = 'gifts'; setMsg(''); paint(); }
+  /* online (Stripe) gift: the charge can't change here, only how it shows */
+  function paneEditOnline(g) {
+    var wall = inp('text', 'e.g. The Cohen Family', 80), anon = inp('checkbox'), dedKind = sel([['', 'No dedication'], ['In honor of', 'In honor of'], ['In memory of', 'In memory of']]),
+      dedName = inp('text', 'Name', 100), note = inp('text', '', 300);
+    var dd = splitDed(g.ded);
+    wall.value = g.wall || ''; anon.checked = !!g.anon; dedKind.value = dd[0]; dedName.value = dd[1]; note.value = g.note || '';
+    if (!dd[0] && dd[1]) dedKind.value = 'In honor of';
+    var dedNameW = field('Dedicated to', dedName);
+    function upd() { dedNameW.style.display = dedKind.value ? '' : 'none'; wall.disabled = anon.checked; }
+    [anon, dedKind].forEach(function (x) { x.addEventListener('change', upd); });
+    var save = btn('Save changes', 'a-navy'), cancel = btn('Cancel', 'a-ghost');
+    cancel.addEventListener('click', backToGifts);
+    save.addEventListener('click', function () {
+      if (dedKind.value && !dedName.value.trim()) { setMsg('Please enter who the gift is dedicated to.', 'err'); return; }
+      save.disabled = true;
+      run('updateGift', { src: 'Online', key: g.key, wall: anon.checked ? '' : wall.value, anon: anon.checked ? 'yes' : 'no',
+        ded: dedKind.value ? dedKind.value + ' ' + dedName.value.trim() : '', note: note.value }, 'Gift updated. The page shows the change within a minute.')
+        .then(function (ok) { save.disabled = false; if (ok) { S.edit = null; S.tab = 'gifts'; paint(); setMsg('Gift updated. The page shows the change within a minute.', 'ok'); } });
+    });
+    var info = el('div', 'a-sum');
+    add(info, el('b', null, (g.name || g.shown || 'Online gift') + ': ' + money(g.amount) + (g.type === 'One time' ? '' : ' · ' + g.type + (g.payments > 1 ? ' × ' + g.payments : '')) + ', ' + g.date + '. '),
+      document.createTextNode('This is a card gift through Stripe, so the amount and the charge can’t be changed here (refunds and changes are made in Stripe). You can fix how it shows on the donor wall, the dedication and the office note.'));
+    add(pane, add(el('div', 'a-card'), add(el('div', 'a-row a-head'), el('h2', null, 'Edit online gift'), cancel.cloneNode(true)),
+      info,
+      add(el('div', 'a-grid'), field('Name on the donor wall', wall, 'Empty: uses first and last name'), field('Dedication', dedKind), dedNameW,
+        add(el('div', 'a-wide'), field('Note (office only)', note)),
+        add(el('div', 'a-wide a-row'), add(el('label', 'a-chk'), anon, el('span', null, 'Anonymous (shows “Anonymous” on the wall)')))),
+      add(el('div', 'a-row'), save, cancel)));
+    pane.querySelector('.a-head .a-ghost').addEventListener('click', backToGifts);
+    upd();
+  }
+  function paneAdd(eg) {
+    var d = S.data, editing = !!eg;
     var f = {
       date: inp('date'), first: inp('text', '', 60), last: inp('text', '', 60), email: inp('email', '', 120), phone: inp('tel', '', 40),
-      method: sel([['Card', 'Credit card (Stripe)']].concat(d.methods.map(function (m) { return [m, m === 'DAF' ? 'Donor-advised fund (DAF)' : m]; }))),
+      method: sel((editing ? [] : [['Card', 'Credit card (Stripe)']]).concat(d.methods.map(function (m) { return [m, m === 'DAF' ? 'Donor-advised fund (DAF)' : m]; }))),
       schedule: sel(d.schedules.map(function (s) { return [s, s === 'Split' ? 'Split payments' : s]; })),
       payments: inp('number'), amount: inp('text', '0.00'), wall: inp('text', 'e.g. The Cohen Family', 80),
       anon: inp('checkbox'), showWall: inp('checkbox'), matched: inp('checkbox'),
@@ -214,7 +259,14 @@
     };
     f.date.value = today(); f.payments.min = 2; f.payments.max = 36; f.payments.value = 12;
     f.amount.inputMode = 'decimal'; f.showWall.checked = true; f.matched.checked = true; f.method.value = 'Check';
-    if (draft) Object.keys(draft).forEach(function (k) { if (f[k]) { if (f[k].type === 'checkbox') f[k].checked = draft[k]; else f[k].value = draft[k]; } });
+    if (editing) {
+      var dd = splitDed(eg.ded);
+      f.date.value = eg.day || today(); f.first.value = eg.first || ''; f.last.value = eg.last || ''; f.email.value = eg.email || ''; f.phone.value = eg.phone || '';
+      f.method.value = d.methods.indexOf(eg.method) > -1 ? eg.method : 'Other'; f.schedule.value = d.schedules.indexOf(eg.type) > -1 ? eg.type : 'One time';
+      if (eg.type === 'Split') f.payments.value = eg.payments; f.amount.value = eg.amount; f.wall.value = eg.wall || '';
+      f.anon.checked = !!eg.anon; f.showWall.checked = eg.showWall !== false; f.matched.checked = eg.matched !== false;
+      f.dedKind.value = dd[0] || (dd[1] ? 'In honor of' : ''); f.dedName.value = dd[1]; f.note.value = eg.note || ''; f.by.value = (draft && draft.by) || '';
+    } else if (draft) Object.keys(draft).forEach(function (k) { if (f[k]) { if (f[k].type === 'checkbox') f[k].checked = draft[k]; else f[k].value = draft[k]; } });
     var payW = field('Number of payments', f.payments, '2 to 36');
     var dedNameW = field('Dedicated to', f.dedName);
     var sum = el('div', 'a-sum');
@@ -223,8 +275,10 @@
       document.createTextNode('That way the card goes to Stripe (never to us), the gift goes to the ChabadOne form and the Sheet, and the donor gets a receipt. Use the donor’s details, dedication, donor wall name and split payments right in that form.'));
     var openCard = btn('Open the gift form to charge a card', 'a-navy');
     openCard.addEventListener('click', function () { window.open(CAMPAIGN_URL, '_blank', 'noopener'); });
+    var backB = btn('← Back to check, cash and other ways to pay', 'a-ghost');
+    backB.addEventListener('click', function () { f.method.value = (draft && draft.lastOffline) || 'Check'; upd(); try { f.method.focus(); } catch (e) {} });
     var grid = add(el('div', 'a-grid'),
-      field('Payment method', f.method), field('Date received', f.date), field('Schedule', f.schedule),
+      field('Date received', f.date), field('Schedule', f.schedule), el('div'),
       field('First name', f.first), field('Last name', f.last), field('Email', f.email),
       field('Phone', f.phone), field('Amount (each payment)', f.amount), payW,
       field('Name on the donor wall', f.wall, 'Empty: uses first and last name'),
@@ -235,12 +289,19 @@
         add(el('label', 'a-chk'), f.anon, el('span', null, 'Anonymous (shows “Anonymous” on the wall)')),
         add(el('label', 'a-chk'), f.showWall, el('span', null, 'Show on the donor wall')),
         add(el('label', 'a-chk'), f.matched, el('span', null, 'Matched (counts double)'))));
-    var save = btn('Add this gift', 'a-navy');
-    var offline = add(el('div'), grid, sum, add(el('div', 'a-row'), save));
-    var cardBox = add(el('div', 'a-hide'), cardNote, add(el('div', 'a-row'), openCard));
-    function snap() { draft = {}; Object.keys(f).forEach(function (k) { draft[k] = f[k].type === 'checkbox' ? f[k].checked : f[k].value; }); }
+    var save = btn(editing ? 'Save changes' : 'Add this gift', 'a-navy'), cancel = btn('Cancel', 'a-ghost');
+    cancel.addEventListener('click', backToGifts);
+    var offline = add(el('div'), grid, sum, add(el('div', 'a-row'), save, editing ? cancel : null));
+    var cardBox = add(el('div', 'a-hide'), cardNote, add(el('div', 'a-row'), openCard, backB));
+    var methodRow = add(el('div', 'a-grid a-mrow'), field('Payment method', f.method));
+    var lastOffline = f.method.value === 'Card' ? 'Check' : f.method.value;
+    function snap() {
+      if (editing) return;
+      draft = { lastOffline: lastOffline }; Object.keys(f).forEach(function (k) { draft[k] = f[k].type === 'checkbox' ? f[k].checked : f[k].value; });
+    }
     function upd() {
       var card = f.method.value === 'Card';
+      if (!card) lastOffline = f.method.value;
       offline.className = card ? 'a-hide' : ''; cardBox.className = card ? '' : 'a-hide';
       var sc = f.schedule.value;
       payW.style.display = sc === 'Split' ? '' : 'none';
@@ -259,18 +320,29 @@
       if (!f.first.value.trim() && !f.last.value.trim() && !f.wall.value.trim()) { setMsg('Please enter a name.', 'err'); return; }
       if (f.dedKind.value && !f.dedName.value.trim()) { setMsg('Please enter who the gift is dedicated to.', 'err'); return; }
       save.disabled = true;
-      run('addGift', {
+      var data = {
         date: f.date.value, first: f.first.value, last: f.last.value, email: f.email.value, phone: f.phone.value,
         method: f.method.value, schedule: f.schedule.value, payments: f.payments.value, amount: amt,
         wall: f.anon.checked ? '' : f.wall.value, anon: f.anon.checked ? 'yes' : 'no', showWall: f.showWall.checked ? 'yes' : 'no',
         matched: f.matched.checked ? 'yes' : 'no', ded: f.dedKind.value ? f.dedKind.value + ' ' + f.dedName.value.trim() : '',
-        note: f.note.value, by: f.by.value || 'Admin page'
-      }, 'Gift added. It’s in the Sheet and on the page within a minute.').then(function (ok) {
+        note: f.note.value, by: f.by.value || (editing ? '' : 'Admin page')
+      };
+      if (editing) {
+        data.src = 'Manual'; data.row = eg.row; data.id = eg.key;
+        run('updateGift', data, 'Gift updated.').then(function (ok) {
+          save.disabled = false;
+          if (ok) { S.edit = null; S.tab = 'gifts'; paint(); setMsg('Gift updated. The page shows the change within a minute.', 'ok'); }
+        });
+        return;
+      }
+      run('addGift', data, 'Gift added. It’s in the Sheet and on the page within a minute.').then(function (ok) {
         save.disabled = false;
-        if (ok) { var by = f.by.value; draft = { by: by, method: f.method.value }; S.tab = 'add'; paint(); }
+        if (ok) { var by = f.by.value; draft = { by: by, method: f.method.value, lastOffline: f.method.value }; S.tab = 'add'; paint(); }
       });
     });
-    add(pane, add(el('div', 'a-card'), el('h2', null, 'Add a gift'), offline, cardBox));
+    var head = add(el('div', 'a-row a-head'), el('h2', null, editing ? 'Edit gift' : 'Add a gift'));
+    if (editing) { var c2 = btn('Cancel', 'a-ghost'); c2.addEventListener('click', backToGifts); head.appendChild(c2); }
+    add(pane, add(el('div', 'a-card'), head, editing ? el('p', 'a-msg', 'Entered by hand' + (eg.date ? ' · ' + eg.date : '') + '. Change anything and save.') : null, methodRow, offline, cardBox));
     upd();
   }
 
@@ -313,7 +385,10 @@
           if (c[0] === 'type' && g.payments > 1 && v === 'Split') v = 'Split × ' + g.payments;
           tr.appendChild(el('td', c[2] ? 'n' : null, c[2] ? money(v) : String(v == null ? '' : v)));
         });
-        var act = el('td');
+        var act = el('td', 'a-act');
+        var ed = btn('Edit', 'a-edit');
+        ed.addEventListener('click', function () { S.edit = g; S.tab = 'edit'; setMsg(''); paint(); try { window.scrollTo(0, root.offsetTop); } catch (e) {} });
+        act.appendChild(ed);
         if (g.src === 'Manual') {
           var del = btn('Delete', 'a-del');
           del.addEventListener('click', function () {
@@ -380,39 +455,44 @@
 
   /* ---------- matchers ---------- */
   function paneMatchers() {
-    var d = S.data;
+    var d = S.data, me = S.mEdit;
     var name = inp('text', 'As it should be shown', 100), level = sel(d.levels.map(function (l) { return [l[0], l[0] + ' · ' + money(l[1]) + (l[0] === 'Visionary' ? '+' : '')]; }));
     var amount = inp('text', 'Optional'), anon = inp('checkbox'), show = inp('checkbox'), plan = inp('checkbox'), note = inp('text', 'Office only', 200);
     show.checked = true; level.value = 'Partner';
+    if (me) { name.value = me.name; level.value = me.level; amount.value = me.amount || ''; anon.checked = !!me.anon; show.checked = me.show !== false; plan.checked = !!me.plan; note.value = me.note || ''; }
     level.addEventListener('change', function () { var l = d.levels.filter(function (x) { return x[0] === level.value; })[0]; if (l && !amount.value) amount.placeholder = money(l[1]); });
-    var save = btn('Add matcher', 'a-navy');
+    var save = btn(me ? 'Save changes' : 'Add matcher', 'a-navy'), cancel = btn('Cancel', 'a-ghost');
+    cancel.addEventListener('click', function () { S.mEdit = null; setMsg(''); paint(); });
     save.addEventListener('click', function () {
       if (!name.value.trim()) { setMsg('Please enter the name as it should be shown.', 'err'); return; }
       save.disabled = true;
-      run('addMatcher', { name: name.value, level: level.value, amount: num(amount.value) || '', anon: anon.checked ? 'yes' : 'no', show: show.checked ? 'yes' : 'no', plan: plan.checked ? 'yes' : '', note: note.value },
-        'Matcher added. It shows on the page within a minute.').then(function () { save.disabled = false; });
+      var data = { name: name.value, level: level.value, amount: num(amount.value) || '', anon: anon.checked ? 'yes' : 'no', show: show.checked ? 'yes' : 'no', plan: plan.checked ? 'yes' : '', note: note.value };
+      if (me) { data.row = me.row; data.oldName = me.name; }
+      run(me ? 'updateMatcher' : 'addMatcher', data, me ? 'Matcher updated. The page shows the change within a minute.' : 'Matcher added. It shows on the page within a minute.')
+        .then(function (ok) { save.disabled = false; if (ok && me) { S.mEdit = null; paint(); setMsg('Matcher updated. The page shows the change within a minute.', 'ok'); } });
     });
-    var form = add(el('div', 'a-card'), el('h2', null, 'Add a matcher'),
+    var form = add(el('div', 'a-card' + (me ? ' a-editing' : '')), el('h2', null, me ? 'Edit matcher: ' + me.name : 'Add a matcher'),
       add(el('div', 'a-grid'), field('Name on the page', name), field('Level', level), field('Amount', amount),
         add(el('div', 'a-wide'), field('Note (office only)', note)),
         add(el('div', 'a-wide a-row'),
           add(el('label', 'a-chk'), anon, el('span', null, 'Anonymous')),
           add(el('label', 'a-chk'), show, el('span', null, 'Show on the page')),
           add(el('label', 'a-chk'), plan, el('span', null, 'On an installment plan')))),
-      add(el('div', 'a-row'), save));
+      add(el('div', 'a-row'), save, me ? cancel : null));
     var t = el('table'), hr = el('tr');
     ['Name', 'Level', 'Amount', 'Anonymous', 'On page', 'Installments', 'Note', ''].forEach(function (h, i) { hr.appendChild(el('th', i === 2 ? 'n' : null, h)); });
     t.appendChild(add(el('thead'), hr));
     var tb = el('tbody');
     var order = d.levels.map(function (l) { return l[0]; });
     d.matchers.slice().sort(function (a, b) { return order.indexOf(a.level) - order.indexOf(b.level); }).forEach(function (m) {
-      var del = btn('Delete', 'a-del');
+      var del = btn('Delete', 'a-del'), ed = btn('Edit', 'a-edit');
       del.addEventListener('click', function () {
         if (del.getAttribute('data-sure') !== '1') { del.setAttribute('data-sure', '1'); del.textContent = 'Sure? Delete'; return; }
         run('deleteMatcher', { row: m.row, name: m.name }, 'Matcher deleted.');
       });
+      ed.addEventListener('click', function () { S.mEdit = m; setMsg(''); paint(); try { window.scrollTo(0, root.offsetTop); } catch (e) {} });
       tb.appendChild(add(el('tr'), el('td', null, m.name), el('td', null, m.level), el('td', 'n', m.amount ? money(m.amount) : ''),
-        el('td', null, m.anon ? 'Yes' : ''), el('td', null, m.show ? 'Yes' : 'No'), el('td', null, m.plan ? 'Yes' : ''), el('td', null, m.note || ''), add(el('td'), del)));
+        el('td', null, m.anon ? 'Yes' : ''), el('td', null, m.show ? 'Yes' : 'No'), el('td', null, m.plan ? 'Yes' : ''), el('td', null, m.note || ''), add(el('td', 'a-act'), ed, del)));
     });
     t.appendChild(tb);
     add(pane, form, add(el('div', 'a-card'), el('h2', null, 'Matchers (' + d.matchers.length + ')'),

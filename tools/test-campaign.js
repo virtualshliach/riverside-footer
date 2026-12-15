@@ -224,7 +224,7 @@ function full(url, aid) {
   ok(ov.className === 'on' && onChip && onChip.textContent === '$1,800', 'a giving level opens the pop-up with that amount chosen ($1,800)');
   ov.querySelector('.am-x').click();
   ok(!/Pacific|year-end/i.test(f.d.getElementById('amc26').querySelector('h1').textContent) && /Building Jewish\sLife/.test(f.d.querySelector('#amc26 h1').textContent), 'banner headline is the theme (not renamed by the gift form)');
-  ok(f.d.querySelectorAll('#amc26 .am-photo').length === 5 && /banner-barmitzvah\.webp/.test(f.d.querySelector('#amc26 .am-photo.on').src), 'banner shows five Riverside photos (bar mitzvah, UCR, Mommies & Munchkins, camp, candle lighting), the first one on');
+  ok(f.d.querySelectorAll('#amc26 .am-photo').length === 11 && /banner-barmitzvah\.webp/.test(f.d.querySelector('#amc26 .am-photo.on').src), 'banner shows the 11 trial photos (Rabbi Fuss, Dec 14), the bar mitzvah one on first');
   ok(f.requests.some(function (u) { return /donate-2026\.js\?v=/.test(u); }), 'matching-2026.js loaded donate-2026.js with the version stamp');
   var park = f.d.getElementById('formContainer');
   ok(park && /dn26-park/.test(park.className) && f.w.getComputedStyle(park).display !== 'none', 'ChabadOne form parked off-screen, never display:none');
@@ -250,6 +250,7 @@ function full(url, aid) {
     /'7739373': \{ coverId: 'amca-cover', cover: '#ffffff' \}/.test(HEADER), 'footer.js and header.js list the admin page');
   ok(!/password\s*[:=]\s*'[^']+'/i.test(ADMIN), 'no password in the admin page code');
   ok(/noindex/.test(ADMIN), 'admin page asks search engines not to index it');
+  ok(/'updateGift'/.test(ADMIN) && /'updateMatcher'/.test(ADMIN) && /Back to check, cash and other ways to pay/.test(ADMIN), 'office page can edit gifts and matchers, and go back from the card option');
   var AURL = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7739373/jewish/Campaign-Office.htm';
   var DATA = { settings: { goal: 772000, start: '2026-12-15T10:00:00-08:00', end: '2026-12-17T22:00:00-08:00', match: 2, months: 12, extra: 0 },
     totals: { raised: 2000, online: 0, manual: 2000, count: 1, monthly: 0, split: 0 },
