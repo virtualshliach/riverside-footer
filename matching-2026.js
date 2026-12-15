@@ -252,15 +252,18 @@
       R + '.am-mcd{display:none}',
       R + '.am-nw{white-space:nowrap}',
       R + '.am-fade{display:none}',
-      R + '.am-note{background:' + C.tealD + ';color:#bcd7dd;font-size:12px;text-align:center;padding:8px 14px}',
+      R + '.am-note{background:' + C.tealD + ';color:rgba(255,255,255,.9);font-size:15px;line-height:1.45;text-align:center;padding:9px 14px}',
       R + '.am-note b{color:' + C.goldLL + '}',
       /* Dec 14, 2026 (Rabbi Fuss): context line under the progress bar, with a "Why this goal?" toggle */
-      R + '.am-ctx{background:' + C.cream + ';color:' + C.muted + ';text-align:center;padding:12px 16px 13px;border-bottom:1px solid ' + C.line + '}',
+      R + '.am-ctx{background:' + C.cream + ';color:' + C.muted + ';text-align:center;padding:22px 16px 22px;border-bottom:1px solid ' + C.line + '}',
       R + '.am-ctx p{margin:0 auto;max-width:560px}',
-      R + '.am-ctxl{font-size:13px;line-height:1.45;letter-spacing:.01em}',
-      R + '.am-whyb{display:inline-block;margin-top:3px;padding:2px 4px;border:0;background:none;font:inherit;font-size:12.5px;font-weight:700;color:#9A6B2F;text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
+      R + '.am-ctxl{font-size:16px;font-weight:500;color:#33424A;line-height:1.45;letter-spacing:.01em}',
+      R + '.am-whyb{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:2px 4px;border:0;background:none;font:inherit;font-size:15px;font-weight:700;color:#9A6B2F;text-decoration:underline;text-underline-offset:3px;cursor:pointer}',
       R + '.am-whyb:hover{color:#7d5524}',
       R + '.am-whyb:focus-visible{outline:2px solid #9A6B2F;outline-offset:2px;border-radius:3px}',
+      R + '.am-whyb .am-whyc{width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}',
+      R + '.am-whyb[aria-expanded="true"] .am-whyc{transform:rotate(-135deg) translateY(-2px)}',
+      R + '.am-whyp{margin-top:16px!important}',
       R + '.am-whyp{margin-top:8px!important;font-size:13.5px;line-height:1.6;color:' + C.muted + ';text-align:center}',
       R + '.am-whyp[hidden]{display:none}',
 
@@ -550,7 +553,7 @@
         R + '.am-donw .am-btn{padding:14px 20px}' +
         R + '.am-mcd{display:flex;grid-column:1/-1;justify-content:center;align-items:baseline;gap:8px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;opacity:.92}' +
         R + '.am-mcd b{font-size:15px;letter-spacing:.04em;font-variant-numeric:tabular-nums;text-transform:none}}',
-      '@media (max-width:600px){' + R + '.am-ctx{padding:10px 16px 11px}' + R + '.am-ctxl{font-size:12px}' + R + '.am-whyp{font-size:13px}' + R + '.am-slides{min-height:600px}' + R + '.am-slide{grid-template-rows:240px auto}' + R + '.am-stx{padding:18px 20px 6px}' + R + '.am-stx h4{font-size:22px;margin:6px 0 10px}' + R + '.am-sn{font-size:15px}' + R + '.am-sn b{font-size:36px}' + R + '.am-stx p{font-size:15px;margin-top:10px}' + R + '.am-stx blockquote{font-size:18px}' + R + 'section{padding:52px 0}' + R + '.am-tgrid,' + R + '.am-imps,' + R + '.am-ygrid{grid-template-columns:1fr}' + R + '.am-quote blockquote{font-size:20px}' +
+      '@media (max-width:600px){' + R + '.am-ctx{padding:20px 16px 20px}' + R + '.am-ctxl{font-size:15px}' + R + '.am-note{font-size:14px}' + R + '.am-whyp{font-size:13px}' + R + '.am-slides{min-height:600px}' + R + '.am-slide{grid-template-rows:240px auto}' + R + '.am-stx{padding:18px 20px 6px}' + R + '.am-stx h4{font-size:22px;margin:6px 0 10px}' + R + '.am-sn{font-size:15px}' + R + '.am-sn b{font-size:36px}' + R + '.am-stx p{font-size:15px;margin-top:10px}' + R + '.am-stx blockquote{font-size:18px}' + R + 'section{padding:52px 0}' + R + '.am-tgrid,' + R + '.am-imps,' + R + '.am-ygrid{grid-template-columns:1fr}' + R + '.am-quote blockquote{font-size:20px}' +
         R + '.am-raised{font-size:34px}' + R + '.am-pct{font-size:28px}' + R + '.am-intro{font-size:19px}' +
         R + '.am-sticky .am-bar,' + R + '.am-stime{display:none}' + R + '.am-sticky .am-wrap{justify-content:space-between}' +
         R + '.am-foot .am-wrap{grid-template-columns:1fr;text-align:center}' + R + '.am-foot img{margin:0 auto}' +
@@ -680,7 +683,7 @@
       (UI.mcd = add(el('div', 'am-mcd'), (UI.mcdL = el('span', null, '')), (UI.mcdT = el('b', null, ''))))));
     /* Dec 14, 2026 (Rabbi Fuss and Tzippy): the campaign goal is part of the year's budget; "Why this goal?" opens the explanation inline */
     var ctx = el('div', 'am-ctx');
-    var whyB = el('button', 'am-whyb', 'Why this goal?'); whyB.type = 'button';
+    var whyB = el('button', 'am-whyb'); whyB.type = 'button'; add(whyB, el('span', null, 'Why this goal?'), el('span', 'am-whyc')); whyB.lastChild.setAttribute('aria-hidden', 'true');
     whyB.setAttribute('aria-expanded', 'false'); whyB.setAttribute('aria-controls', 'amc26-whyp');
     var whyP = el('p', 'am-whyp', 'Our 2027 budget is $803,500. It keeps Jewish life in Riverside going all year: Shabbat and the holidays, our Chanukah Festival downtown, Chabad at UCR, the JUDA After-School Program and Camp Gan Israel, Community Care, and the Riverside Mikvah. Grants and our year-round partners carry more than half. These three days raise $180,000 of it, and every gift is doubled.');
     whyP.id = 'amc26-whyp'; whyP.hidden = true;
