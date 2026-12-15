@@ -361,6 +361,14 @@
       R + '.am-matchers.am-mnames-on .am-mgrid{display:block}',
       R + '.am-matchers.am-mnames-on .am-mline{margin-top:12px;font-weight:600}',
       '@media (max-width:600px){' + R + '.am-mnames li{font-size:21px;padding:11px 6px}' + R + '.am-mnames .am-mmem{font-size:15px}}',
+      /* compact matchers (Dec 15, 2026, 12:19 AM): half the padding, smaller names, two columns from 640px with no divider lines */
+      R + '.am-matchers.am-mnames-on{padding:36px 0}' +
+      R + '.am-matchers.am-mnames-on .am-mnames{margin-top:14px;max-width:760px}' +
+      R + '.am-matchers.am-mnames-on .am-mnames li{padding:6px 8px;font-size:21px}' +
+      R + '.am-matchers.am-mnames-on .am-mnames li + li{border-top:0}' +
+      R + '.am-matchers.am-mnames-on .am-mnames .am-mmem{font-size:14.5px;margin-top:2px}' +
+      '@media (min-width:640px){' + R + '.am-matchers.am-mnames-on .am-mnames{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;row-gap:6px}' + R + '.am-matchers.am-mnames-on .am-mnames li{padding:6px 8px;font-size:22px}}' +
+      '@media (max-width:600px){' + R + '.am-matchers.am-mnames-on{padding:26px 0}' + R + '.am-matchers.am-mnames-on .am-mnames{margin-top:10px}' + R + '.am-matchers.am-mnames-on .am-mnames li{padding:4px 6px;font-size:19px}' + R + '.am-matchers.am-mnames-on .am-mnames .am-mmem{font-size:14px}}',
       R + '.am-mline{text-align:center;font-size:16px;font-weight:700;color:' + C.teal + ';margin:0 auto;max-width:640px;text-wrap:balance}',
       '@media (max-width:600px){' + R + '.am-mline{font-size:15px}}',
 
@@ -598,7 +606,10 @@
           '-webkit-mask:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,.75) 18%,#000 34%);mask:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,.75) 18%,#000 34%)}' +
         R + '.am-photo{object-position:var(--mp,50% 30%)}' +
         /* Dec 14, 2026, 11:39 PM (Rabbi Fuss): on phones the teens' menorah photo shows the whole picture, so the menorah and flames at the bottom stay in view */
-        R + '.am-photo.am-mfit{object-fit:contain;object-position:center bottom;bottom:auto;height:calc(100% - 26px);-webkit-mask:linear-gradient(90deg,transparent 0,#000 11%,#000 89%,transparent 100%);mask:linear-gradient(90deg,transparent 0,#000 11%,#000 89%,transparent 100%)}' +
+        /* Dec 15, 2026 (Rabbi Fuss): on phones the teens' menorah photo is full width again and moved up, so the strip starts just above the boy's head
+           and the menorah and all its candles sit above the dots bar; the strip grows taller only while this photo is showing */
+        R + '.am-photos:has(.am-photo.am-mfit.on){height:calc(58.5vw + 58px)}' +
+        R + '.am-photo.am-mfit{top:-8.1vw;bottom:auto;height:66.7vw;object-fit:fill}' +
         R + '.am-pnav{right:auto;left:50%;transform:translateX(-50%);bottom:4px;padding:1px 4px;background:rgba(4,42,52,.45)}' + R + '.am-pa{width:26px;height:24px;font-size:20px;line-height:22px}' + R + '.am-pd{width:16px;height:20px}' + R + '.am-pd::after{left:5px;top:7px;width:6px;height:6px}' +
         R + '.am-fade{display:block;position:absolute;z-index:2;left:0;right:0;bottom:0;height:72px;background:linear-gradient(180deg,rgba(10,87,105,0) 0%,rgba(10,87,105,.2) 45%,rgba(10,87,105,.65) 80%,' + C.teal + ' 100%)}' +
         /* like desktop's dark side behind the text, but from the top down */
@@ -787,7 +798,8 @@
 
     /* matchers */
     var namesOnly = !CFG.MATCHER_TIERS;
-    var mat = namesOnly ? section('am-matchers', '', 'Thank you to our matchers') : section('am-matchers', 'Our matchers', 'Every dollar you give is doubled');
+    /* Dec 15, 2026, 12:19 AM (Rabbi Fuss): compact matchers section, one small gold label instead of the heading and the line */
+    var mat = namesOnly ? section('am-matchers', 'Every gift doubled by our matchers', '') : section('am-matchers', 'Our matchers', 'Every dollar you give is doubled');
     UI.mgrid = el('div', 'am-mgrid');
     add(mat.w, UI.mgrid, el('p', 'am-mnote', 'Our matchers give their full match up front. (Installment plans available.)'));
     if (!CFG.SHOW_MATCHERS) {
@@ -795,7 +807,6 @@
       mat.w.appendChild(el('p', 'am-mline', 'Every gift is doubled, thanks to our generous matchers.'));
     } else if (namesOnly) {
       mat.s.className += ' am-mnames-on';
-      mat.w.insertBefore(el('p', 'am-mline', 'Every gift is doubled, thanks to our generous matchers.'), UI.mgrid);
     }
 
     /* teams (Dec 14, 2026) */
