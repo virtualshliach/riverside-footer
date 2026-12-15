@@ -56,6 +56,8 @@
     MATCHER_TIERS: false,
     /* A smaller second line under a matcher's name. The Campaign Office note is office only and is not sent to the page, so this line lives here. */
     MATCHER_NOTES: { 'Dr. Charles Hyman': 'In loving memory of Abby Hyman' },
+    /* Dec 15, 2026 (Rabbi Fuss): show this matcher as 'Aryeh & Edis Fuss'. The name comes from the Campaign Office Sheet, so only the name shown on the page changes here. */
+    MATCHER_DISPLAY: { 'Aryeh Leib & Edis Fuss': 'Aryeh & Edis Fuss' },
     /* "Our story" timeline (Rabbi Fuss's donor deck, slide 11, Dec 14 2026): year, caption, photo in campaign/timeline/ */
     TIMELINE: [
       ['2005', 'Welcomed to Riverside by Mayor Loveridge', 't00.jpg'],
@@ -1213,7 +1215,7 @@
     var ul = el('ul', 'am-mnames');
     list.forEach(function (n) {
       var li = el('li'), note = (CFG.MATCHER_NOTES || {})[n];
-      li.appendChild(el('span', 'am-mnm', n));
+      li.appendChild(el('span', 'am-mnm', (CFG.MATCHER_DISPLAY || {})[n] || n));
       if (note) li.appendChild(el('span', 'am-mmem', note));
       ul.appendChild(li);
     });
