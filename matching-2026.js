@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-14m';
+  var VERSION = 'matching-2026 2026-12-14o';
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -98,7 +98,7 @@
         p: 'Expanding into our next-door building to welcome more young families, kids, teens, and college students.' }
     ],
     STORY_S: 7,
-    REFRESH_S: 30,
+    REFRESH_S: 12,   /* Dec 14, 2026: new gifts show within about 10-20 seconds (the campaign script syncs every 10 s) */
     ORG: 'Chabad Jewish Community Center of Riverside',
     PHONE: '951-222-2005',
     TAX_ID: '20-3027497',
@@ -328,6 +328,12 @@
       R + '.am-donor small{color:' + C.muted + ';font-size:12px}',
       R + '.am-donor .am-ded{font-size:12px;color:' + C.gold + ';font-style:italic;margin-top:3px;overflow-wrap:anywhere}',
       R + '.am-amt{font-weight:900;color:' + C.teal + ';font-size:17px;white-space:nowrap;text-align:right}',
+      R + '.am-mload{grid-column:1/-1;text-align:center;color:' + C.muted + ';font-size:14px;margin:6px 0}',
+      R + '.am-loading{background-image:linear-gradient(90deg,rgba(127,140,150,.10),rgba(127,140,150,.30),rgba(127,140,150,.10))!important;background-size:200% 100%!important;animation:amSkel 1.2s ease-in-out infinite}',
+      R + '.am-loading .am-fill{visibility:hidden}',
+      R + '.am-skel{display:inline-block;height:.8em;border-radius:6px;vertical-align:middle;background:linear-gradient(90deg,rgba(127,140,150,.18),rgba(127,140,150,.36),rgba(127,140,150,.18));background-size:200% 100%;animation:amSkel 1.2s ease-in-out infinite}',
+      '@keyframes amSkel{0%{background-position:100% 0}100%{background-position:-100% 0}}',
+      '@media (prefers-reduced-motion:reduce){' + R + '.am-skel{animation:none}}',
       R + '.am-amt small{display:block;font-weight:700;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:' + C.muted + '}',
       R + '.am-more{display:block;margin:20px auto 0;background:none;border:0;color:' + C.teal + ';font-weight:900;letter-spacing:.12em;font-size:12px;text-transform:uppercase}',
       R + '.am-empty{text-align:center;color:' + C.muted + ';padding:10px 0 4px}',
@@ -771,10 +777,21 @@
     var t = now(), a = tsOf(S.start, CFG.START), b = tsOf(S.end, CFG.END);
     return t < a ? 'before' : t < b ? 'live' : 'after';
   }
+  function skel(w) { var x = el('span', 'am-skel'); x.style.width = w; x.setAttribute('aria-label', 'Loading'); return x; }
   function paintNums() {
     var goal = Number(S.goal) || CFG.GOAL;
     UI.raisedS.textContent = 'Raised of ' + money(goal);
     UI.goalM.textContent = 'Goal ' + money(goal);
+    if (!S.loaded) {   /* Dec 14, 2026: no $0 / 0% while the numbers load */
+      UI.raised.textContent = ''; add(UI.raised, skel('5.2em'), UI.raisedS);
+      UI.fill.style.width = '0'; UI.sFill.style.width = '0';
+      UI.pct.textContent = ''; add(UI.pct, skel('2.2em'), el('small', null, 'of goal'));
+      UI.donorsM.textContent = '';
+      UI.sRaised.textContent = ''; add(UI.sRaised, skel('4.4em'), el('small', null, 'of ' + money(goal)));
+      UI.bar.className = UI.bar.className.replace(/ am-loading/g, '') + ' am-loading';
+      return;
+    }
+    UI.bar.className = UI.bar.className.replace(/ am-loading/g, '');
     var r = S.raised == null ? 0 : Math.max(0, Number(S.raised) || 0), p = goal > 0 ? r / goal * 100 : 0;
     UI.raised.textContent = money(r);
     UI.raised.appendChild(UI.raisedS);
@@ -891,6 +908,7 @@
   }
   function paintMatchers() {
     UI.mgrid.textContent = '';
+    if (!S.loaded) { UI.mgrid.appendChild(el('p', 'am-mload', 'Loading our matchers\u2026')); return; }
     var named = [];
     (S.matchers || []).forEach(function (lv) {
       var info = CFG.LEVELS.filter(function (l) { return l[0].toLowerCase() === String(lv.level || '').toLowerCase(); })[0];
@@ -919,6 +937,7 @@
     });
   }
   function paintWall() {
+    if (!S.loaded) { UI.dgrid.textContent = ''; UI.dEmpty.hidden = false; UI.dEmpty.textContent = 'Loading donors\u2026'; UI.more.hidden = true; return; }
     var q = String(UI.search.value || '').trim().toLowerCase();
     var list = (S.wall || []).filter(function (d) { return !q || (String(d.n || '') + ' ' + String(d.d || '')).toLowerCase().indexOf(q) > -1; });
     if (UI.sort.value === 'big') list = list.slice().sort(function (a, b) { return (b.a || 0) - (a.a || 0); });
@@ -927,7 +946,6 @@
       var info = add(el('div'), el('b', null, d.n || 'A friend'), el('small', null, d.t ? ago(d.t) : ''));
       if (d.d) info.appendChild(el('div', 'am-ded', d.d));
       var amt = add(el('div', 'am-amt'), document.createTextNode(money(d.a)));
-      if (d.k) amt.appendChild(el('small', null, d.k === 'monthly' ? 'Monthly' : 'Split'));
       UI.dgrid.appendChild(add(el('div', 'am-donor'), info, amt));
     });
     UI.dEmpty.hidden = list.length > 0 || !!q;
@@ -937,6 +955,11 @@
   }
   function apply(s) {
     if (!s || !s.ok) return;
+    S.loaded = true;
+    /* right after a gift on this page, never show less than what the donor just saw (the Sheet may be a few seconds behind) */
+    if (S.floor && Date.now() < S.floor.until && (Number(s.raised) || 0) < S.floor.raised) {
+      s.raised = S.floor.raised; s.donors = Math.max(Number(s.donors) || 0, S.floor.donors);
+    } else S.floor = null;
     if (s.goal > 0) S.goal = s.goal;
     if (s.start) S.start = s.start;
     if (s.end) S.end = s.end;
@@ -964,9 +987,12 @@
       var base = g.split ? g.pledge : g.monthly ? g.amount * 12 : g.amount;
       S.raised = (S.raised || 0) + (Number(base) || 0) * (S.match || CFG.MATCH);
       S.donors = (S.donors || 0) + 1;
+      S.floor = { raised: S.raised, donors: S.donors, until: Date.now() + 120000 };
       paintNums();
-      setTimeout(load, 8000);
-    }
+      setTimeout(load, 15000);
+    },
+    /* donate-2026.js: the gift is recorded and the campaign script has synced it, so load the real numbers now */
+    synced: function () { load(); setTimeout(load, 6000); }
   };
 
   /* ---------- gift form (donate-2026.js) ---------- */

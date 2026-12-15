@@ -71,7 +71,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'donate-2026 2026-12-12a';
+  var VERSION = 'donate-2026 2026-12-14a';
   var MATCH = 'Annual Matching Campaign';
   var MATCH_TAG = 'matching-2026';
   var COVER_ID = 'dn26-cover';
@@ -493,7 +493,6 @@
   function campaignPaid(g, tries) {
     tries = tries || 0;
     if (!CFG.CAMPAIGN_API || DEMO || !g || !/^pi_/.test(g.id || '')) return Promise.resolve(null);
-    if (window.CFCampaign && window.CFCampaign.paid) { try { window.CFCampaign.paid(g); } catch (e) {} }
     return fetch(CFG.CAMPAIGN_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
       body: JSON.stringify({ action: 'campaignPaid', id: g.id, wall: g.wall || '', anon: !!g.anon, installments: g.split || '' }) })
       .then(function (r) { return r.json(); }, function (e) {
@@ -1285,9 +1284,14 @@
       try { sessionStorage.setItem(CFG.GAVE_KEY, '1'); } catch (e) {}
       if (nudge) nudge.close();
       thanks(pi.status, g);
-      if (CAMPAIGN) campaignPaid(g);
+      /* campaign page: the numbers move at once (CFCampaign.paid), then the campaign script is told AFTER the gift is
+         recorded (finish), so its sync finds it right away and every visitor sees it within seconds (Dec 14, 2026) */
+      if (CAMPAIGN && window.CFCampaign && window.CFCampaign.paid) { try { window.CFCampaign.paid(g); } catch (e) {} }
       var status = pi.status === 'processing' ? 'Processing (bank payment)' : 'Paid';
-      finish(pi.id).then(function (r) {
+      var fin = finish(pi.id);
+      if (CAMPAIGN) fin.then(function () { return campaignPaid(g); }, function () { return campaignPaid(g); })
+        .then(function () { if (window.CFCampaign && window.CFCampaign.synced) { try { window.CFCampaign.synced(); } catch (e) {} } });
+      fin.then(function (r) {
         var method = (r && r.method) || (pi.status === 'processing' ? 'Bank account' : 'Online payment');
         /* CO_SYNC off: the CRM gets the gift from the Apps Script (Plan A) or the office routine (Plan B) instead */
         return CFG.CO_SYNC ? sendToChabadOne(g, method, status) : null;
