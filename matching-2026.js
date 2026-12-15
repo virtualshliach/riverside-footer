@@ -559,7 +559,24 @@
         R + '.am-foot .am-wrap{grid-template-columns:1fr;text-align:center}' + R + '.am-foot img{margin:0 auto}' +
         R + '.am-dtools input,' + R + '.am-dtools select{min-width:0;flex:1 1 140px}' + R + '.am-count div{width:54px}' +
         '#amc26-ov{padding:0}#amc26-ov .am-modal{border-radius:0;min-height:100%}#amc26-ov .am-mbrand img{height:36px}#amc26-ov .am-mbrand h3{font-size:15px}}',
-      '@media (prefers-reduced-motion:reduce){' + R + '.am-pill i{animation:none}' + R + '.am-fill{transition:none}' + '#amc26-ov .am-modal{animation:none}}'
+      '@media (prefers-reduced-motion:reduce){' + R + '.am-pill i{animation:none}' + R + '.am-fill{transition:none}' + '#amc26-ov .am-modal{animation:none}}',
+      /* Dec 14, 2026: "Choose your gift" as centered tiles. The teams leaderboard reuses the class am-tgrid and turned
+         these into full-width bars; scoping to .am-tiers restores the grid. */
+      R + '.am-tiers .am-lead{font-size:16px}',
+      R + '.am-tiers .am-tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:760px;margin:0 auto}',
+      R + '.am-tiers .am-tier{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;text-align:center;padding:22px 10px 20px;border:2px solid rgba(255,255,255,.18);border-radius:16px;cursor:pointer;transition:border-color .2s,box-shadow .2s,background .2s}',
+      R + '.am-tiers .am-tier:hover,' + R + '.am-tiers .am-tier:focus-visible{border-color:' + C.goldL + '}',
+      R + '.am-tiers .am-tier:focus-visible{outline:none}',
+      R + '.am-tiers .am-tier.sel{border-color:' + C.goldL + ';box-shadow:0 0 0 3px rgba(226,184,102,.35),0 0 22px rgba(226,184,102,.45)}',
+      R + '.am-tiers .am-tier > span:not(.am-ic):not(.am-mtag){display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}',
+      R + '.am-tiers .am-tier .am-ic{flex:0 0 44px;width:44px;height:44px}',
+      R + '.am-tiers .am-tier b{display:block;font-family:Mulish,Montserrat,Arial,sans-serif;font-size:30px;font-weight:900;line-height:1.1;color:#fff}',
+      R + '.am-tiers .am-tier .am-p{display:block;font-size:15px;font-weight:800;line-height:1.3;color:' + C.goldLL + '}',
+      R + '.am-tiers .am-tier small{display:block;font-size:13px;line-height:1.3;opacity:.85;color:#fff}',
+      R + '.am-tiers .am-mtag{position:absolute;top:-11px;left:50%;transform:translateX(-50%);white-space:nowrap;background:' + C.goldLL + ';color:#063b48;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;border-radius:20px;padding:3px 10px}',
+      R + '.am-tiers .am-other{display:block;width:100%;max-width:760px;margin:16px auto 0;padding:13px 18px;border-radius:14px;border:1px dashed rgba(247,226,176,.6);background:rgba(255,255,255,.05);color:#fff;font:inherit;font-size:16px;font-weight:800;cursor:pointer;transition:border-color .2s,background .2s}',
+      R + '.am-tiers .am-other:hover,' + R + '.am-tiers .am-other:focus-visible{border-color:' + C.goldL + ';background:rgba(255,255,255,.12)}',
+      '@media (max-width:700px){' + R + '.am-tiers .am-tgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}' + R + '.am-tiers .am-tier{padding:20px 6px 18px}' + R + '.am-tiers .am-tier b{font-size:28px}' + R + '.am-tiers .am-lead{font-size:16px}}'
     ];
     var st = document.createElement('style'); st.id = 'amc26-css'; st.textContent = rules.join('\n');
     (document.head || document.documentElement).appendChild(st);
@@ -778,10 +795,23 @@
       var per = Math.round(t[0] / t[1] * 100) / 100;
       add(b, ic, add(el('span'), el('b', null, money(t[0])), el('span', 'am-p', 'Doubled to ' + money(t[0] * CFG.MATCH)),
         el('small', null, 'or ' + t[1] + ' × ' + (per % 1 ? '$' + per.toFixed(2) : money(per)))));
-      b.addEventListener('click', function () { openGive(t[0]); });
+      /* Dec 14, 2026: $180 was the most common 2025 matching campaign gift (9 of 121 households, CRM Matching 2025) */
+      if (t[0] === 180) b.appendChild(el('span', 'am-mtag', 'Most chosen'));
+      b.addEventListener('click', function () {
+        [].forEach.call(tg.querySelectorAll('.am-tier.sel'), function (x) { x.classList.remove('sel'); });
+        b.classList.add('sel');
+        openGive(t[0]);
+      });
       tg.appendChild(b);
     });
     tiers.w.appendChild(tg);
+    var otherB = el('button', 'am-other', 'Other amount'); otherB.type = 'button';
+    otherB.addEventListener('click', function () {
+      [].forEach.call(tg.querySelectorAll('.am-tier.sel'), function (x) { x.classList.remove('sel'); });
+      openGive();
+      setTimeout(function () { var o = document.getElementById('dn26-other'); if (o) try { o.focus(); } catch (e) {} }, 350);
+    });
+    tiers.w.appendChild(otherB);
 
     /* share */
     var share = el('div', 'am-share');
