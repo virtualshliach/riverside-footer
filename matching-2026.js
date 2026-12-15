@@ -83,7 +83,7 @@
       { k: 'Kids & teens', t: 'Where Jewish kids grow up together', img: 'kids.jpg', pos: 'center 40%', alt: 'Camp Gan Israel campers and counselors on a summer trip',
         p: 'The JUDA After-School Program, our biggest Camp Gan Israel summer ever, and a Youth Lounge of their own.' },
       { k: 'Chabad at UCR', t: 'A home away from home', img: 'ucr.jpg', pos: 'center 40%', alt: 'A big group of students at Chabad at UCR',
-        n: '2,054+', nl: 'student engagements in 2026',
+        n: '2,054', nl: 'student engagements in 2026',
         p: 'Full time on campus since August 2023, with Shabbat dinners, holidays and friendship for 100+ Jewish students.' },
       { k: 'Shabbat & holidays', t: 'Every week, not just holidays', img: 'holidays.jpg', pos: 'center 35%', alt: 'Two women of our community lighting the menorah together',
         n: '32%', nl: 'more people at our holidays than last year',
@@ -704,7 +704,7 @@
     var ctx = el('div', 'am-ctx');
     var whyB = el('button', 'am-whyb'); whyB.type = 'button'; add(whyB, el('span', null, 'Why this goal?'), el('span', 'am-whyc')); whyB.lastChild.setAttribute('aria-hidden', 'true');
     whyB.setAttribute('aria-expanded', 'false'); whyB.setAttribute('aria-controls', 'amc26-whyp');
-    var whyP = el('p', 'am-whyp', 'Our 2027 budget is $803,500. It keeps Jewish life in Riverside going all year: Shabbat and the holidays, our Chanukah Festival downtown, Chabad at UCR, the JUDA After-School Program and Camp Gan Israel, Community Care, and the Riverside Mikvah. Grants and our year-round partners carry more than half. These three days raise $180,000 of it, and every gift is doubled.');
+    var whyP = el('p', 'am-whyp', 'Our 2027 budget is $803,500. It keeps Jewish life in Riverside going all year: Shabbat and the holidays, our Chanukah Festival downtown, Chabad at UCR, the JUDA After-School Program and Camp Gan Israel, Community Care, and the Riverside Mikvah. These three days raise $180,000 of it, and every gift is doubled.');
     whyP.id = 'amc26-whyp'; whyP.hidden = true;
     whyB.addEventListener('click', function () {
       var open = whyB.getAttribute('aria-expanded') === 'true';
