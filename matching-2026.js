@@ -84,7 +84,7 @@
         p: 'The JUDA After-School Program, our biggest Camp Gan Israel summer ever, and a Youth Lounge of their own.' },
       { k: 'Chabad at UCR', t: 'A home away from home', img: 'ucr.jpg', pos: 'center 40%', alt: 'A big group of students at Chabad at UCR',
         n: '2,054', nl: 'student engagements in 2026',
-        p: 'Full time on campus since August 2023, with Shabbat dinners, holidays and friendship for 100+ Jewish students.' },
+        p: 'Full time on campus since August 2023, with Shabbat dinners, holidays and friendship for more than 100 Jewish students.' },
       { k: 'Shabbat & holidays', t: 'Every week, not just holidays', img: 'holidays.jpg', pos: 'center 35%', alt: 'Two women of our community lighting the menorah together',
         n: '32%', nl: 'more people at our holidays than last year',
         p: 'Warm Shabbat services every week, Torah classes, and holidays that keep growing.' },
