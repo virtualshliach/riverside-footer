@@ -938,7 +938,8 @@
     var share = el('div', 'am-share');
     /* Dec 15, 2026, 1:10 AM (Rabbi Fuss): shares use a small share page that carries the campaign banner for link previews
        (Facebook, WhatsApp, texts). The ChabadOne page itself only shows the generic Chabad logo. The share page sends people on to the campaign. */
-    var url = 'https://virtualshliach.github.io/riverside-footer/matching-share.html';
+    /* Dec 15, 2026, 1:26 AM (Rabbi Fuss): shared links must show jewishriverside.com, never the github.io address. matching-share.html stays in the repo, unused, until share.jewishriverside.com exists. */
+    var url = 'https://www.jewishriverside.com/matching';
     var msg = 'Every gift to the Chabad Jewish Center of Riverside Annual Matching Campaign is doubled. One light becomes two! ';
     var row = el('div', 'am-row');
     function shareA(text, h) { var a = el('a', null, text); a.href = h; a.target = '_blank'; a.rel = 'noopener'; return a; }
