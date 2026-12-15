@@ -232,6 +232,12 @@
       R + '.am-pill i{width:8px;height:8px;border-radius:50%;background:#58e08a;box-shadow:0 0 0 0 rgba(88,224,138,.7);animation:am-pulse 1.8s infinite}',
       '@keyframes am-pulse{70%{box-shadow:0 0 0 9px rgba(88,224,138,0)}100%{box-shadow:0 0 0 0 rgba(88,224,138,0)}}',
       R + '.am-bn h1{font-weight:900;font-size:50px;line-height:1.05;letter-spacing:-.005em;color:#fff}',
+      /* Dec 15, 2026, 12:49 AM (Rabbi Fuss): on desktop and tablet the banner text sits in a narrower column on the left,
+         so the headline and line wrap onto more lines and much more of the photo shows, like the home page slider.
+         The photos reach further left and melt into the teal only right behind the text. */
+      '@media (min-width:761px){' + R + '.am-tx{max-width:min(450px,38%)}' +
+        R + '.am-photos{width:78%;-webkit-mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.6) 4%,#000 9%);mask:linear-gradient(90deg,transparent 0,rgba(0,0,0,.6) 4%,#000 9%)}' +
+        R + '.am-bn:before{content:"";position:absolute;z-index:2;inset:0;pointer-events:none;background:linear-gradient(90deg,' + C.tealDD + ' 0%,' + C.tealDD + ' 22%,rgba(4,42,52,.93) 31%,rgba(4,42,52,.72) 38%,rgba(4,42,52,.3) 44%,rgba(4,42,52,0) 50%)}}',
       R + '.am-bn h1 span{display:block;color:' + C.goldL + '}',
       R + '.am-sub{margin-top:14px;font-family:"Frank Ruhl Libre",Georgia,serif;font-style:italic;font-size:20px;color:#f1e9da}',
       R + '.am-cd{margin-top:22px;display:flex;flex-direction:column;align-items:flex-start;gap:6px}',
@@ -592,6 +598,8 @@
       /* very wide screens: banner text goes to the left edge, the photo stops growing, the top bar spreads edge to edge; everything else stays centered */
       '@media (min-width:1440px){' + R + '.am-top .am-wrap{max-width:none;padding-left:48px;padding-right:48px}' + R + '.am-bn .am-wrap{max-width:none;padding-left:64px;padding-right:64px;height:calc(470px * var(--amz,1))}' +
         R + '.am-photos{width:56%}' + R + '.am-tx{zoom:var(--amz,1)}}',
+      /* wide screens: same wider photo and shorter fade as the rest of desktop */
+      '@media (min-width:1440px){' + R + '.am-photos{width:78%}}',
       '@media (max-width:900px){' + R + '.am-stats .am-wrap{grid-template-columns:1fr 1fr}' + R + '.am-barw{grid-column:1/-1;order:-1}' +
         R + '.am-donw{grid-column:1/-1}' + R + '.am-donw .am-btn{width:100%}' + R + '.am-tgrid{grid-template-columns:1fr 1fr}' +
         R + '.am-bn h1{font-size:40px}' + R + '.am-photos{width:70%}}',
