@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var SITE = 'riverside-footer';
-  var V = '2026-12-15o';
+  var V = '2026-12-15p';
 
   /* page id (aid) -> project. file: name in this folder.
      cover: background color to hold the page while the project loads (optional).
@@ -109,6 +109,76 @@
     d.addEventListener('click', track, true);
     d.addEventListener('auxclick', track, true);
     if (w.console) console.log('[' + SITE + '] ' + V + ' click tracking on');
+  })();
+
+  /* Annual Matching Campaign announcement bar (Rabbi Fuss, Dec 15, 2026). A slim branded bar fixed at the
+     very top of every jewishriverside.com page, linking to the campaign page (/matching). Not on the campaign
+     page itself, not on the Campaign Office, not inside frames. It takes itself off after Thu, Dec 17, 2026, 10 PM PT. */
+  (function () {
+    var w = window, d = document;
+    try {
+      if (!/^(www\.)?jewishriverside\.com$/i.test(w.location.hostname || '') || w.__jrMatchBar) return;
+      w.__jrMatchBar = 1;
+      try { if (w.self !== w.top) return; } catch (e) { return; }
+      var END = Date.parse('2026-12-17T22:00:00-08:00');
+      var now = Date.now();
+      var preview = /[?&]amcbar=preview(?:&|$)/.test(w.location.search);
+      if (!preview && now >= END) return;
+      var path = (w.location.pathname || '').toLowerCase();
+      /* the campaign page (/matching, or its address ending 2026-Annual-Matching-Campaign.htm, also seen in its
+         canonical link when the address is only the page id) and the Campaign Office */
+      var canon = d.querySelector('link[rel="canonical"]');
+      canon = canon ? String(canon.getAttribute('href') || '').toLowerCase() : '';
+      if (/^\/matching\/?$/.test(path) || /annual-matching-campaign\.htm$/.test(path) || /annual-matching-campaign\.htm$/.test(canon)) return;
+      if (/^campaign office\b/i.test(d.title || '')) return;
+      if (/cf-sync|cf-embed/.test(w.location.hash)) return;
+      var H = 46, placed = false, bar = null, tries = 0;
+      var css = '#amcbar{position:fixed;top:0;left:0;right:0;height:' + H + 'px;z-index:90;display:flex;align-items:center;justify-content:center;'
+        + 'background:linear-gradient(90deg,#063b48 0%,#0a5769 55%,#0d6a7e 100%);border-bottom:2px solid #c9a15a;box-sizing:border-box;'
+        + 'font-family:Mulish,Montserrat,Arial,sans-serif;text-decoration:none !important;color:#fff !important;cursor:pointer}'
+        + '#amcbar:hover,#amcbar:focus{text-decoration:none !important}'
+        + '#amcbar .amcbar-in{display:flex;align-items:center;justify-content:center;gap:16px;padding:0 14px;max-width:100%;box-sizing:border-box}'
+        + '#amcbar .amcbar-t{display:flex;align-items:center;gap:8px;white-space:nowrap;font-size:16px;line-height:1.15;font-weight:800;letter-spacing:.01em;color:#fff}'
+        + '#amcbar .amcbar-dot{color:#e2b866;font-weight:700}'
+        + '#amcbar .amcbar-g{color:#f3c969;font-weight:700}'
+        + '#amcbar .amcbar-b{display:inline-block;background:#e2b866;color:#06303a;font-weight:800;font-size:14px;line-height:1;border-radius:999px;padding:7px 16px;white-space:nowrap;letter-spacing:.02em}'
+        + '#amcbar:hover .amcbar-b{background:#f0cc85}'
+        + '@media (max-width:640px){#amcbar .amcbar-in{gap:12px;width:100%;justify-content:space-between;padding:0 14px}'
+        + '#amcbar .amcbar-t{flex-direction:column;align-items:flex-start;gap:1px;font-size:15px;white-space:nowrap}'
+        + '#amcbar .amcbar-dot{display:none}#amcbar .amcbar-g{font-size:13.5px}'
+        + '#amcbar .amcbar-b{padding:8px 14px;font-size:13.5px}}'
+        + '@media (max-width:340px){#amcbar .amcbar-t{font-size:14px}#amcbar .amcbar-g{font-size:12.5px}}'
+        + 'html body #header{top:' + H + 'px !important}';
+      function place() {
+        if (placed || !d.body) return;
+        placed = true;
+        var st = d.createElement('style');
+        st.id = 'amcbar-style';
+        st.textContent = css;
+        (d.head || d.documentElement).appendChild(st);
+        var mt = parseFloat(w.getComputedStyle(d.body).marginTop) || 0;
+        d.body.style.setProperty('margin-top', (mt + H) + 'px', 'important');
+        bar = d.createElement('a');
+        bar.id = 'amcbar';
+        bar.href = '/matching';
+        bar.setAttribute('aria-label', 'Annual Matching Campaign: every gift doubled. Give now');
+        bar.innerHTML = '<span class="amcbar-in"><span class="amcbar-t"><span>Annual Matching Campaign</span>'
+          + '<span class="amcbar-dot" aria-hidden="true">&middot;</span><span class="amcbar-g">Every gift doubled</span></span>'
+          + '<span class="amcbar-b">Give now</span></span>';
+        d.body.insertBefore(bar, d.body.firstChild);
+        if (!preview) setTimeout(remove, Math.max(0, END - Date.now()));
+      }
+      function remove() {
+        var s = d.getElementById('amcbar-style'); if (s && s.parentNode) s.parentNode.removeChild(s);
+        if (bar && bar.parentNode) bar.parentNode.removeChild(bar);
+        if (d.body) d.body.style.removeProperty('margin-top');
+      }
+      if (d.body) place();
+      else {
+        d.addEventListener('DOMContentLoaded', place);
+        (function wait() { if (placed) return; if (d.body) { place(); return; } if (++tries < 200) setTimeout(wait, 25); })();
+      }
+    } catch (e) {}
   })();
 
   var href = window.location.href;
