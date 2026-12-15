@@ -22,7 +22,9 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-15i';
+  var VERSION = 'matching-2026 2026-12-15j';
+  /* small solid heart for the Donate buttons (same shape as the site menu's DONATE heart in footer.js) */
+  var HEART_MASK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z'/%3E%3C/svg%3E\") center/contain no-repeat";
   var AID = '7739262';
   var COVER_ID = 'amc26-cover';
 
@@ -276,6 +278,10 @@
       R + '.am-btn:focus-visible{outline:3px solid #fff;outline-offset:3px}',
       R + '.am-gold{background:#9a6b2f;color:#fff;box-shadow:0 8px 20px rgba(154,107,47,.35)}',
       R + '.am-gold:hover{background:#835a27}',
+      /* Dec 15, 2026 (Rabbi Fuss approved): the same small solid heart as the site menu's DONATE button, drawn in the
+         button's own color (currentColor); colors, font and text unchanged; one line at all widths. */
+      R + '.am-hbtn{white-space:nowrap}',
+      R + '.am-hbtn::before{content:"";flex:0 0 auto;display:inline-block;width:1.05em;height:1.05em;margin-top:-.1em;background-color:currentColor;-webkit-mask:' + HEART_MASK + ';mask:' + HEART_MASK + '}',
       R + '.am-mcd{display:none}',
       R + '.am-nw{white-space:nowrap}',
       R + '.am-fade{display:none}',
@@ -821,7 +827,7 @@
       add(el('div'), UI.raised),
       add(el('div', 'am-barw'), UI.bar, add(el('div', 'am-meta'), UI.donorsM, UI.goalM)),
       UI.pct,
-      add(el('div', 'am-donw'), giveBtn('Donate now')),
+      add(el('div', 'am-donw'), giveBtn('Donate now', 'am-hbtn')),
       (UI.mcd = add(el('div', 'am-mcd'), (UI.mcdL = el('span', null, '')), (UI.mcdT = el('b', null, ''))))));
     /* Dec 14, 2026 (Rabbi Fuss and Tzippy): the campaign goal is part of the year's budget; "Why this goal?" opens the explanation inline */
     var ctx = el('div', 'am-ctx');
@@ -931,7 +937,7 @@
     UI.slider = add(el('div', 'am-slider'), add.apply(null, [el('div', 'am-slides')].concat(UI.ss)),
       add(el('div', 'am-snav'), UI.sPrev, add.apply(null, [el('div', 'am-sdots')].concat(UI.sdots)), UI.sNext));
     add(why.w, intro, add(el('div', 'am-why'), UI.slider),
-      add(el('div', 'am-whycta'), giveBtn('Double my gift')));
+      add(el('div', 'am-whycta'), giveBtn('Double my gift', 'am-hbtn')));
 
 
     /* giving levels */
@@ -1057,7 +1063,7 @@
     UI.sRaised = el('div', 'am-sraised', '');
     UI.sFill = el('div', 'am-fill');
     UI.sTime = el('div', 'am-stime', '');
-    UI.sticky = add(el('div', 'am-sticky'), add(el('div', 'am-wrap'), UI.sRaised, add(el('div', 'am-bar'), UI.sFill), UI.sTime, giveBtn('Donate')));
+    UI.sticky = add(el('div', 'am-sticky'), add(el('div', 'am-wrap'), UI.sRaised, add(el('div', 'am-bar'), UI.sFill), UI.sTime, giveBtn('Donate', 'am-hbtn')));
     UI.sticky.setAttribute('aria-hidden', 'true');
 
     add(root, top, bn, stats, ctx, note, tickS, mat.s, why.s, tl.s, tiers.s, don.s, share, foot, UI.sticky); /* Dec 14, 2026, 8:33 PM: Donors | Teams tabs sit after the gift tiles, near the bottom */
