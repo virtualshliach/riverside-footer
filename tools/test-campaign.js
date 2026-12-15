@@ -224,7 +224,7 @@ function full(url, aid) {
   ok(ov.className === 'on' && onChip && onChip.textContent === '$1,800', 'a giving level opens the pop-up with that amount chosen ($1,800)');
   ov.querySelector('.am-x').click();
   ok(!/Pacific|year-end/i.test(f.d.getElementById('amc26').querySelector('h1').textContent) && /Building Jewish\sLife/.test(f.d.querySelector('#amc26 h1').textContent), 'banner headline is the theme (not renamed by the gift form)');
-  ok(f.d.querySelectorAll('#amc26 .am-photo').length === 11 && /banner-barmitzvah\.webp/.test(f.d.querySelector('#amc26 .am-photo.on').src), 'banner shows the 11 trial photos (Rabbi Fuss, Dec 14), the bar mitzvah one on first');
+  ok(f.d.querySelectorAll('#amc26 .am-photo').length === 9 && /banner-barmitzvah\.webp/.test(f.d.querySelector('#amc26 .am-photo.on').src), 'banner shows the 9 photos (Rabbi Fuss, Dec 14), the bar mitzvah one on first');
   ok(f.requests.some(function (u) { return /donate-2026\.js\?v=/.test(u); }), 'matching-2026.js loaded donate-2026.js with the version stamp');
   var park = f.d.getElementById('formContainer');
   ok(park && /dn26-park/.test(park.className) && f.w.getComputedStyle(park).display !== 'none', 'ChabadOne form parked off-screen, never display:none');

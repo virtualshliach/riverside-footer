@@ -28,7 +28,7 @@
 
   var CFG = {
     /* banner photos from Riverside events, shown in turn every 5 seconds (arrows, dots and swipe to move through them).
-       TRIAL Dec 14 2026 (Rabbi Fuss): six new photos added for him to pick from; the Purim photo is last on purpose.
+       Dec 14 2026 (Rabbi Fuss): 9 photos; he took out the blue-tent menorah photo and the family Purim photo (files kept in campaign/).
        pos = which part of the photo stays in view on desktop, mpos = on phones (left-right top-bottom) */
     PHOTOS: [
       { src: 'campaign/banner-barmitzvah.webp', pos: '50% 18%', mpos: '50% 22%', alt: 'A bar mitzvah boy reading from the Torah beside Rabbi Fuss' },
@@ -38,10 +38,8 @@
       { src: 'campaign/banner-mommy.webp', pos: '50% 35%', mpos: '45% 35%', alt: 'A mom and her smiling baby at Mommies & Munchkins' },
       { src: 'campaign/banner-womenclass.webp', pos: '50% 45%', mpos: '50% 45%', alt: 'Women learning together around the table at a Lift Your Life class' },
       { src: 'campaign/banner-camp.webp', pos: '50% 45%', mpos: '50% 45%', alt: 'Camp Gan Israel kids and counselors on a summer trip' },
-      { src: 'campaign/banner-menorah.webp', pos: '50% 80%', mpos: '40% 85%', alt: 'A woman lighting the menorah at a holiday dinner under the tent' },
       { src: 'campaign/banner-teens.webp', pos: '50% 90%', mpos: '35% 85%', alt: 'Two teens lighting the menorah together under the tent' },
-      { src: 'campaign/banner-tashlich.webp', pos: '50% 22%', mpos: '40% 34%', alt: 'Women and girls covering their eyes for the blessing over the candles' },
-      { src: 'campaign/banner-purim.webp', pos: '50% 30%', mpos: '55% 30%', alt: 'Rabbi Fuss in costume with community members at a family Purim celebration' }
+      { src: 'campaign/banner-tashlich.webp', pos: '50% 22%', mpos: '40% 34%', alt: 'Women and girls covering their eyes for the blessing over the candles' }
     ],
     PHOTO_S: 5,
     /* the campaign's Apps Script web app (bound to the "Annual Matching Campaign 2026" Sheet) */
