@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-15k';
+  var VERSION = 'matching-2026 2026-12-15l';
   /* small solid heart for the Donate buttons (same shape as the site menu's DONATE heart in footer.js) */
   var HEART_MASK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z'/%3E%3C/svg%3E\") center/contain no-repeat";
   var AID = '7739262';
@@ -63,6 +63,9 @@
     /* Dec 15, 2026 (Rabbi Fuss, checked against the CRM household "Mr. Iddo and Mrs. Ivelin Benzeevi"): his wife's name is spelled Ivelin.
        The Campaign Office Sheet still sends 'Ivelyn', so the page shows the right spelling here. */
     MATCHER_DISPLAY: { 'Aryeh Leib & Edis Fuss': 'Aryeh & Edis Fuss', 'Dr. Charles Hyman': 'Charles Hyman', 'Iddo & Ivelyn Benzeevi': 'Iddo & Ivelin Benzeevi' },
+    /* Dec 15, 2026 (Rabbi Fuss): A to Z goes by the couple's listed last name. For couples with two last names, sort by the first one
+       ('Jim Berger & Patricia Barnes' goes under Berger, between Benzeevi and Fuss). Key: name as shown, value: sort name. */
+    MATCHER_SORT: { 'Jim Berger & Patricia Barnes': 'berger' },
     /* "Our story" timeline (Rabbi Fuss's donor deck, slide 11, Dec 14 2026): year, caption, photo in campaign/timeline/ */
     TIMELINE: [
       ['2005', 'Welcomed to Riverside by Mayor Loveridge', 't00.jpg'],
@@ -1255,6 +1258,9 @@
   }
   /* last name for A to Z: the last word, skipping titles and suffixes */
   function matcherLast(n) {
+    var so = CFG.MATCHER_SORT || {}, sk = matcherKey(matcherShown(n)), hit = null;
+    Object.keys(so).forEach(function (key) { if (matcherKey(key) === sk) hit = so[key]; });
+    if (hit) return String(hit).toLowerCase();
     var w = String(n || '').replace(/[.,]/g, ' ').split(/\s+/).filter(function (x) { return x && !/^(jr|sr|ii|iii|md|phd|family|foundation)$/i.test(x); });
     return (w.length ? w[w.length - 1] : '').toLowerCase();
   }
