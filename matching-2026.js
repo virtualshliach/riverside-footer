@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-16e';
+  var VERSION = 'matching-2026 2026-12-16f';
   /* small solid heart for the Donate buttons (same shape as the site menu's DONATE heart in footer.js) */
   var HEART_MASK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z'/%3E%3C/svg%3E\") center/contain no-repeat";
   var AID = '7739262';
@@ -597,7 +597,8 @@
       R + '.am-ucrc{max-width:540px;margin:0 auto;background:#fff;border:1px solid ' + C.gold + ';border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 0 0 3px ' + C.goldLL + ',0 10px 26px rgba(4,42,52,.12)}',
       R + '.am-ucrc[hidden]{display:none}' + R + '.am-ucrc .am-btn{width:100%;justify-content:center;text-align:center;text-decoration:none;box-sizing:border-box}',
       R + '.am-ucrnote{text-align:center;color:' + C.muted + ';font-size:14px;line-height:1.5;max-width:540px;margin:16px auto 0}',
-      '@media (max-width:600px){' + R + '.am-ucrnote{padding:0 74px 0 74px;margin-bottom:34px}}',
+      R + '.am-ucrfam{text-align:center;color:#6b777c;font-family:Mulish,Montserrat,Arial,sans-serif;font-size:12.5px;line-height:1.5;max-width:540px;margin:12px auto 0}',
+      '@media (max-width:600px){' + R + '.am-ucrnote{padding:0 74px 0 74px;margin-bottom:0}' + R + '.am-ucrfam{font-size:12px;padding:0 74px;margin:10px auto 34px}}',
       R + '.am-tbar{height:8px;border-radius:8px;background:' + C.tealL + ';overflow:hidden}',
       R + '.am-tbar i{display:block;height:100%;background:linear-gradient(90deg,' + C.gold + ',' + C.goldL + ');border-radius:8px}',
       R + '.am-tact{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}',
@@ -1224,7 +1225,9 @@
       ucrLink('Give to Chabad at UCR'));
     UI.ucrCard.hidden = true;
     add(p.w, UI.ucrCard,
-      el('p', 'am-ucrnote', 'You\u2019ll complete your gift on our secure Chabad at UCR giving page. Thank you for being part of their home away from home.'));
+      el('p', 'am-ucrnote', 'You\u2019ll complete your gift on our secure Chabad at UCR giving page. Thank you for being part of their home away from home.'),
+      /* Dec 16, 2026 (Rabbi Fuss): quiet family line, UCR view only (this whole section is hidden outside #team=chabad-at-ucr) */
+      el('p', 'am-ucrfam', 'Chabad at UCR is proudly part of the Chabad Jewish Center of Riverside family.'));
     UI.ucr = p.s;
     return p.s;
   }
