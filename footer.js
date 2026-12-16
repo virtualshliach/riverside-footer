@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var SITE = 'riverside-footer';
-  var V = '2026-12-16c';
+  var V = '2026-12-16d';
 
   /* page id (aid) -> project. file: name in this folder.
      cover: background color to hold the page while the project loads (optional).
@@ -135,7 +135,9 @@
       /* Dec 16, 2026: on Chabad at UCR's own donate form (ChabadOne form 3726919) the bar says "Every gift doubled" only while UCR gifts are matched.
          Keep UCR_MATCHED the same as CFG.UCR_MATCHED in matching-2026.js (Rabbi Fuss decides; false = UCR gifts are not doubled, so no doubling claim). */
       var UCR_MATCHED = false;
-      var noDouble = !UCR_MATCHED && /3726919/.test(path + ' ' + canon);
+      var ucrForm = /3726919/.test(path + ' ' + canon);
+      var noDouble = !UCR_MATCHED && ucrForm;
+      /* Dec 16, 2026: on UCR's own form the bar leads back to the Chabad at UCR view of the campaign page, not the main view */
       var H = 46, placed = false, bar = null, tries = 0;
       var css = '#amcbar{position:fixed;top:0;left:0;right:0;height:' + H + 'px;z-index:90;display:flex;align-items:center;justify-content:center;'
         + 'background:linear-gradient(90deg,#063b48 0%,#0a5769 55%,#0d6a7e 100%);border-bottom:2px solid #c9a15a;box-sizing:border-box;'
@@ -164,7 +166,7 @@
         d.body.style.setProperty('margin-top', (mt + H) + 'px', 'important');
         bar = d.createElement('a');
         bar.id = 'amcbar';
-        bar.href = '/matching';
+        bar.href = ucrForm ? 'https://www.jewishriverside.com/matching#team=chabad-at-ucr' : '/matching';
         bar.setAttribute('aria-label', noDouble ? 'Annual Matching Campaign. Give now' : 'Annual Matching Campaign: every gift doubled. Give now');
         bar.innerHTML = '<span class="amcbar-in"><span class="amcbar-t"><span>Annual Matching Campaign</span>'
           + (noDouble ? '' : '<span class="amcbar-dot" aria-hidden="true">&middot;</span><span class="amcbar-g">Every gift doubled</span>') + '</span>'
