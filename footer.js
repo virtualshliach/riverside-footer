@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var SITE = 'riverside-footer';
-  var V = '2026-12-16f';
+  var V = '2026-12-16g';
 
   /* page id (aid) -> project. file: name in this folder.
      cover: background color to hold the page while the project loads (optional).
@@ -109,6 +109,25 @@
     d.addEventListener('click', track, true);
     d.addEventListener('auxclick', track, true);
     if (w.console) console.log('[' + SITE + '] ' + V + ' click tracking on');
+  })();
+
+  /* Dec 16, 2026 (Rabbi Fuss): Chabad at UCR campaign donate page 7762108 only, phones only (max-width 767px):
+     the hero photo sits below the page title. ChabadOne strips <style> from page content, so the CSS is added here, once (id jr-ucr7762108-m). */
+  (function () {
+    try {
+      var d = document;
+      if (!/^(www\.)?jewishriverside\.com$/i.test(window.location.hostname || '')) return;
+      if (!/\/7762108(?:[\/.]|$)/.test(window.location.pathname || '') || d.getElementById('jr-ucr7762108-m')) return;
+      var P = 'html body #BodyContainer .master-content-wrapper';
+      var st = d.createElement('style');
+      st.id = 'jr-ucr7762108-m';
+      st.textContent = '@media (max-width:767px){'
+        + P + '{min-height:400px !important;background-color:#262626 !important;background-repeat:no-repeat !important;background-position:center bottom !important;background-size:auto 300px !important;display:flex !important;align-items:flex-start !important;justify-content:center !important}'
+        + P + ' .article-header{width:100%;padding-top:8px !important;margin:0 !important}'
+        + P + ' .article-header__title{font-size:24px !important;line-height:1.2 !important}'
+        + '}';
+      (d.head || d.documentElement).appendChild(st);
+    } catch (e) {}
   })();
 
   /* Annual Matching Campaign announcement bar (Rabbi Fuss, Dec 15, 2026). A slim branded bar fixed at the
