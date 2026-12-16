@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-16a';
+  var VERSION = 'matching-2026 2026-12-16b';
   /* small solid heart for the Donate buttons (same shape as the site menu's DONATE heart in footer.js) */
   var HEART_MASK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z'/%3E%3C/svg%3E\") center/contain no-repeat";
   var AID = '7739262';
@@ -78,6 +78,17 @@
     /* Dec 15, 2026 (Rabbi Fuss): A to Z goes by the couple's listed last name. For couples with two last names, sort by the first one
        ('Jim Berger & Patricia Barnes' goes under Berger, between Benzeevi and Fuss). Key: name as shown, value: sort name. */
     MATCHER_SORT: { 'Jim Berger & Patricia Barnes': 'berger' },
+    /* Dec 16, 2026 (Rabbi Fuss): matchers grouped by the community recognition levels, highest first, in no more space than the single list.
+       Tier keys only; tier assignment per Rabbi Fuss. Only levels with names show. A matcher not listed here shows as a Partner (the last level).
+       Set MATCHER_TIERED to false to go back to the single A to Z list. */
+    MATCHER_TIERED: true,
+    /* alternate desktop layout: every level on its own centered row (no shared rows). Off for now. */
+    MATCHER_TIER_STACK: false,
+    MATCHER_TIER_NAMES: [['t1', 'Visionaries'], ['t2', 'Founders'], ['t3', 'Pillars'], ['t4', 'Builders'], ['t5', 'Guardians'], ['t6', 'Partners']],
+    /* the label for the last level (t6): 'Partners', or 'Stewards' as the alternate */
+    MATCHER_T6_LABEL: 'Partners',
+    MATCHER_TIER_OF: { 'Iddo & Ivelin Benzeevi': 't2', 'Randall & Karen Swedlove': 't3', "Max & De'Anne Sadik": 't4', 'Jim Berger & Patricia Barnes': 't5',
+      'Aryeh & Edis Fuss': 't2', 'The Marks Family': 't6', 'Charles Hyman': 't6', 'Marla Blumenthal': 't6' },
     /* "Our story" timeline (Rabbi Fuss's donor deck, slide 11, Dec 14 2026): year, caption, photo in campaign/timeline/ */
     TIMELINE: [
       ['2005', 'Welcomed to Riverside by Mayor Loveridge', 't00.jpg'],
@@ -723,7 +734,30 @@
       R + '.am-mnames li,' + R + '.am-matchers.am-mnames-on .am-mnames li{font-size:20px;letter-spacing:-.005em}' + R + '.am-mnames .am-mnm{font-weight:700}',
       R + '.am-mnames .am-mmem,' + R + '.am-matchers.am-mnames-on .am-mnames .am-mmem{font-size:14px}',
       R + '.am-intro{font-size:20px;font-weight:400}',
-      '@media (max-width:600px){' + R + '.am-mnames li,' + R + '.am-matchers.am-mnames-on .am-mnames li{font-size:18px}' + R + '.am-intro{font-size:18px}}'
+      '@media (max-width:600px){' + R + '.am-mnames li,' + R + '.am-matchers.am-mnames-on .am-mnames li{font-size:18px}' + R + '.am-intro{font-size:18px}}',
+      /* Dec 16, 2026: matcher recognition levels */
+      R + '.am-matchers.am-mnames-on .am-mtiers{max-width:1040px;margin:24px auto 0;text-align:center}',
+      R + '.am-matchers.am-mnames-on .am-mtiers > * + *{margin-top:10px}',
+      /* shared rows: a two-row grid; each level is a subgrid, so every label sits on one top line and every name on one baseline */
+      R + '.am-matchers.am-mnames-on .am-mpair{display:grid;grid-auto-flow:column;grid-template-rows:auto auto;justify-content:center;column-gap:56px}',
+      R + '.am-matchers.am-mnames-on .am-mpair > .am-mtier{display:grid;grid-row:span 2;grid-template-rows:subgrid;align-items:start}',
+      R + '.am-matchers.am-mnames-on .am-mpair > .am-mtier > .am-mtn{align-self:last baseline}',
+      R + '.am-matchers.am-mnames-on .am-mpair > .am-mtier{flex:0 1 auto;min-width:0}',
+      R + '.am-matchers.am-mnames-on .am-mtl{display:flex;align-items:center;justify-content:center;gap:12px;font-family:Mulish,Montserrat,Arial,sans-serif;font-size:12px;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#8C6129;line-height:1.2;margin:0 0 2px}',
+      R + '.am-matchers.am-mnames-on .am-mtl:before,' + R + '.am-matchers.am-mnames-on .am-mtl:after{content:"";flex:0 0 28px;height:1px;background:' + C.gold + ';opacity:.55}',
+      R + '.am-matchers.am-mnames-on .am-mtier-top .am-mtl:before,' + R + '.am-matchers.am-mnames-on .am-mtier-top .am-mtl:after{flex-basis:48px;height:2px;opacity:1;background:linear-gradient(90deg,transparent,' + C.gold + ')}',
+      R + '.am-matchers.am-mnames-on .am-mtier-top .am-mtl:after{background:linear-gradient(90deg,' + C.gold + ',transparent)}',
+      R + '.am-matchers.am-mnames-on .am-mtn{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;column-gap:44px;row-gap:4px}',
+      R + '.am-matchers.am-mnames-on .am-mtn li{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0;margin:0;font-family:Mulish,Montserrat,Arial,sans-serif;color:' + C.teal + ';line-height:1.25;letter-spacing:-.005em;min-width:0;max-width:100%;font-size:20px}',
+      R + '.am-matchers.am-mnames-on .am-mtn .am-mnm{display:block;font-weight:700}',
+      R + '.am-matchers.am-mnames-on .am-mtn .am-mmem{display:block;margin-top:1px;font-family:"Frank Ruhl Libre",Georgia,serif;font-style:italic;font-weight:500;font-size:14px;line-height:1.3;color:#8C6129;text-wrap:balance}',
+      R + '.am-matchers.am-mnames-on .am-mtn .am-mof{padding-right:.06em}',
+      R + '.am-matchers.am-mnames-on .am-mtier-top .am-mtn{column-gap:56px}',
+      R + '.am-matchers.am-mnames-on .am-mtier-top .am-mnm{border-bottom:1px solid rgba(176,129,65,.4);padding-bottom:1px}',
+      R + '.am-matchers.am-mnames-on .am-mtier-t1 .am-mtn li{font-size:32px}' + R + '.am-matchers.am-mnames-on .am-mtier-t2 .am-mtn li{font-size:30px}' + R + '.am-matchers.am-mnames-on .am-mtier-t3 .am-mtn li{font-size:27px}' + R + '.am-matchers.am-mnames-on .am-mtier-t4 .am-mtn li{font-size:24px}' + R + '.am-matchers.am-mnames-on .am-mtier-t5 .am-mtn li{font-size:22px}' + R + '.am-matchers.am-mnames-on .am-mtier-t6 .am-mtn li{font-size:20px}',
+      '@media (min-width:600px){' + R + '.am-matchers.am-mnames-on .am-mpair .am-mtl{height:15px}}',
+      R + '.am-matchers.am-mnames-on .am-mstack .am-mpair{display:block}' + R + '.am-matchers.am-mnames-on .am-mstack .am-mpair > .am-mtier + .am-mtier{margin-top:12px}',
+      '@media (max-width:599px){' + R + '.am-matchers.am-mnames-on .am-mtiers{margin-top:16px}' + R + '.am-matchers.am-mnames-on .am-mtiers > * + *{margin-top:10px}' + R + '.am-matchers.am-mnames-on .am-mpair{display:block}' + R + '.am-matchers.am-mnames-on .am-mpair > .am-mtier + .am-mtier{margin-top:10px}' + R + '.am-matchers.am-mnames-on .am-mtn{row-gap:6px}' + R + '.am-matchers.am-mnames-on .am-mtn li{flex:0 0 100%}' + R + '.am-matchers.am-mnames-on .am-mtier-t1 .am-mtn li{font-size:26px}' + R + '.am-matchers.am-mnames-on .am-mtier-t2 .am-mtn li{font-size:25px}' + R + '.am-matchers.am-mnames-on .am-mtier-t3 .am-mtn li{font-size:23px}' + R + '.am-matchers.am-mnames-on .am-mtier-t4 .am-mtn li{font-size:21px}' + R + '.am-matchers.am-mnames-on .am-mtier-t5 .am-mtn li{font-size:20px}' + R + '.am-matchers.am-mnames-on .am-mtier-t6 .am-mtn li{font-size:18px}' + R + '.am-matchers.am-mnames-on .am-mtn .am-mmem{font-size:14px}' + '}'
     ];
     var st = document.createElement('style'); st.id = 'amc26-css'; st.textContent = typeScale(rules.join('\n')) + '\n' + typeRules.join('\n');
     (document.head || document.documentElement).appendChild(st);
@@ -1293,6 +1327,7 @@
     list.sort(function (a, b) { return matcherLast(a).localeCompare(matcherLast(b)) || a.localeCompare(b); });
     UI.mgrid.className = 'am-mgrid';
     if (!list.length) { if (!S.loaded) UI.mgrid.appendChild(el('p', 'am-mload', 'Loading our matchers\u2026')); return; }
+    if (CFG.MATCHER_TIERED) { paintMatcherTiers(list); return; }
     var ul = el('ul', 'am-mnames');
     list.forEach(function (n) {
       var li = el('li'), note = (CFG.MATCHER_NOTES || {})[n];
@@ -1308,6 +1343,42 @@
       ul.appendChild(li);
     });
     UI.mgrid.appendChild(ul);
+  }
+  /* one matcher as a list item: the name, and its memorial line if it has one (same markup as the single list) */
+  function matcherItem(n) {
+    var li = el('li'), note = (CFG.MATCHER_NOTES || {})[n] || (CFG.MATCHER_NOTES || {})[matcherShown(n)];
+    /* display only: a straight apostrophe shows curly (De’Anne); the keys in MATCHER_TIER_OF and the feed keep the straight one */
+    li.appendChild(el('span', 'am-mnm', String(matcherShown(n)).replace(/[\s\u00a0\u2000-\u200b]+/g, ' ').trim().replace(/'/g, '\u2019')));
+    if (note) {
+      var mem = el('span', 'am-mmem'), nt = String(note).replace(/[\s\u00a0\u2000-\u200b]+/g, ' ').trim(), om = /^(.*?\bof)( .*)$/.exec(nt);
+      if (om && /^ [AVWYT]/.test(om[2])) { mem.appendChild(el('span', 'am-mof', om[1])); mem.appendChild(document.createTextNode(om[2])); } else mem.textContent = nt;
+      li.appendChild(mem);
+    }
+    return li;
+  }
+  /* Dec 16, 2026 (Rabbi Fuss): recognition levels, highest first, A to Z inside each level; empty levels are skipped.
+     Names step up in size level by level; the Partners keep exactly today's name style, so nobody looks smaller than before.
+     On desktop, levels with one name share a row (higher levels on the left) so five levels fit in the old list's height. */
+  function paintMatcherTiers(list) {
+    var of = {}, names = CFG.MATCHER_TIER_NAMES || [], last = names.length ? names[names.length - 1][0] : 't6';
+    Object.keys(CFG.MATCHER_TIER_OF || {}).forEach(function (k) { of[matcherKey(k)] = CFG.MATCHER_TIER_OF[k]; });
+    var box = el('div', 'am-mtiers' + (CFG.MATCHER_TIER_STACK ? ' am-mstack' : '')), blocks = [];
+    names.forEach(function (t) {
+      var inTier = list.filter(function (n) { return (of[matcherKey(matcherShown(n))] || of[matcherKey(n)] || last) === t[0]; });
+      if (!inTier.length) return;
+      var ul = el('ul', 'am-mtn');
+      inTier.forEach(function (n) { ul.appendChild(matcherItem(n)); });
+      blocks.push({ solo: inTier.length === 1, b: add(el('div', 'am-mtier am-mtier-' + t[0] + (blocks.length ? '' : ' am-mtier-top') + (inTier.length === 1 ? ' am-mtier-solo' : '')), add(el('div', 'am-mtl'), el('span', null, (t[0] === 't6' && CFG.MATCHER_T6_LABEL) || t[1])), ul) });
+    });
+    /* levels with one name share a desktop row, up to three to a row, split evenly (four make two rows of two) */
+    for (var i = 0; i < blocks.length; ) {
+      if (!blocks[i].solo) { box.appendChild(blocks[i].b); i++; continue; }
+      var run = []; while (i < blocks.length && blocks[i].solo) run.push(blocks[i++].b);
+      if (run.length === 1) { box.appendChild(run[0]); continue; }
+      var rows = Math.ceil(run.length / 3), per = Math.ceil(run.length / rows);
+      for (var r = 0; r < run.length; r += per) { var row = el('div', 'am-mpair'); run.slice(r, r + per).forEach(function (b) { row.appendChild(b); }); box.appendChild(row); }
+    }
+    UI.mgrid.appendChild(box);
   }
   function paintMatchers() {
     UI.mgrid.textContent = '';
