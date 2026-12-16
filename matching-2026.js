@@ -79,7 +79,7 @@
     /* THE MATCHING SWITCH (one line, decided by Rabbi Fuss): true = UCR gifts are doubled by our matchers: the UCR view says "Every gift is doubled" and
        shows the matchers; false = no doubling claim anywhere in the UCR view, and UCR gifts show at face value (enter them in the Campaign Office as NOT matched). */
     UCR_MATCHED: false,
-    /* Hero for the UCR view only. Empty = no special image: the UCR view opens the normal banner on its own UCR photo (campaign/banner-ucr-kitchen.webp).
+    /* Hero for the UCR view only. Empty = no special image: the UCR view opens the normal banner on its first photo, like the main page (not the kitchen photo: Rabbi Fuss, Dec 16).
        To use a text-free photo instead, put its path here, e.g. 'campaign/banner-ucr-hero.webp' (no words baked into the image, and Rabbi Fuss's OK on the photo first). */
     UCR_HERO: '',
     UCR_HERO_POS: '50% 40%',
@@ -842,11 +842,10 @@
       (UI.sub = el('p', 'am-sub', 'Every gift is doubled. One light becomes two.')), UI.cd);
     /* the banner photos take turns (CFG.PHOTOS); add or remove photos there */
     var cuts = el('div', 'am-photos'), imgs = [];
-    /* Dec 16, 2026: opened on the UCR view, the banner starts on UCR's own photo (or CFG.UCR_HERO when it is set); everywhere else it starts on the first photo */
+    /* Dec 16, 2026 (Rabbi Fuss): the UCR view opens on the same first photo as the main page; only a CFG.UCR_HERO image, when set, goes first in the UCR view */
     var photos = CFG.PHOTOS.slice(), start = 0;
     if (ucrView()) {
       if (CFG.UCR_HERO) photos.unshift({ src: CFG.UCR_HERO, pos: CFG.UCR_HERO_POS, mpos: CFG.UCR_HERO_POS, alt: 'Students at Chabad at UCR' });
-      else for (var u = 0; u < photos.length; u++) if (/ucr/i.test(photos[u].src)) { start = u; break; }
     }
     photos.forEach(function (c, i) {
       var im = el('img', 'am-photo' + (i === start ? ' on' : '')); im.src = asset(c.src); im.alt = c.alt;
@@ -858,7 +857,7 @@
     /* arrows + dots (like the jewishriverside.com home page); a click or swipe pauses autoplay for 12 s, then it carries on */
     var pnav = null;
     if (imgs.length > 1) {
-      var cur = start, hold = ucrView() ? Date.now() + 12000 : 0, dots = [];   /* the UCR view stays on its own photo for the first 12 s */
+      var cur = start, hold = (ucrView() && CFG.UCR_HERO) ? Date.now() + 12000 : 0, dots = [];   /* a UCR_HERO image stays up for the first 12 s */
       var go = function (n, byUser) {
         n = (n + imgs.length) % imgs.length; if (n === cur) return;
         imgs[cur].classList.remove('on'); dots[cur].classList.remove('on'); dots[cur].removeAttribute('aria-current');
@@ -1217,7 +1216,7 @@
   function buildUcrPanel() {
     var p = section('am-ucr', 'Chabad at UCR', 'Jewish life on campus, together');
     p.s.hidden = true;
-    add(p.w, el('p', 'am-lead', 'Chabad at UCR is part of our Chabad family, led by Rabbi Mendel and Chani Kleyman. Every student who walks in finds a home away from home, and every gift sets a place at the table for a Jewish student.'));
+    add(p.w, el('p', 'am-lead', 'Chabad at UCR is part of our Chabad family, led by Rabbi Mendel and Chani Kleyman. Every student who walks in finds a home away from home, and every gift sets another place at the table.'));
     UI.ucrPh = el('div', 'am-tph'); UI.ucrPh.textContent = 'UCR';
     UI.ucrName = el('b', null, 'Chabad at UCR'); UI.ucrCap = el('small', null, '');
     UI.ucrNum = el('div', 'am-tnum'); UI.ucrFill = el('i'); UI.ucrBar = add(el('div', 'am-tbar'), UI.ucrFill);
