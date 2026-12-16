@@ -71,7 +71,7 @@
     TEAM_NOT_COUNTED_NAME: /\bucr\b/i,
     TEAM_NOT_COUNTED_IDS: [],
     /* Dec 16, 2026 (Rabbi Fuss): the "Chabad at UCR" team (Rabbi Mendel & Chani Kleyman). Opened with #team=chabad-at-ucr the page shows the UCR view:
-       the team card on top, a combined "Together" total (our community plus UCR, each gift counted once), and Give buttons that open
+       the team card on top, a combined total (our community plus UCR, each gift counted once, against the same $150,000 goal), and Give buttons that open
        Chabad at UCR's OWN donate form (ChabadOne form 3726919, UCR's own Authorize.net account), so the money goes straight to Chabad at UCR.
        The main page (no team in the address) still leaves UCR gifts out of its total, bar and donor count (TEAM_NOT_COUNTED_NAME above). */
     UCR_TEAM_ID: 'chabad-at-ucr',
@@ -79,6 +79,10 @@
     /* THE MATCHING SWITCH (one line, decided by Rabbi Fuss): true = UCR gifts are doubled by our matchers: the UCR view says "Every gift is doubled" and
        shows the matchers; false = no doubling claim anywhere in the UCR view, and UCR gifts show at face value (enter them in the Campaign Office as NOT matched). */
     UCR_MATCHED: false,
+    /* Hero for the UCR view only. Empty = no special image: the UCR view opens the normal banner on its own UCR photo (campaign/banner-ucr-kitchen.webp).
+       To use a text-free photo instead, put its path here, e.g. 'campaign/banner-ucr-hero.webp' (no words baked into the image, and Rabbi Fuss's OK on the photo first). */
+    UCR_HERO: '',
+    UCR_HERO_POS: '50% 40%',
     /* Dec 15, 2026 (Rabbi Fuss): no "Dr." title on the page; shown as 'Charles Hyman' with the memorial line beneath, as in the email (MATCHER_DISPLAY) */
     /* Dec 15, 2026 (Rabbi Fuss): show this matcher as 'Aryeh & Edis Fuss'. The name comes from the Campaign Office Sheet, so only the name shown on the page changes here. */
     /* Dec 15, 2026 (Rabbi Fuss, checked against the CRM household "Mr. Iddo and Mrs. Ivelin Benzeevi"): his wife's name is spelled Ivelin.
@@ -593,6 +597,7 @@
       R + '.am-ucrc{max-width:540px;margin:0 auto;background:#fff;border:1px solid ' + C.gold + ';border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 0 0 3px ' + C.goldLL + ',0 10px 26px rgba(4,42,52,.12)}',
       R + '.am-ucrc[hidden]{display:none}' + R + '.am-ucrc .am-btn{width:100%;justify-content:center;text-align:center;text-decoration:none;box-sizing:border-box}',
       R + '.am-ucrnote{text-align:center;color:' + C.muted + ';font-size:14px;line-height:1.5;max-width:540px;margin:16px auto 0}',
+      '@media (max-width:600px){' + R + '.am-ucrnote{padding:0 74px 0 74px;margin-bottom:34px}}',
       R + '.am-tbar{height:8px;border-radius:8px;background:' + C.tealL + ';overflow:hidden}',
       R + '.am-tbar i{display:block;height:100%;background:linear-gradient(90deg,' + C.gold + ',' + C.goldL + ');border-radius:8px}',
       R + '.am-tact{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}',
@@ -837,9 +842,15 @@
       (UI.sub = el('p', 'am-sub', 'Every gift is doubled. One light becomes two.')), UI.cd);
     /* the banner photos take turns (CFG.PHOTOS); add or remove photos there */
     var cuts = el('div', 'am-photos'), imgs = [];
-    CFG.PHOTOS.forEach(function (c, i) {
-      var im = el('img', 'am-photo' + (i ? '' : ' on')); im.src = asset(c.src); im.alt = c.alt;
-      if (i) im.loading = 'lazy';
+    /* Dec 16, 2026: opened on the UCR view, the banner starts on UCR's own photo (or CFG.UCR_HERO when it is set); everywhere else it starts on the first photo */
+    var photos = CFG.PHOTOS.slice(), start = 0;
+    if (ucrView()) {
+      if (CFG.UCR_HERO) photos.unshift({ src: CFG.UCR_HERO, pos: CFG.UCR_HERO_POS, mpos: CFG.UCR_HERO_POS, alt: 'Students at Chabad at UCR' });
+      else for (var u = 0; u < photos.length; u++) if (/ucr/i.test(photos[u].src)) { start = u; break; }
+    }
+    photos.forEach(function (c, i) {
+      var im = el('img', 'am-photo' + (i === start ? ' on' : '')); im.src = asset(c.src); im.alt = c.alt;
+      if (i !== start) im.loading = 'lazy';
       im.style.setProperty('--p', c.pos); im.style.setProperty('--mp', c.mpos);
       if (c.mfit) im.className += ' am-mfit';
       imgs.push(im); add(cuts, im);
@@ -847,7 +858,7 @@
     /* arrows + dots (like the jewishriverside.com home page); a click or swipe pauses autoplay for 12 s, then it carries on */
     var pnav = null;
     if (imgs.length > 1) {
-      var cur = 0, hold = 0, dots = [];
+      var cur = start, hold = ucrView() ? Date.now() + 12000 : 0, dots = [];   /* the UCR view stays on its own photo for the first 12 s */
       var go = function (n, byUser) {
         n = (n + imgs.length) % imgs.length; if (n === cur) return;
         imgs[cur].classList.remove('on'); dots[cur].classList.remove('on'); dots[cur].removeAttribute('aria-current');
@@ -860,8 +871,8 @@
       };
       var dw = el('div', 'am-pdots');
       imgs.forEach(function (im, k) {
-        var b = el('button', 'am-pd' + (k ? '' : ' on')); b.type = 'button'; b.setAttribute('aria-label', 'Photo ' + (k + 1) + ' of ' + imgs.length);
-        if (!k) b.setAttribute('aria-current', 'true');
+        var b = el('button', 'am-pd' + (k === start ? ' on' : '')); b.type = 'button'; b.setAttribute('aria-label', 'Photo ' + (k + 1) + ' of ' + imgs.length);
+        if (k === start) b.setAttribute('aria-current', 'true');
         b.addEventListener('click', function () { go(k, true); }); dots.push(b); dw.appendChild(b);
       });
       pnav = add(el('div', 'am-pnav'), arrow('am-pprev', 'Previous photo', -1, '‹'), dw, arrow('am-pnext', 'Next photo', 1, '›'));
@@ -986,6 +997,7 @@
        (same height as the graphic), modelled on his 2026 donor deck */
     var why = section('am-story', 'Why it matters', 'One community. One light.');
     var intro = el('p', 'am-intro', 'From Shabbat and the holidays to life\u2019s biggest moments, from toddlers and teens to college students, from standing by each other in hard times to celebrating together as a city, our community grows one light at a time. For 60 hours, every gift is doubled.');
+    UI.intro = intro; UI.introFull = intro.textContent;
     UI.ss = CFG.STORIES.map(function (st, k) {
       var ph = el('div', 'am-sph'); ph.style.backgroundImage = 'url("' + asset('campaign/stories/' + st.img) + '")'; ph.style.backgroundPosition = st.pos || 'center 35%';
       ph.setAttribute('role', 'img'); ph.setAttribute('aria-label', st.alt);
@@ -1003,7 +1015,7 @@
     UI.slider = add(el('div', 'am-slider'), add.apply(null, [el('div', 'am-slides')].concat(UI.ss)),
       add(el('div', 'am-snav'), UI.sPrev, add.apply(null, [el('div', 'am-sdots')].concat(UI.sdots)), UI.sNext));
     add(why.w, intro, add(el('div', 'am-why'), UI.slider),
-      add(el('div', 'am-whycta'), giveBtn('Double my gift', 'am-hbtn')));
+      add(el('div', 'am-whycta'), (UI.dbl = giveBtn('Double my gift', 'am-hbtn'))));
 
 
     /* giving levels */
@@ -1205,7 +1217,7 @@
   function buildUcrPanel() {
     var p = section('am-ucr', 'Chabad at UCR', 'Jewish life on campus, together');
     p.s.hidden = true;
-    add(p.w, el('p', 'am-lead', 'Chabad at UCR is part of our Chabad family, led by Rabbi Mendel and Chani Kleyman. Every student who walks in finds a home away from home, and every gift helps keep that door open.'));
+    add(p.w, el('p', 'am-lead', 'Chabad at UCR is part of our Chabad family, led by Rabbi Mendel and Chani Kleyman. Every student who walks in finds a home away from home, and every gift sets a place at the table for a Jewish student.'));
     UI.ucrPh = el('div', 'am-tph'); UI.ucrPh.textContent = 'UCR';
     UI.ucrName = el('b', null, 'Chabad at UCR'); UI.ucrCap = el('small', null, '');
     UI.ucrNum = el('div', 'am-tnum'); UI.ucrFill = el('i'); UI.ucrBar = add(el('div', 'am-tbar'), UI.ucrFill);
@@ -1213,7 +1225,7 @@
       ucrLink('Give to Chabad at UCR'));
     UI.ucrCard.hidden = true;
     add(p.w, UI.ucrCard,
-      el('p', 'am-ucrnote', 'You will give on Chabad at UCR\u2019s own secure donate form. Your gift supports Jewish students at UCR, and your name (first name and last initial) appears on our donor wall as a thank-you.'));
+      el('p', 'am-ucrnote', 'You\u2019ll complete your gift on our secure Chabad at UCR giving page. Thank you for being part of their home away from home.'));
     UI.ucr = p.s;
     return p.s;
   }
@@ -1240,13 +1252,15 @@
     if (UI.mat) UI.mat.hidden = uv && !CFG.UCR_MATCHED;
     if (UI.share) UI.share.hidden = uv;
     if (UI.dnote) UI.dnote.hidden = uv && !CFG.UCR_MATCHED;
-    if (UI.sub) UI.sub.textContent = (uv && !CFG.UCR_MATCHED) ? 'Jewish life on campus, together.' : 'Every gift is doubled. One light becomes two.';
+    var noDbl = uv && !CFG.UCR_MATCHED;   /* UCR view while UCR gifts are not matched: no doubling claim anywhere on the page */
+    if (UI.intro) UI.intro.textContent = noDbl ? UI.introFull.replace(/\s*For 60 hours, every gift is doubled\.$/, '') : UI.introFull;
+    if (UI.dbl) UI.dbl.textContent = noDbl ? 'Give to Chabad at UCR' : 'Double my gift';
+    if (UI.sub) UI.sub.hidden = noDbl;   /* UCR view, unmatched: no subline under the heading (nothing to say about doubling) */
     paintNums(); paintUcr();
   }
   function paintNums() {
-    var goal = Number(S.goal) || CFG.GOAL, uv = ucrView(), ut = uv ? ucrTeam() : null;
-    if (uv && ut) goal += Number(ut.goal) || 0;   /* Together: our goal plus the UCR team's goal */
-    UI.raisedS.textContent = (uv ? 'Raised together of ' : 'Raised of ') + money(goal);
+    var goal = Number(S.goal) || CFG.GOAL, uv = ucrView();   /* one goal everywhere: the UCR view shows the same total as the main page plus the UCR gifts, against the same goal */
+    UI.raisedS.textContent = 'Raised of ' + money(goal);
     UI.goalM.textContent = 'Goal ' + money(goal);
     if (!S.loaded) {   /* Dec 14, 2026: no $0 / 0% while the numbers load */
       /* Dec 14, 2026: no goal figure (not even the fallback) until the Campaign Office numbers arrive, so no old goal flashes */
@@ -1547,7 +1561,7 @@
         dl.textContent = '';
         var ds = (S.wall || []).filter(function (d) { return d.tm === t.id; });
         if (!ds.length) dl.appendChild(el('p', null, 'No gifts yet. Be the first!'));
-        ds.forEach(function (d) { dl.appendChild(add(el('div'), el('span', null, d.n || 'A friend'), el('b', null, money(d.a)))); });
+        ds.forEach(function (d) { dl.appendChild(add(el('div'), el('span', null, niceName(d.n) || 'A friend'), el('b', null, money(d.a)))); });
       });
       shB.addEventListener('click', function () { shareTeam(t, msg); });
       var card = add(el('div', 'am-team' + (t.id === pick ? ' hl' : '')), hd, num, bar, add(el('div', 'am-tact'), give, dB, shB), msg, dl);
@@ -1693,6 +1707,38 @@
       note: 'Our family is inspired and so proud of the work of Chabad in Riverside and UCR!' }
   ];
   function normName(n) { return String(n || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  /* Dec 16, 2026 (Rabbi Fuss): names on the wall in Title Case. Only a word that is ALL CAPS or all lower case is changed ("OFER MASACHI", "Eli palace",
+     "Hemley-mccay"); a word already in mixed case ("McCay", "DeLeon") and small joining words ("and", "of", "family") are left as the donor wrote them.
+     Mc and Mac names keep their second capital, and each part of a hyphenated name is capitalised. Display only: the data and the control-sheet matching are untouched. */
+  var KEEP_LOWER = { and: 1, of: 1, the: 1, family: 1, families: 1, de: 1, la: 1, del: 1, di: 1, van: 1, von: 1, der: 1, den: 1 };
+  var MAC_NAMES = /^mac(donald|arthur|gregor|millan|dougall|intosh|lean|leod|neil|kay|kenzie|pherson|farlane|laren|aulay|allister|bride|beth)$/;
+  function niceWord(w, first) {
+    return w.split('-').map(function (seg) {
+      var letters = seg.replace(/[^A-Za-z\u00C0-\u024F]/g, '');
+      if (!letters) return seg;
+      var low = seg.toLowerCase(), up = seg.toUpperCase();
+      if (seg !== low && seg !== up) return seg;                       /* mixed case: the donor's own spelling */
+      if (seg === up && letters.length <= 2) return seg;               /* initials: S. JB */
+      if (seg === low && !first && KEEP_LOWER[low]) return seg;
+      var o = low.replace(/(^|['\u2019.])([a-z\u00E0-\u024F])/g, function (m, a, b) { return a + b.toUpperCase(); });
+      if (/^mc[a-z]/.test(low)) o = 'Mc' + low.charAt(2).toUpperCase() + low.slice(3);
+      else if (MAC_NAMES.test(low)) o = 'Mac' + low.charAt(3).toUpperCase() + low.slice(4);
+      return o;
+    }).join('-');
+  }
+  function niceName(n) {
+    var i = 0;
+    return String(n == null ? '' : n).replace(/\S+/g, function (w) { return niceWord(w, i++ === 0); });
+  }
+  /* the dedication under a name: the feed already begins it with "In honor of" / "In memory of"; when the donor typed those words again, show them once */
+  function cleanDed(t) {
+    t = String(t == null ? '' : t).trim();
+    var m = /^(in (?:honou?r|memory|loving memory) of)\b[\s:,\-]*([\s\S]*)$/i.exec(t);
+    if (!m) return t;
+    var rest = m[2], re = new RegExp('^in (?:' + (/memory/i.test(m[1]) ? 'loving memory|memory' : 'honou?r') + ') of\\b[\\s:,\\-]*([\\s\\S]*)$', 'i'), x;
+    while ((x = re.exec(rest))) rest = x[1];
+    return rest ? m[1] + ' ' + rest : t;
+  }
   function wallNote(d) {
     if (!d || /^anonymous$/i.test(String(d.n || '').trim())) return '';
     for (var i = 0; i < WALL_NOTES.length; i++) {
@@ -1720,7 +1766,7 @@
       var n = el('span', 'am-ticki');
       if (dup) n.setAttribute('aria-hidden', 'true');
       var sep = el('span', 's', '\u00b7'); sep.setAttribute('aria-hidden', 'true');
-      return add(n, el('b', null, d.n || 'A friend'), d.noAmt ? null : el('span', 'a', money(d.a)), sep);
+      return add(n, el('b', null, niceName(d.n) || 'A friend'), d.noAmt ? null : el('span', 'a', money(d.a)), sep);
     }
     list.forEach(function (d) { track.appendChild(item(d, false)); });
     list.forEach(function (d) { track.appendChild(item(d, true)); });
@@ -1734,8 +1780,8 @@
     if (UI.sort.value === 'big') list = list.slice().sort(function (a, b) { return (b.noAmt ? 0 : b.a || 0) - (a.noAmt ? 0 : a.a || 0); });
     UI.dgrid.textContent = '';
     list.slice(0, UI.shown).forEach(function (d) {
-      var info = add(el('div'), el('b', null, d.n || 'A friend'), el('small', null, d.t ? ago(d.t) : ''));
-      if (d.d) info.appendChild(el('div', 'am-ded', d.d));
+      var info = add(el('div'), el('b', null, niceName(d.n) || 'A friend'), el('small', null, d.t ? ago(d.t) : ''));
+      if (d.d) info.appendChild(el('div', 'am-ded', cleanDed(d.d)));
       var nt = wallNote(d);
       if (nt) info.appendChild(noteBox(d, nt));
       var amt = add(el('div', 'am-amt'), document.createTextNode(d.noAmt ? '' : money(d.a)));
