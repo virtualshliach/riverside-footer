@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-16d';
+  var VERSION = 'matching-2026 2026-12-16e';
   /* small solid heart for the Donate buttons (same shape as the site menu's DONATE heart in footer.js) */
   var HEART_MASK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z'/%3E%3C/svg%3E\") center/contain no-repeat";
   var AID = '7739262';
@@ -72,10 +72,10 @@
     TEAM_NOT_COUNTED_IDS: [],
     /* Dec 16, 2026 (Rabbi Fuss): the "Chabad at UCR" team (Rabbi Mendel & Chani Kleyman). Opened with #team=chabad-at-ucr the page shows the UCR view:
        the team card on top, a combined total (our community plus UCR, each gift counted once, against the same $150,000 goal), and Give buttons that open
-       Chabad at UCR's OWN donate form (ChabadOne form 3726919, UCR's own Authorize.net account), so the money goes straight to Chabad at UCR.
+       Chabad at UCR's OWN donate page (ChabadOne page 7762108 since Dec 16, 2026, Rabbi Fuss "Yes switch"; before that form 3726919; UCR's own Authorize.net account), so the money goes straight to Chabad at UCR.
        The main page (no team in the address) still leaves UCR gifts out of its total, bar and donor count (TEAM_NOT_COUNTED_NAME above). */
     UCR_TEAM_ID: 'chabad-at-ucr',
-    UCR_FORM_URL: 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/3726919/jewish/Donate.htm',
+    UCR_FORM_URL: 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7762108/jewish/Chabad-at-UCR-Annual-Matching-Campaign.htm',
     /* THE MATCHING SWITCH (one line, decided by Rabbi Fuss): true = UCR gifts are doubled by our matchers: the UCR view says "Every gift is doubled" and
        shows the matchers; false = no doubling claim anywhere in the UCR view, and UCR gifts show at face value (enter them in the Campaign Office as NOT matched). */
     UCR_MATCHED: false,
