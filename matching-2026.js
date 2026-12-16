@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-15l';
+  var VERSION = 'matching-2026 2026-12-15m';
   /* small solid heart for the Donate buttons (same shape as the site menu's DONATE heart in footer.js) */
   var HEART_MASK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z'/%3E%3C/svg%3E\") center/contain no-repeat";
   var AID = '7739262';
@@ -57,7 +57,9 @@
        with no tiers, levels or amounts. Set MATCHER_TIERS to true to bring back the tiers grouped by level. */
     MATCHER_TIERS: false,
     /* A smaller second line under a matcher's name. The Campaign Office note is office only and is not sent to the page, so this line lives here. */
-    MATCHER_NOTES: { 'Dr. Charles Hyman': 'In loving memory of Abby Hyman', 'Charles Hyman': 'In loving memory of Abby Hyman' },
+    MATCHER_NOTES: { 'Dr. Charles Hyman': 'In loving memory of Abby Hyman', 'Charles Hyman': 'In loving memory of Abby Hyman', 'Marla Blumenthal': 'In loving memory of Robert Blumenthal' },
+    /* Dec 15, 2026 (Rabbi Fuss): Marla Blumenthal added as a matcher, with a memorial line; shown once even if also added in the Campaign Office. */
+    MATCHER_EXTRA: ['Marla Blumenthal'],
     /* Dec 15, 2026 (Rabbi Fuss): no "Dr." title on the page; shown as 'Charles Hyman' with the memorial line beneath, as in the email (MATCHER_DISPLAY) */
     /* Dec 15, 2026 (Rabbi Fuss): show this matcher as 'Aryeh & Edis Fuss'. The name comes from the Campaign Office Sheet, so only the name shown on the page changes here. */
     /* Dec 15, 2026 (Rabbi Fuss, checked against the CRM household "Mr. Iddo and Mrs. Ivelin Benzeevi"): his wife's name is spelled Ivelin.
@@ -1277,6 +1279,7 @@
     var seen = {}, list = [];
     function addName(n) { n = String(n || '').trim(); if (!n || seen[matcherKey(n)] || seen[matcherKey(matcherShown(n))]) return; seen[matcherKey(n)] = 1; seen[matcherKey(matcherShown(n))] = 1; list.push(n); }
     (S.matchers || []).forEach(function (lv) { (lv.names || []).forEach(addName); });
+    if (S.loaded) (CFG.MATCHER_EXTRA || []).forEach(addName);   /* only once the Campaign Office numbers are in, so a lone extra name never shows while the page loads */
     list.sort(function (a, b) { return matcherLast(a).localeCompare(matcherLast(b)) || a.localeCompare(b); });
     UI.mgrid.className = 'am-mgrid';
     if (!list.length) { if (!S.loaded) UI.mgrid.appendChild(el('p', 'am-mload', 'Loading our matchers\u2026')); return; }
@@ -1286,9 +1289,9 @@
       li.appendChild(el('span', 'am-mnm', String(matcherShown(n)).replace(/[\s\u00a0\u2000-\u200b]+/g, ' ').trim())); /* Dec 15, 2026: collapse double spaces / nbsp in matcher names */
       note = note || (CFG.MATCHER_NOTES || {})[matcherShown(n)];
       if (note) {
-        /* Dec 15, 2026, 11:18 AM (Quality Reviewer): normal single space; the italic f is kept off Abby by a little padding after a span around "of" */
+        /* Dec 15, 2026, 11:18 AM (Quality Reviewer): normal single space; the italic f is kept off Abby by a little padding after a span around "of" (Dec 15, 11:55 PM: only before a capital that leans over it, A V W Y T, so 'of Robert' keeps a plain single space) */
         var mem = el('span', 'am-mmem'), nt = String(note).replace(/[\s\u00a0\u2000-\u200b]+/g, ' ').trim(), om = /^(.*?\bof)( .*)$/.exec(nt);
-        if (om) { mem.appendChild(el('span', 'am-mof', om[1])); mem.appendChild(document.createTextNode(om[2])); } else mem.textContent = nt;
+        if (om && /^ [AVWYT]/.test(om[2])) { mem.appendChild(el('span', 'am-mof', om[1])); mem.appendChild(document.createTextNode(om[2])); } else mem.textContent = nt;
         li.appendChild(mem);
       }
       else li.appendChild(el('span', 'am-mmem am-mmem-sp', '\u00a0'));
