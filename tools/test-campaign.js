@@ -316,6 +316,28 @@ function full(url, aid) {
   ad.querySelector('#amca .a-tab[data-t=reports]').click();
   ok(/By day/.test(ad.getElementById('amca').textContent) && /By donor/.test(ad.getElementById('amca').textContent), 'reports by day, method, type and donor');
 
+  console.log('Chabad at UCR team removed (Dec 16, 2026): #team=chabad-at-ucr falls back to the normal page, the total is unchanged');
+  var savedStats = STATS;
+  async function ucrCase(hash) {
+    STATS = Object.assign({}, savedStats, { raised: 1500, donors: 4,
+      teams: [{ id: 'chabad-at-ucr', name: 'Chabad at UCR', captain: 'Rabbi Mendel & Chani Kleyman', goal: 5000, raised: 500, donors: 1 },
+              { id: 'fuss-boys', name: 'Fuss Boys', captain: 'Shalom Fuss', goal: 1000, raised: 100, donors: 1 }],
+      wall: [{ n: 'Anonymous', a: 720, k: '' }, { n: 'The Cohen Family', a: 864, k: 'monthly' }, { n: 'Test UCR Friend', a: 500, k: '', tm: 'chabad-at-ucr' }, { n: 'Test Boys Friend', a: 100, k: '', tm: 'fuss-boys' }] });
+    var p = await full(CAMP + hash, '7739262');
+    STATS = savedStats;
+    return p;
+  }
+  var u1 = await ucrCase('#team=chabad-at-ucr'), u0 = await ucrCase('');
+  [u1, u0].forEach(function (p, n) {
+    var lab = n ? ' (no hash)' : ' (#team=chabad-at-ucr)';
+    ok(!p.d.querySelector('.am-ucr, .am-ucrc, .am-ucrfam, .am-ucrnote') && !/Jewish life on campus, together|proudly part of the Chabad Jewish Center/.test(p.d.getElementById('amc26').textContent), 'no UCR panel, card or family line' + lab);
+    ok(p.errors.length === 0, 'no errors' + lab + (p.errors.length ? ': ' + p.errors[0] : ''));
+    ok(p.d.querySelector('.am-tab[aria-selected="true"]').textContent.indexOf('Teams') === -1, 'opens on the normal Donors tab, not the Teams tab' + lab);
+    var tc = p.d.querySelectorAll('.am-team');
+    ok(tc.length === 1 && /Fuss Boys/.test(tc[0].textContent) && !/Chabad at UCR|Mendel/.test(p.d.querySelector('.am-teams').textContent), 'Teams tab lists the other team only, no Chabad at UCR card' + lab);
+    ok(/\$1,000/.test(p.d.querySelector('.am-raised').textContent) && /3 donors/.test(p.d.querySelector('.am-meta').textContent), 'main total unchanged by the removal ($1,500 from the feed minus the $500 UCR gift held out = $1,000, 3 donors)' + lab);
+  });
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();

@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-16f';
+  var VERSION = 'matching-2026 2026-12-16h';
   /* small solid heart for the Donate buttons (same shape as the site menu's DONATE heart in footer.js) */
   var HEART_MASK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z'/%3E%3C/svg%3E\") center/contain no-repeat";
   var AID = '7739262';
@@ -70,19 +70,9 @@
        raised total, the bar and the donor count (the team's own page still shows its own progress). Example: a "Chabad at UCR" team. */
     TEAM_NOT_COUNTED_NAME: /\bucr\b/i,
     TEAM_NOT_COUNTED_IDS: [],
-    /* Dec 16, 2026 (Rabbi Fuss): the "Chabad at UCR" team (Rabbi Mendel & Chani Kleyman). Opened with #team=chabad-at-ucr the page shows the UCR view:
-       the team card on top, a combined total (our community plus UCR, each gift counted once, against the same $150,000 goal), and Give buttons that open
-       Chabad at UCR's OWN donate page (ChabadOne page 7762108 since Dec 16, 2026, Rabbi Fuss "Yes switch"; before that form 3726919; UCR's own Authorize.net account), so the money goes straight to Chabad at UCR.
-       The main page (no team in the address) still leaves UCR gifts out of its total, bar and donor count (TEAM_NOT_COUNTED_NAME above). */
-    UCR_TEAM_ID: 'chabad-at-ucr',
-    UCR_FORM_URL: 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7762108/jewish/Chabad-at-UCR-Annual-Matching-Campaign.htm',
-    /* THE MATCHING SWITCH (one line, decided by Rabbi Fuss): true = UCR gifts are doubled by our matchers: the UCR view says "Every gift is doubled" and
-       shows the matchers; false = no doubling claim anywhere in the UCR view, and UCR gifts show at face value (enter them in the Campaign Office as NOT matched). */
-    UCR_MATCHED: false,
-    /* Hero for the UCR view only. Empty = no special image: the UCR view opens the normal banner on its first photo, like the main page (not the kitchen photo: Rabbi Fuss, Dec 16).
-       To use a text-free photo instead, put its path here, e.g. 'campaign/banner-ucr-hero.webp' (no words baked into the image, and Rabbi Fuss's OK on the photo first). */
-    UCR_HERO: '',
-    UCR_HERO_POS: '50% 40%',
+    /* Dec 16, 2026 (Rabbi Fuss, Mendel Kleyman asked to take his team down): the "Chabad at UCR" team (id chabad-at-ucr) is not shown anywhere: no team card, no #team=chabad-at-ucr view.
+       Its gifts are still left out of the raised total, bar and donor count exactly as before (TEAM_NOT_COUNTED_NAME above reads the team's name from the feed, so the feed's team stays as it is). */
+    TEAM_HIDDEN_ID: /(?:^|-)ucr(?:-|$)/,
     /* Dec 15, 2026 (Rabbi Fuss): no "Dr." title on the page; shown as 'Charles Hyman' with the memorial line beneath, as in the email (MATCHER_DISPLAY) */
     /* Dec 15, 2026 (Rabbi Fuss): show this matcher as 'Aryeh & Edis Fuss'. The name comes from the Campaign Office Sheet, so only the name shown on the page changes here. */
     /* Dec 15, 2026 (Rabbi Fuss, checked against the CRM household "Mr. Iddo and Mrs. Ivelin Benzeevi"): his wife's name is spelled Ivelin.
@@ -593,12 +583,6 @@
       R + '.am-tnum{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:13px;color:' + C.muted + '}',
       R + '.am-tnum b{font-size:22px;font-weight:900;color:' + C.teal + '}',
       R + '>[hidden]{display:none!important}',
-      R + '.am-ucr{background:#fff;padding:44px 0 6px}' + R + '.am-ucr[hidden]{display:none}',
-      R + '.am-ucrc{max-width:540px;margin:0 auto;background:#fff;border:1px solid ' + C.gold + ';border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;box-shadow:0 0 0 3px ' + C.goldLL + ',0 10px 26px rgba(4,42,52,.12)}',
-      R + '.am-ucrc[hidden]{display:none}' + R + '.am-ucrc .am-btn{width:100%;justify-content:center;text-align:center;text-decoration:none;box-sizing:border-box}',
-      R + '.am-ucrnote{text-align:center;color:' + C.muted + ';font-size:14px;line-height:1.5;max-width:540px;margin:16px auto 0}',
-      R + '.am-ucrfam{text-align:center;color:#6b777c;font-family:Mulish,Montserrat,Arial,sans-serif;font-size:12.5px;line-height:1.5;max-width:540px;margin:12px auto 0}',
-      '@media (max-width:600px){' + R + '.am-ucrnote{padding:0 74px 0 74px;margin-bottom:0}' + R + '.am-ucrfam{font-size:12px;padding:0 74px;margin:10px auto 34px}}',
       R + '.am-tbar{height:8px;border-radius:8px;background:' + C.tealL + ';overflow:hidden}',
       R + '.am-tbar i{display:block;height:100%;background:linear-gradient(90deg,' + C.gold + ',' + C.goldL + ');border-radius:8px}',
       R + '.am-tact{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}',
@@ -843,11 +827,7 @@
       (UI.sub = el('p', 'am-sub', 'Every gift is doubled. One light becomes two.')), UI.cd);
     /* the banner photos take turns (CFG.PHOTOS); add or remove photos there */
     var cuts = el('div', 'am-photos'), imgs = [];
-    /* Dec 16, 2026 (Rabbi Fuss): the UCR view opens on the same first photo as the main page; only a CFG.UCR_HERO image, when set, goes first in the UCR view */
     var photos = CFG.PHOTOS.slice(), start = 0;
-    if (ucrView()) {
-      if (CFG.UCR_HERO) photos.unshift({ src: CFG.UCR_HERO, pos: CFG.UCR_HERO_POS, mpos: CFG.UCR_HERO_POS, alt: 'Students at Chabad at UCR' });
-    }
     photos.forEach(function (c, i) {
       var im = el('img', 'am-photo' + (i === start ? ' on' : '')); im.src = asset(c.src); im.alt = c.alt;
       if (i !== start) im.loading = 'lazy';
@@ -858,7 +838,7 @@
     /* arrows + dots (like the jewishriverside.com home page); a click or swipe pauses autoplay for 12 s, then it carries on */
     var pnav = null;
     if (imgs.length > 1) {
-      var cur = start, hold = (ucrView() && CFG.UCR_HERO) ? Date.now() + 12000 : 0, dots = [];   /* a UCR_HERO image stays up for the first 12 s */
+      var cur = start, hold = 0, dots = [];
       var go = function (n, byUser) {
         n = (n + imgs.length) % imgs.length; if (n === cur) return;
         imgs[cur].classList.remove('on'); dots[cur].classList.remove('on'); dots[cur].removeAttribute('aria-current');
@@ -991,7 +971,7 @@
     tabD.addEventListener('click', function () { showTab('donors'); });
     tabT.addEventListener('click', function () { showTab('teams'); });
     add(don.w, UI.dTitle, el('div', 'am-rule'), tabs, dpane, tms.s);
-    showTab(location.hash === '#amc26-teams' || (hashTeamEarly() && !ucrView()) ? 'teams' : 'donors');
+    showTab(location.hash === '#amc26-teams' || hashTeamEarly() ? 'teams' : 'donors');
 
     /* why it matters: Rabbi Fuss's impact graphic on the left, a slider of program stories on the right
        (same height as the graphic), modelled on his 2026 donor deck */
@@ -1144,7 +1124,7 @@
     UI.sticky = add(el('div', 'am-sticky'), add(el('div', 'am-wrap'), UI.sRaised, add(el('div', 'am-bar'), UI.sFill), UI.sTime, giveBtn('Donate', 'am-hbtn')));
     UI.sticky.setAttribute('aria-hidden', 'true');
 
-    add(root, top, bn, buildUcrPanel(), stats, ctx, note, tickS, mat.s, why.s, tl.s, tiers.s, don.s, share, foot, UI.sticky);
+    add(root, top, bn, stats, ctx, note, tickS, mat.s, why.s, tl.s, tiers.s, don.s, share, foot, UI.sticky);
     UI.root = root; UI.mat = mat.s; UI.share = share; UI.vHide = [ctx, tiers.s]; /* Dec 14, 2026, 8:33 PM: Donors | Teams tabs sit after the gift tiles, near the bottom */
     startTimeline();
     startStories();
@@ -1174,7 +1154,6 @@
   /* ---------- pop-up ---------- */
   var lastFocus = null;
   function openGive(amount) {
-    if (ucrView()) { openUcr(); return; }   /* UCR view: every Give button opens Chabad at UCR's own form */
     if (!UI.ov) return;
     lastFocus = document.activeElement;
     UI.ov.className = 'on';
@@ -1200,68 +1179,13 @@
     return t < a ? 'before' : t < b ? 'live' : 'after';
   }
   function skel(w) { var x = el('span', 'am-skel'); x.style.width = w; x.setAttribute('aria-label', 'Loading'); return x; }
-  /* ---------- Chabad at UCR view (#team=chabad-at-ucr) ---------- */
-  function ucrView() { return !!CFG.UCR_TEAM_ID && hashTeam() === CFG.UCR_TEAM_ID; }
-  function ucrTeam() { var l = S.teams || []; for (var i = 0; i < l.length; i++) if (l[i].id === CFG.UCR_TEAM_ID) return l[i]; return null; }
-  /* opens Chabad at UCR's own donate form in a new tab (a real link click: phones and pop-up blockers allow it) */
-  function openUcr() {
-    var a = el('a'); a.href = CFG.UCR_FORM_URL; a.target = '_blank'; a.rel = 'noopener';
-    a.style.display = 'none'; document.body.appendChild(a);
-    try { a.click(); } finally { document.body.removeChild(a); }
-    if (window.gtag) try { window.gtag('event', 'cta_click', { cta: 'ucr_give' }); } catch (e) {}
-  }
-  function ucrLink(text, cls) {
-    var a = el('a', 'am-btn am-gold' + (cls ? ' ' + cls : ''), text); a.href = CFG.UCR_FORM_URL; a.target = '_blank'; a.rel = 'noopener';
-    return a;
-  }
-  function buildUcrPanel() {
-    var p = section('am-ucr', 'Chabad at UCR', 'Jewish life on campus, together');
-    p.s.hidden = true;
-    add(p.w, el('p', 'am-lead', 'Chabad at UCR is part of our Chabad family, led by Rabbi Mendel and Chani Kleyman. Every student who walks in finds a home away from home, and every gift sets another place at the table.'));
-    UI.ucrPh = el('div', 'am-tph'); UI.ucrPh.textContent = 'UCR';
-    UI.ucrName = el('b', null, 'Chabad at UCR'); UI.ucrCap = el('small', null, '');
-    UI.ucrNum = el('div', 'am-tnum'); UI.ucrFill = el('i'); UI.ucrBar = add(el('div', 'am-tbar'), UI.ucrFill);
-    UI.ucrCard = add(el('div', 'am-ucrc'), add(el('div', 'am-thd'), UI.ucrPh, add(el('div'), UI.ucrName, UI.ucrCap)), UI.ucrNum, UI.ucrBar,
-      ucrLink('Give to Chabad at UCR'));
-    UI.ucrCard.hidden = true;
-    add(p.w, UI.ucrCard,
-      el('p', 'am-ucrnote', 'You\u2019ll complete your gift on our secure Chabad at UCR giving page. Thank you for being part of their home away from home.'),
-      /* Dec 16, 2026 (Rabbi Fuss): quiet family line, UCR view only (this whole section is hidden outside #team=chabad-at-ucr) */
-      el('p', 'am-ucrfam', 'Chabad at UCR is proudly part of the Chabad Jewish Center of Riverside family.'));
-    UI.ucr = p.s;
-    return p.s;
-  }
-  function paintUcr() {
-    if (!UI.ucr) return;
-    var uv = ucrView(), t = ucrTeam();
-    UI.ucr.hidden = !uv;
-    if (!uv || !S.loaded || !t) { UI.ucrCard.hidden = true; return; }
-    UI.ucrCard.hidden = false;
-    UI.ucrName.textContent = t.name || 'Chabad at UCR';
-    UI.ucrCap.textContent = t.captain ? 'Captain: ' + t.captain : '';
-    var r = Number(t.raised) || 0, g = Number(t.goal) || 0, d = Number(t.donors) || 0;
-    UI.ucrNum.textContent = '';
-    add(UI.ucrNum, add(el('span'), el('b', null, money(r)), document.createTextNode(g > 0 ? ' of ' + money(g) : ' raised')), el('span', null, d + (d === 1 ? ' donor' : ' donors')));
-    UI.ucrFill.style.width = (g > 0 ? Math.min(100, r / g * 100) : 0).toFixed(1) + '%';
-    UI.ucrBar.hidden = !(g > 0);
-  }
-  /* switches the page between the main view and the UCR view (also on a hash change) */
+  /* the team view that used to live at #team=chabad-at-ucr is gone (Dec 16, 2026); the page only repaints its numbers */
   function applyView() {
     if (!UI.root) return;
-    var uv = ucrView();
-    UI.root.classList.toggle('am-ucrv', uv);
-    (UI.vHide || []).forEach(function (n) { if (n) n.hidden = uv; });
-    if (UI.mat) UI.mat.hidden = uv && !CFG.UCR_MATCHED;
-    if (UI.share) UI.share.hidden = uv;
-    if (UI.dnote) UI.dnote.hidden = uv && !CFG.UCR_MATCHED;
-    var noDbl = uv && !CFG.UCR_MATCHED;   /* UCR view while UCR gifts are not matched: no doubling claim anywhere on the page */
-    if (UI.intro) UI.intro.textContent = noDbl ? UI.introFull.replace(/\s*For 60 hours, every gift is doubled\.$/, '') : UI.introFull;
-    if (UI.dbl) UI.dbl.textContent = noDbl ? 'Give to Chabad at UCR' : 'Double my gift';
-    if (UI.sub) UI.sub.hidden = noDbl;   /* UCR view, unmatched: no subline under the heading (nothing to say about doubling) */
-    paintNums(); paintUcr();
+    paintNums();
   }
   function paintNums() {
-    var goal = Number(S.goal) || CFG.GOAL, uv = ucrView();   /* one goal everywhere: the UCR view shows the same total as the main page plus the UCR gifts, against the same goal */
+    var goal = Number(S.goal) || CFG.GOAL;
     UI.raisedS.textContent = 'Raised of ' + money(goal);
     UI.goalM.textContent = 'Goal ' + money(goal);
     if (!S.loaded) {   /* Dec 14, 2026: no $0 / 0% while the numbers load */
@@ -1279,7 +1203,6 @@
     UI.bar.className = UI.bar.className.replace(/ am-loading/g, '');
     var r = S.raised == null ? 0 : Math.max(0, Number(S.raised) || 0), p;
     var donorsN = Number(S.donors) || 0;
-    if (uv) { r += (S.ucrHeld && S.ucrHeld.raised) || 0; donorsN += (S.ucrHeld && S.ucrHeld.donors) || 0; }   /* the UCR gifts are left out of the main total, so adding them back counts each once */
     p = goal > 0 ? r / goal * 100 : 0;
     UI.raised.textContent = money(r);
     UI.raised.appendChild(UI.raisedS);
@@ -1506,18 +1429,17 @@
   /* ---------- teams ---------- */
   /* Dec 14, 2026, 8:58 PM: short team link; jewishriverside.com/matching redirects to the campaign page and keeps #team=<id> */
   function teamUrl(id) { return 'https://www.jewishriverside.com/matching#team=' + id; }
-  function hashTeamEarly() { return /(?:^|[#&])team=/i.test(location.hash || ''); }
-  function hashTeam() { var m = /(?:^|[#&])team=([a-z0-9-]{1,40})/i.exec(location.hash || ''); return m ? m[1].toLowerCase() : ''; }
-  /* the teams our own gift form offers: never the UCR team (its gifts go to Chabad at UCR's form, not ours) */
-  function formTeams() { return (S.teams || []).filter(function (t) { return t.id !== CFG.UCR_TEAM_ID; }); }
+  /* #team=<id> of a team that is shown; a link to the removed Chabad at UCR team (chabad-at-ucr, or any id with ucr as a word) counts as no team, so it opens the normal campaign page */
+  function hashTeamEarly() { return !!hashTeam(); }
+  function hashTeam() { var m = /(?:^|[#&])team=([a-z0-9-]{1,40})/i.exec(location.hash || ''); var id = m ? m[1].toLowerCase() : ''; return id && !CFG.TEAM_HIDDEN_ID.test(id) ? id : ''; }
+  /* the teams that are shown and that our own gift form offers: never the removed Chabad at UCR team. S.teams itself stays whole, because the total's held-gift rule reads the team's name from it */
+  function formTeams() { return (S.teams || []).filter(function (t) { return !CFG.TEAM_HIDDEN_ID.test(String(t.id || '')) && !CFG.TEAM_NOT_COUNTED_NAME.test(String(t.name || '')); }); }
   function giveTeam(id) {
-    if (id === CFG.UCR_TEAM_ID) { openUcr(); return; }   /* Chabad at UCR gives on its own form, never on ours */
     openGive();
     if (window.CFDonate && window.CFDonate.teams) try { window.CFDonate.teams(formTeams(), id); } catch (e) { log('team preset: ' + e); }
   }
   /* Dec 14, 2026, 8:40 PM (Rabbi Fuss): the suggested team share message */
   function teamShareText(t) {
-    if (t.id === CFG.UCR_TEAM_ID) return 'Please join me in supporting Chabad at UCR, part of Chabad Jewish Center of Riverside. ' + (CFG.UCR_MATCHED ? 'Every gift is doubled through Thursday at 10 PM. ' : '') + 'Your gift supports Jewish students at UCR. ' + teamUrl(t.id);
     return 'I started a team for Chabad Jewish Center of Riverside’s Annual Matching Campaign, because it means so much to me. Every gift is doubled through Thursday at 10 PM. Will you join me? ' + teamUrl(t.id);
   }
   function copyText(text, done, fail) {
@@ -1536,7 +1458,7 @@
     if (!UI.tgrid) return;
     UI.tgrid.textContent = '';
     if (!S.loaded) { UI.tempty.textContent = 'Loading teams\u2026'; UI.tempty.hidden = false; UI.tmore.hidden = true; return; }
-    var list = S.teams || [], pick = S.teamPick;
+    var list = formTeams(), pick = S.teamPick;
     UI.tempty.hidden = list.length > 0;
     UI.tempty.textContent = 'No teams yet. Be the first to start one!';
     var max = UI.tAll ? list.length : 3;
@@ -1571,7 +1493,7 @@
       UI.tgrid.appendChild(card);
     });
     UI.tmore.hidden = list.length <= max;
-    if (pick && !UI.tScrolled && !ucrView() && list.some(function (t) { return t.id === pick; })) {
+    if (pick && !UI.tScrolled && list.some(function (t) { return t.id === pick; })) {
       UI.tScrolled = true;
       var c = document.getElementById('amc26-team-' + pick);
       if (c) setTimeout(function () { try { c.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {} }, 300);
@@ -1881,12 +1803,11 @@
   }
   function applyControl() {
     var rows = S.ctl || [], held = {}, drop = {}, used = {}, adds = [], mult = Number(S.match) || CFG.MATCH || 2;
-    S.held = { raised: 0, donors: 0 }; S.ucrHeld = { raised: 0, donors: 0 };
+    S.held = { raised: 0, donors: 0 };
     function hold(i) { if (held[i]) return; held[i] = true; var amt = Number(S.wall[i].a) || 0; S.raised = Math.max(0, S.raised - amt); S.donors = Math.max(0, S.donors - 1); S.held.raised += amt; S.held.donors++; }
-    /* gifts through a team that is not counted; the UCR ones are remembered so the UCR view's "Together" total can add them back once */
+    /* gifts through a team that is not counted */
     for (var i = 0; i < S.wall.length; i++) if (teamNotCounted(S.wall[i].tm)) {
       hold(i);
-      if (S.wall[i].tm === CFG.UCR_TEAM_ID) { S.ucrHeld.raised += Number(S.wall[i].a) || 0; S.ucrHeld.donors++; }
     }
     function find(name, a) {
       var nm = normName(name);
@@ -2053,7 +1974,7 @@
     })();
     document.title = 'Annual Matching Campaign - ' + CFG.ORG;
     S.teamPick = hashTeam();
-    window.addEventListener('hashchange', function () { var h = hashTeam(); if (h) { S.teamPick = h; UI.tScrolled = false; if (UI.showTab && !ucrView()) UI.showTab('teams'); paintTeams(); } applyView(); var he = hashEdit(); if (he) openTeamEdit(he); });
+    window.addEventListener('hashchange', function () { var h = hashTeam(); if (h) { S.teamPick = h; UI.tScrolled = false; if (UI.showTab) UI.showTab('teams'); paintTeams(); } applyView(); var he = hashEdit(); if (he) openTeamEdit(he); });
     (function () { var he = hashEdit(); if (he) setTimeout(function () { openTeamEdit(he); }, 300); })();
     applyView(); paintMatchers(); paintWall(); paintTeams(); tick();
     /* a return visit: show the last numbers this browser saw right away (load() replaces them in about a second) */

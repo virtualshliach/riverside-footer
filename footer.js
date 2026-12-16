@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var SITE = 'riverside-footer';
-  var V = '2026-12-16g';
+  var V = '2026-12-16h';
 
   /* page id (aid) -> project. file: name in this folder.
      cover: background color to hold the page while the project loads (optional).
@@ -118,14 +118,10 @@
       var d = document;
       if (!/^(www\.)?jewishriverside\.com$/i.test(window.location.hostname || '')) return;
       if (!/\/7762108(?:[\/.]|$)/.test(window.location.pathname || '') || d.getElementById('jr-ucr7762108-m')) return;
-      var P = 'html body #BodyContainer .master-content-wrapper';
       var st = d.createElement('style');
       st.id = 'jr-ucr7762108-m';
-      st.textContent = '@media (max-width:767px){'
-        + P + '{min-height:400px !important;background-color:#262626 !important;background-repeat:no-repeat !important;background-position:center bottom !important;background-size:auto 300px !important;display:flex !important;align-items:flex-start !important;justify-content:center !important}'
-        + P + ' .article-header{width:100%;padding-top:8px !important;margin:0 !important}'
-        + P + ' .article-header__title{font-size:24px !important;line-height:1.2 !important}'
-        + '}';
+      /* phone-hero-v11.css, approved Dec 16, 2026 (title spacing fix), as one string */
+      st.textContent = '@media (max-width:767px){\nhtml body #BodyContainer #co_content_container .master-content-wrapper.master-content-wrapper{height:400px !important;min-height:0 !important;padding:0 !important;margin:0 !important;background-color:#161616 !important;background-image:url(https://w2.chabad.org/media/images/1402/DuDO14028275.jpg),linear-gradient(#161616,#161616) !important;background-blend-mode:normal !important;background-repeat:no-repeat !important;background-position:center bottom,left top !important;background-size:auto 300px,100% 100px !important;display:flex !important;align-items:flex-start !important;justify-content:center !important}\nhtml body #BodyContainer #co_content_container .master-content-wrapper.master-content-wrapper::before{display:none !important}\nhtml body #BodyContainer .master-content-wrapper .article-header{width:100% !important;height:100px !important;padding:0 15px !important;margin:0 !important;display:flex !important;align-items:center !important;justify-content:center !important;box-sizing:border-box !important;position:relative !important;z-index:1 !important}\nhtml body #BodyContainer .master-content-wrapper .article-header::before,html body #BodyContainer .master-content-wrapper .article-header::after{display:none !important}\nhtml body #BodyContainer .master-content-wrapper .article-header__title{font-size:24px !important;line-height:1.2 !important;margin:0 !important;padding:0 !important;color:#fff !important}\n}';
       (d.head || d.documentElement).appendChild(st);
     } catch (e) {}
   })();
