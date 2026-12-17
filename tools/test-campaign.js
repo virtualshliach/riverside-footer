@@ -186,6 +186,7 @@ function full(url, aid) {
   ok(cp && /CAMPAIGN/.test(cp.url) && cp.body.id === 'pi_T1' && cp.body.installments === 6 && cp.body.wall === 'The Test Family', 'campaign Apps Script told: campaignPaid pi_T1, 6 payments, wall name');
   var th = c1.d.getElementById('dn26').textContent;
   ok(/6 monthly payments of \$300/.test(th) && /counts as \$3,600/.test(th), 'thank-you: 6 payments of $300, counts as $3,600');
+  ok(/\$300 a month \(\$1,800 over 6\s*months\) counts as \$3,600 toward the campaign\s*today\./.test(th) && !/over 12/.test(th), 'thank-you: $300 a month ($1,800 over 6 months) counts as $3,600 toward the campaign today');
   ok(c1.T.errors.length === 0, 'no errors (' + c1.T.errors.join(' | ') + ')');
 
   console.log('campaign page form: anonymous and one-time');

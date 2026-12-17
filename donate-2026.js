@@ -1310,11 +1310,11 @@
           ? 'Your bank payment is processing. A confirmation has been emailed to you.'
           : 'A confirmation has been emailed to you.'));
       if (CAMPAIGN) {
-        /* a monthly gift counts 12 months toward the campaign (Campaign Settings), then it is doubled */
+        /* a monthly gift counts 12 months (a split gift its pledge) toward the campaign right away (Campaign Settings), then it is doubled; the donor pays it over the months (Dec 17, 2026, Rabbi Fuss) */
         var base = g.split ? (g.pledge || g.amount * g.split) : g.monthly ? g.amount * 12 : g.amount;
         var dbl = money(Math.round(base * 200) / 100);
         p4.appendChild(el('p', 'dn-doubled', 'Thanks to our matchers, your gift is doubled: ' +
-          (g.monthly ? 'your ' + money(g.amount) + ' a month counts as ' + dbl + ' toward the campaign over 12\u00a0months.'
+          (g.monthly ? 'your ' + money(g.amount) + ' a month (' + money(base) + ' over ' + (g.split || 12) + '\u00a0months) counts as ' + dbl + ' toward the campaign\u00a0today.'
             : 'your ' + money(base) + ' counts as ' + dbl + ' toward the\u00a0campaign.')));
       }
       if (CAMPAIGN && window.CFCampaign && window.CFCampaign.startTeam) {
