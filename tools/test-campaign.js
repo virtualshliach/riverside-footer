@@ -317,9 +317,8 @@ function full(url, aid) {
   ad.querySelector('#amca .a-tab[data-t=reports]').click();
   ok(/By day/.test(ad.getElementById('amca').textContent) && /By donor/.test(ad.getElementById('amca').textContent), 'reports by day, method, type and donor');
 
-  console.log('Chabad at UCR team restored (Dec 16, 2026, 2026-12-16i): any UCR team id opens UCR page 7762108, never our Stripe form; one UCR card; not counted; no doubling');
+  console.log('Chabad campus team removed (Dec 17, 2026, Rabbi Fuss): no UCR card in the Teams tab; old UCR team links open the normal campaign page');
   var savedStats = STATS;
-  var UCR_URL = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7762108/jewish/Chabad-at-UCR-Annual-Matching-Campaign.htm';
   async function ucrCase(hash) {
     STATS = Object.assign({}, savedStats, { raised: 1500, donors: 4,
       teams: [{ id: 'chabad-at-ucr', name: 'Chabad at UCR', captain: 'Rabbi Mendel & Chani Kleyman', goal: 5000, raised: 0, donors: 0 },
@@ -330,49 +329,31 @@ function full(url, aid) {
     STATS = savedStats;
     p.opened = [];
     var A = p.w.HTMLAnchorElement.prototype;
-    A.click = function () { p.opened.push(this.href); };   /* records the link a Give button opens (no navigation in the test) */
+    A.click = function () { p.opened.push(this.href); };
     return p;
   }
   function ovOn(p) { var o = p.d.getElementById('amc26-ov'); return !!o && /\bon\b/.test(o.className); }
   function vis(n) { for (; n && n.nodeType === 1; n = n.parentNode) if (n.hidden) return false; return true; }
 
-  /* main view (no hash) */
   var u0 = await ucrCase('');
   ok(u0.errors.length === 0, 'no errors (no hash)' + (u0.errors.length ? ': ' + u0.errors[0] : ''));
   ok(!vis(u0.d.querySelector('.am-ucr')) && !u0.d.getElementById('amc26').classList.contains('am-ucrv'), 'main view: UCR panel and family line hidden');
   ok(/\$1,000/.test(u0.d.querySelector('.am-raised').textContent) && /3 donors/.test(u0.d.querySelector('.am-meta').textContent), 'main total leaves UCR gifts out ($1,500 - $500 = $1,000, 3 donors)');
   var tc = [].slice.call(u0.d.querySelectorAll('.am-team'));
   var ucrCards = tc.filter(function (c) { return /UCR/.test(c.textContent); });
-  ok(tc.length === 2 && ucrCards.length === 1, 'Teams tab: exactly one UCR card (2 cards: Fuss Boys + UCR, got ' + tc.length + ')');
-  ok(ucrCards.length === 1 && ucrCards[0].id === 'amc26-team-chabad-on-campus-at-ucr' && /Chabad on Campus at UCR/.test(ucrCards[0].textContent) && /\$500/.test(ucrCards[0].textContent) && !/Chabad at UCR\b(?! )/.test(ucrCards[0].querySelector('b').textContent.replace('Chabad on Campus at UCR', '')), 'the one UCR card is Mendel\u2019s new team (Chabad on Campus at UCR, $500), the empty older duplicate is hidden');
+  ok(ucrCards.length === 0 && tc.length === 1 && /Fuss Boys/.test(tc[0].textContent), 'Teams tab has no Chabad campus / UCR card (got ' + tc.length + ' cards)');
   var tn = u0.w.CFCampaign.teamsNow().list.map(function (t) { return t.id; });
   ok(tn.length === 1 && tn[0] === 'fuss-boys', 'our Stripe form is offered only non-UCR teams (' + tn.join(',') + ')');
-  var ucrGive = ucrCards[0] && [].filter.call(ucrCards[0].querySelectorAll('button'), function (b) { return /Give/.test(b.textContent); })[0];
-  ucrGive.click(); await wait(80);
-  ok(u0.opened.length === 1 && u0.opened[0] === UCR_URL && !ovOn(u0), 'UCR card Give opens page 7762108 in a new tab, our Stripe pop-up stays closed');
-  var fbGive = [].filter.call(tc.filter(function (c) { return /Fuss Boys/.test(c.textContent); })[0].querySelectorAll('button'), function (b) { return /Give/.test(b.textContent); })[0];
+  var fbGive = [].filter.call(tc[0].querySelectorAll('button'), function (b) { return /Give/.test(b.textContent); })[0];
   fbGive.click(); await wait(300);
-  ok(u0.opened.length === 1 && ovOn(u0), 'a regular team still gives on our own form');
-  var sel = u0.d.getElementById('dn26-team');
-  if (sel) ok(![].some.call(sel.options, function (o) { return /ucr/i.test(o.value + ' ' + o.textContent); }), 'our Stripe form team list has no UCR option');
+  ok(ovOn(u0), 'a regular team still gives on our own form');
 
-  /* UCR view through either UCR team id */
   for (var hh of ['#team=ucr', '#team=chabad-on-campus-at-ucr', '#team=chabad-at-ucr']) {
     var p = await ucrCase(hh), lab = ' (' + hh + ')';
     ok(p.errors.length === 0, 'no errors' + lab + (p.errors.length ? ': ' + p.errors[0] : ''));
-    ok(p.d.getElementById('amc26').classList.contains('am-ucrv') && vis(p.d.querySelector('.am-ucr')) && vis(p.d.querySelector('.am-ucrc')), 'UCR view opens with the UCR card' + lab);
-    ok(/Chabad on Campus at UCR/.test(p.d.querySelector('.am-ucrc').textContent) && /\$500/.test(p.d.querySelector('.am-ucrc').textContent) && /1 donor/.test(p.d.querySelector('.am-ucrc').textContent), 'UCR card shows the one UCR team with all UCR gifts' + lab);
-    var fam = p.d.querySelector('.am-ucrfam');
-    ok(fam && vis(fam) && fam.textContent === 'Chabad at UCR is proudly part of the Chabad Jewish Center of Riverside family.', 'quiet family line at the bottom of the UCR view' + lab);
-    ok(!/auspices|affiliate/i.test(p.d.getElementById('amc26').textContent), 'never "auspices" or "affiliate"' + lab);
-    var visTxt = [].filter.call(p.d.querySelectorAll('#amc26 p, #amc26 h1, #amc26 h2, #amc26 .am-btn, #amc26 small'), vis).map(function (n) { return n.textContent; }).join(' | ');
-    ok(!/doubled|double my gift|match/i.test(visTxt), 'UCR_MATCHED false: no doubling claim visible in the UCR view' + lab);
-    var b = [].filter.call(p.d.querySelectorAll('#amc26 button.am-btn'), function (x) { return vis(x) && /Give to Chabad at UCR/.test(x.textContent); })[0];
-    ok(!!b, 'main button reads Give to Chabad at UCR' + lab);
-    if (b) { b.click(); await wait(80); }
-    ok(p.opened.length === 1 && p.opened[0] === UCR_URL && !ovOn(p), 'Give opens page 7762108, never our Stripe pop-up' + lab);
-    var links = [].filter.call(p.d.querySelectorAll('.am-ucrc a'), function (a) { return /Give/.test(a.textContent); });
-    ok(links.length === 1 && links[0].href === UCR_URL && links[0].target === '_blank', 'card link goes to 7762108 in a new tab' + lab);
+    ok(!p.d.getElementById('amc26').classList.contains('am-ucrv') && !vis(p.d.querySelector('.am-ucr')) && !vis(p.d.querySelector('.am-ucrc')), 'old UCR team link opens the normal campaign page, no UCR panel' + lab);
+    var cards = [].slice.call(p.d.querySelectorAll('.am-team'));
+    ok(!cards.some(function (c) { return /UCR/.test(c.textContent); }), 'old UCR team link shows no UCR team card' + lab);
   }
   ok(/teamUrl\(id\) \{ return 'https:\/\/www\.jewishriverside\.com\/matching#team=' \+ \(isUcr\(id\) \? 'ucr' : id\)/.test(MATCHING), 'UCR team share link is the short jewishriverside.com/matching#team=ucr');
   ok(/UCR_MATCHED: false,/.test(MATCHING) && /var UCR_MATCHED = false;/.test(FOOTER), 'UCR_MATCHED false in matching-2026.js and footer.js');

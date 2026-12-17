@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-16k';
+  var VERSION = 'matching-2026 2026-12-17b';
   /* small solid heart for the Donate buttons (same shape as the site menu's DONATE heart in footer.js) */
   var HEART_MASK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z'/%3E%3C/svg%3E\") center/contain no-repeat";
   var AID = '7739262';
@@ -1214,7 +1214,11 @@
     var re = CFG.TEAM_NOT_COUNTED_NAME;
     return !!re && (S.teams || []).some(function (t) { return t.id === id && re.test(String(t.name || '')); });
   }
-  function ucrView() { return isUcr(hashTeam()); }
+  /* Dec 17, 2026, 2:36 PM (Rabbi Fuss): "Remove Chabad campus team from the teams. Chabad UCR, remove."
+     The UCR view is off, so #team=ucr, #team=chabad-at-ucr and #team=chabad-on-campus-at-ucr open the normal campaign page.
+     UCR gifts stay out of the raised total, bar and donor count (TEAM_NOT_COUNTED_NAME). Page 7762108 itself is unchanged. */
+  var UCR_TEAM_OFF = true;
+  function ucrView() { return !UCR_TEAM_OFF && isUcr(hashTeam()); }
   /* the ONE UCR team shown: UCR_PREFER_ID, else UCR_TEAM_ID, else the first UCR team, with every UCR team's gifts added together */
   function ucrTeam() {
     var l = (S.teams || []).filter(function (t) { return isUcr(t.id); });
@@ -1229,7 +1233,7 @@
   }
   /* the teams the Teams tab lists: every other team, plus ONE UCR card in the place of the first UCR team */
   function shownTeams() {
-    var out = [], u = ucrTeam(), done = false;
+    var out = [], u = UCR_TEAM_OFF ? null : ucrTeam(), done = false;
     (S.teams || []).forEach(function (t) { if (!isUcr(t.id)) out.push(t); else if (!done && u) { out.push(u); done = true; } });
     return out;
   }
