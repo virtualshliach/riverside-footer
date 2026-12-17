@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var SITE = 'riverside-footer';
-  var V = '2026-12-16i';
+  var V = '2026-12-16j';
 
   /* page id (aid) -> project. file: name in this folder.
      cover: background color to hold the page while the project loads (optional).
@@ -123,6 +123,46 @@
       /* phone-hero-v11.css, approved Dec 16, 2026 (title spacing fix), as one string */
       st.textContent = '@media (max-width:767px){\nhtml body #BodyContainer #co_content_container .master-content-wrapper.master-content-wrapper{height:400px !important;min-height:0 !important;padding:0 !important;margin:0 !important;background-color:#161616 !important;background-image:url(https://w2.chabad.org/media/images/1402/DuDO14028275.jpg),linear-gradient(#161616,#161616) !important;background-blend-mode:normal !important;background-repeat:no-repeat !important;background-position:center bottom,left top !important;background-size:auto 300px,100% 100px !important;display:flex !important;align-items:flex-start !important;justify-content:center !important}\nhtml body #BodyContainer #co_content_container .master-content-wrapper.master-content-wrapper::before{display:none !important}\nhtml body #BodyContainer .master-content-wrapper .article-header{width:100% !important;height:100px !important;padding:0 15px !important;margin:0 !important;display:flex !important;align-items:center !important;justify-content:center !important;box-sizing:border-box !important;position:relative !important;z-index:1 !important}\nhtml body #BodyContainer .master-content-wrapper .article-header::before,html body #BodyContainer .master-content-wrapper .article-header::after{display:none !important}\nhtml body #BodyContainer .master-content-wrapper .article-header__title{font-size:24px !important;line-height:1.2 !important;margin:0 !important;padding:0 !important;color:#fff !important}\n}';
       (d.head || d.documentElement).appendChild(st);
+    } catch (e) {}
+  })();
+
+  /* Dec 16, 2026 (Rabbi Fuss): Chabad at UCR campaign donate page 7762108 only, desktop and phones: the closing note
+     ("100% of your gift supports..." and the family line) and the SUBMIT button are centered. The platform puts both in
+     its right-hand input column, so the rows are found by their text / button and tagged (jr-ucr-c, jr-ucr-sb), then
+     centered by the CSS below (id jr-ucr7762108-c). phone-hero-v11 above is untouched. */
+  (function () {
+    try {
+      var d = document;
+      if (!/^(www\.)?jewishriverside\.com$/i.test(window.location.hostname || '')) return;
+      if (!/\/7762108(?:[\/.]|$)/.test(window.location.pathname || '') || d.getElementById('jr-ucr7762108-c')) return;
+      var st = d.createElement('style');
+      st.id = 'jr-ucr7762108-c';
+      st.textContent = ''
+        + 'html body .jr-ucr-c,html body .jr-ucr-sb{display:block !important;float:none !important;width:100% !important;max-width:none !important;margin-left:0 !important;margin-right:0 !important;padding-left:0 !important;padding-right:0 !important;text-align:center !important;box-sizing:border-box !important;grid-column:1 / -1 !important}'
+        + 'html body .jr-ucr-c *,html body .jr-ucr-sb *:not(button):not(input){float:none !important;width:auto !important;max-width:none !important;margin-left:auto !important;margin-right:auto !important;padding-left:0 !important;padding-right:0 !important;text-align:center !important;grid-column:1 / -1 !important}'
+        + 'html body .jr-ucr-c .form-label,html body .jr-ucr-sb .form-label,html body .jr-ucr-c label:empty,html body .jr-ucr-sb label:empty{display:none !important}'
+        + 'html body .jr-ucr-sb button,html body .jr-ucr-sb input[type=submit]{display:inline-block !important;float:none !important;margin:0 auto !important;position:static !important;left:auto !important;transform:none !important}';
+      (d.head || d.documentElement).appendChild(st);
+      function row(n) { return (n.closest && n.closest('li')) || n; }
+      function tag() {
+        var done = 0;
+        var btn = d.querySelector('.form-submit-button, button[type=submit], input[type=submit]');
+        if (!btn) [].some.call(d.querySelectorAll('button'), function (b) { if (/^\s*submit\s*$/i.test(b.textContent || '')) { btn = b; return true; } return false; });
+        if (btn) {
+          var r = row(btn); if (r) { r.classList.add('jr-ucr-sb'); done++; }
+          for (var p = btn.parentNode; p && p !== r; p = p.parentNode) p.classList.add('jr-ucr-sb');
+        }
+        [].forEach.call(d.querySelectorAll('p, div, span, li'), function (n) {
+          if (n.children.length > 3) return;
+          var t = n.textContent || '';
+          if (t.length < 400 && (/100% of your gift supports the educational programs/i.test(t) || /Chabad Jewish Center of Riverside family/i.test(t))) {
+            var r2 = row(n); if (r2 && !r2.contains(btn || null)) { r2.classList.add('jr-ucr-c'); done++; }
+          }
+        });
+        return done >= 2;
+      }
+      var tries = 0;
+      (function go() { if (tag() || ++tries > 40) return; setTimeout(go, 250); })();
     } catch (e) {}
   })();
 

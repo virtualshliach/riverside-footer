@@ -379,6 +379,27 @@ function full(url, aid) {
   ok(!/proudly part of the Chabad Jewish Center/.test(FOOTER), 'family line is not added by footer.js (so never on 7762108, 3726919 or jewishucr.com)');
   ok(/phone-hero-v11/.test(FOOTER), 'footer.js keeps the approved phone-hero-v11 CSS for 7762108');
 
+  /* 2026-12-16j: page 7762108 closing note and SUBMIT button centered (CSS scoped to 7762108, id jr-ucr7762108-c) */
+  (function () {
+    var start = FOOTER.indexOf('  /* Dec 16, 2026 (Rabbi Fuss): Chabad at UCR campaign donate page 7762108 only, desktop and phones');
+    var end = FOOTER.indexOf('  /* Annual Matching Campaign announcement bar', start);
+    var snip = FOOTER.slice(start, end);
+    var html = '<!doctype html><html><head></head><body><form><ul class="form-section">' +
+      '<li class="form-line" data-type="control_textarea"><label class="form-label form-label-left">Comments</label><div class="form-input"><textarea></textarea></div></li>' +
+      '<li class="form-line" data-type="control_text"><div class="form-input-wide"><div class="form-html"><p>100% of your gift supports the educational programs of Chabad at UCR.</p><p>Chabad at UCR is proudly part of the Chabad Jewish Center of Riverside family.</p></div></div></li>' +
+      '<li class="form-line" data-type="control_button"><div class="form-input-wide"><div class="form-buttons-wrapper" style="margin-left:206px"><button type="submit" class="form-submit-button">SUBMIT</button></div></div></li>' +
+      '</ul></form></body></html>';
+    function run(url) { var dm = new JSDOM(html, { url: url, runScripts: 'outside-only' }); dm.window.eval(snip); return dm.window.document; }
+    var dd = run('https://www.jewishriverside.com/templates/articlecco_cdo/aid/7762108/jewish/Chabad-at-UCR-Annual-Matching-Campaign.htm');
+    var css = (dd.getElementById('jr-ucr7762108-c') || {}).textContent || '';
+    ok(!!css && /text-align:center !important/.test(css) && /margin:0 auto !important/.test(css), '7762108: centering CSS added once (jr-ucr7762108-c)');
+    ok(dd.querySelector('li[data-type=control_text]').classList.contains('jr-ucr-c'), '7762108: closing note row tagged for centering');
+    ok(dd.querySelector('li[data-type=control_button]').classList.contains('jr-ucr-sb') && dd.querySelector('.form-buttons-wrapper').classList.contains('jr-ucr-sb'), '7762108: SUBMIT row and its wrapper tagged for centering');
+    ok(!dd.querySelector('li[data-type=control_textarea]').classList.contains('jr-ucr-c'), '7762108: other rows untouched');
+    var other = run('https://www.jewishriverside.com/templates/articlecco_cdo/aid/7643000/jewish/Donate.htm');
+    ok(!other.getElementById('jr-ucr7762108-c') && !other.querySelector('.jr-ucr-c, .jr-ucr-sb'), 'other pages: no centering CSS, nothing tagged');
+  })();
+
   console.log('\n' + pass + ' passed, ' + fail + ' failed');
   process.exit(fail ? 1 : 0);
 })();
