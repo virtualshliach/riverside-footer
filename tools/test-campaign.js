@@ -396,6 +396,11 @@ function full(url, aid) {
     ok(dd.querySelector('li[data-type=control_text]').classList.contains('jr-ucr-c'), '7762108: closing note row tagged for centering');
     ok(dd.querySelector('li[data-type=control_button]').classList.contains('jr-ucr-sb') && dd.querySelector('.form-buttons-wrapper').classList.contains('jr-ucr-sb'), '7762108: SUBMIT row and its wrapper tagged for centering');
     ok(!dd.querySelector('li[data-type=control_textarea]').classList.contains('jr-ucr-c'), '7762108: other rows untouched');
+    /* 2026-12-16k: live page has the site header's search button (type=submit) before the form; it must never be picked */
+    var html2 = html.replace('<body>', '<body><div id="header"><div class="wrapper header-wrapper"><form id="MainSearchForm"><div class="co_global_submit"><button type="submit" class="button" value=" "></button></div></form><ul class="nav"><li><a href="#">YOUTH</a></li></ul></div></div>');
+    var dm2 = new JSDOM(html2, { url: 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7762108/jewish/Chabad-at-UCR-Annual-Matching-Campaign.htm', runScripts: 'outside-only' }); dm2.window.eval(snip); var d2 = dm2.window.document;
+    ok(!d2.documentElement.classList.contains('jr-ucr-sb') && !d2.body.classList.contains('jr-ucr-sb') && !d2.querySelector('#header.jr-ucr-sb, #header .jr-ucr-sb, #header .jr-ucr-c'), '7762108: site header, html and body never tagged (header search button ignored)');
+    ok(d2.querySelector('li[data-type=control_button]').classList.contains('jr-ucr-sb') && d2.querySelector('.form-buttons-wrapper').classList.contains('jr-ucr-sb') && d2.querySelectorAll('.jr-ucr-sb').length === 3, '7762108: with the header present, only the SUBMIT row and its two wrappers are tagged');
     var other = run('https://www.jewishriverside.com/templates/articlecco_cdo/aid/7643000/jewish/Donate.htm');
     ok(!other.getElementById('jr-ucr7762108-c') && !other.querySelector('.jr-ucr-c, .jr-ucr-sb'), 'other pages: no centering CSS, nothing tagged');
   })();

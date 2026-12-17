@@ -7,7 +7,7 @@
 (function () {
   'use strict';
   var SITE = 'riverside-footer';
-  var V = '2026-12-16j';
+  var V = '2026-12-16k';
 
   /* page id (aid) -> project. file: name in this folder.
      cover: background color to hold the page while the project loads (optional).
@@ -141,16 +141,29 @@
         + 'html body .jr-ucr-c,html body .jr-ucr-sb{display:block !important;float:none !important;width:100% !important;max-width:none !important;margin-left:0 !important;margin-right:0 !important;padding-left:0 !important;padding-right:0 !important;text-align:center !important;box-sizing:border-box !important;grid-column:1 / -1 !important}'
         + 'html body .jr-ucr-c *,html body .jr-ucr-sb *:not(button):not(input){float:none !important;width:auto !important;max-width:none !important;margin-left:auto !important;margin-right:auto !important;padding-left:0 !important;padding-right:0 !important;text-align:center !important;grid-column:1 / -1 !important}'
         + 'html body .jr-ucr-c .form-label,html body .jr-ucr-sb .form-label,html body .jr-ucr-c label:empty,html body .jr-ucr-sb label:empty{display:none !important}'
-        + 'html body .jr-ucr-sb button,html body .jr-ucr-sb input[type=submit]{display:inline-block !important;float:none !important;margin:0 auto !important;position:static !important;left:auto !important;transform:none !important}';
+        + 'html body .jr-ucr-sb button,html body .jr-ucr-sb input[type=submit]{display:inline-block !important;float:none !important;margin:0 auto !important;position:static !important;left:auto !important;transform:none !important}'
+        /* 2026-12-16k: the theme forces .co_body .content .form-all .form-input-wide .form-buttons-wrapper{text-align:left !important}
+           (0,5,0) and the wrapper has an inline text-indent:156px, so these win with a higher specificity (0,7,2) and reset the indent */
+        + 'html body .form-all .jr-ucr-sb.jr-ucr-sb .form-input-wide.jr-ucr-sb .form-buttons-wrapper.jr-ucr-sb.jr-ucr-sb,html body .form-all .jr-ucr-sb.jr-ucr-sb .form-buttons-wrapper.jr-ucr-sb.jr-ucr-sb.jr-ucr-sb{text-align:center !important;text-indent:0 !important;margin-left:0 !important;margin-right:0 !important;padding-left:0 !important;padding-right:0 !important;width:100% !important}'
+        + 'html body .form-all .jr-ucr-c.jr-ucr-c.jr-ucr-c .form-input-wide,html body .form-all .jr-ucr-c.jr-ucr-c.jr-ucr-c .form-html,html body .form-all .jr-ucr-c.jr-ucr-c.jr-ucr-c p,html body .form-all .jr-ucr-c.jr-ucr-c.jr-ucr-c div{text-align:center !important;text-indent:0 !important}';
       (d.head || d.documentElement).appendChild(st);
       function row(n) { return (n.closest && n.closest('li')) || n; }
+      /* 2026-12-16k: the SUBMIT button is looked for only inside the form's own rows (li.form-line). Before, the first
+         button[type=submit] on the page was the site header's search button, so the header (and html/body) were tagged
+         and re-centered, and the real SUBMIT was never tagged. Tags never climb above the button's own row. */
       function tag() {
-        var done = 0;
-        var btn = d.querySelector('.form-submit-button, button[type=submit], input[type=submit]');
-        if (!btn) [].some.call(d.querySelectorAll('button'), function (b) { if (/^\s*submit\s*$/i.test(b.textContent || '')) { btn = b; return true; } return false; });
+        var done = 0, btn = null;
+        [].some.call(d.querySelectorAll('li.form-line .form-submit-button, li[data-type=control_button] button, li[data-type=control_button] input[type=submit], li.form-line button, li.form-line input[type=submit]'), function (b) {
+          if (b.closest('#header, header, #MainSearchForm, nav')) return false;
+          if (b.classList.contains('form-submit-button') || /^\s*submit\s*$/i.test(b.textContent || b.value || '')) { btn = b; return true; }
+          return false;
+        });
         if (btn) {
-          var r = row(btn); if (r) { r.classList.add('jr-ucr-sb'); done++; }
-          for (var p = btn.parentNode; p && p !== r; p = p.parentNode) p.classList.add('jr-ucr-sb');
+          var r = btn.closest('li');
+          if (r && r !== d.body && !r.contains(d.getElementById('header'))) {
+            r.classList.add('jr-ucr-sb'); done++;
+            for (var p = btn.parentNode; p && p !== r && p.classList; p = p.parentNode) p.classList.add('jr-ucr-sb');
+          }
         }
         [].forEach.call(d.querySelectorAll('p, div, span, li'), function (n) {
           if (n.children.length > 3) return;
