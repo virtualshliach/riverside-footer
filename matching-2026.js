@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-17c';
+  var VERSION = 'matching-2026 2026-12-17d';
   /* small solid heart for the Donate buttons (same shape as the site menu's DONATE heart in footer.js) */
   var HEART_MASK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z'/%3E%3C/svg%3E\") center/contain no-repeat";
   var AID = '7739262';
@@ -1876,7 +1876,7 @@
     var rows = csvRows(text);
     if (!rows.length) return [];
     var head = rows[0].map(function (h) { return String(h).replace(/\s+/g, ' ').trim().toLowerCase(); });
-    var ix = { n: head.indexOf('name as shown on wall'), a: head.indexOf('amount'), s: head.indexOf('show on wall'), c: head.indexOf('count in tally'), t: head.indexOf('type') };
+    var ix = { n: head.indexOf('name as shown on wall'), a: head.indexOf('amount'), s: head.indexOf('show on wall'), c: head.indexOf('count in tally'), t: head.indexOf('type'), when: head.indexOf('time') };
     if (ix.n < 0 || ix.a < 0 || ix.s < 0 || ix.c < 0 || ix.t < 0) throw new Error('control sheet header not recognised');
     var yes = function (v) { return /^(true|yes|1)$/i.test(String(v == null ? '' : v).trim()); };
     var out = [];
@@ -1884,11 +1884,13 @@
       var n = String(r[ix.n] || '').replace(/\s+/g, ' ').trim(), a = Number(String(r[ix.a] || '').replace(/[$,\s]/g, '')), t = String(r[ix.t] || '').trim().toLowerCase();
       if (!n || !(a > 0)) return;
       if (t !== 'wall-only gift' && t !== 'exclude online gift') return;
-      out.push({ n: n, a: a, show: yes(r[ix.s]), count: yes(r[ix.c]), wallOnly: t === 'wall-only gift' });
+      var when = 0;
+      if (ix.when > -1) { var parsed = Date.parse(String(r[ix.when] || '').trim()); if (parsed > 0) when = parsed; }
+      out.push({ n: n, a: a, show: yes(r[ix.s]), count: yes(r[ix.c]), wallOnly: t === 'wall-only gift', when: when });
     });
     return out;
   }
-  var CTL_KEY = 'amc26-ctl-v1';
+  var CTL_KEY = 'amc26-ctl-v2';
   function readCtlCache() {
     try { var c = JSON.parse(localStorage.getItem(CTL_KEY) || 'null'); if (c && c.rows && Date.now() - c.t >= 0 && Date.now() - c.t < CACHE_MS) return c.rows; } catch (e) {}
     return null;
@@ -1938,7 +1940,7 @@
       if (r.wallOnly) {
         if (k > -1) { used[k] = true; return; }   /* already in the Campaign Office: never add or count it a second time */
         var amt = r.a * mult;
-        if (r.show) adds.push({ n: r.n, a: amt, t: 0, d: '', k: '', tm: '', wo: true });
+        if (r.show) adds.push({ n: r.n, a: amt, t: r.when || 0, d: '', k: '', tm: '', wo: true });
         if (r.count) { S.raised += amt; S.donors += 1; }
         return;
       }
@@ -1949,6 +1951,8 @@
     });
     if (Object.keys(drop).length) S.wall = S.wall.filter(function (d, k) { return !drop[k]; });
     if (adds.length) S.wall = adds.concat(S.wall);
+    /* Dec 17, 2026 (Rabbi Fuss): Newest means newest. Hand-added wall gifts used to be placed first with no time, so they stayed above later gifts. Sort the whole wall by time, newest first. A hand-added gift with no time goes to the bottom. */
+    S.wall = S.wall.slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
   }
   function apply(s, ctl) {
     if (!s || !s.ok) return;
