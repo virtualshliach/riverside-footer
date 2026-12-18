@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-17b';
+  var VERSION = 'matching-2026 2026-12-17c';
   /* small solid heart for the Donate buttons (same shape as the site menu's DONATE heart in footer.js) */
   var HEART_MASK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z'/%3E%3C/svg%3E\") center/contain no-repeat";
   var AID = '7739262';
@@ -58,8 +58,8 @@
     MATCHER_TIERS: false,
     /* A smaller second line under a matcher's name. The Campaign Office note is office only and is not sent to the page, so this line lives here. */
     MATCHER_NOTES: { 'Dr. Charles Hyman': 'In loving memory of Abby Hyman', 'Charles Hyman': 'In loving memory of Abby Hyman', 'Marla Blumenthal': 'In loving memory of Robert Blumenthal' },
-    /* Dec 15, 2026 (Rabbi Fuss): Marla Blumenthal added as a matcher, with a memorial line; shown once even if also added in the Campaign Office. */
-    MATCHER_EXTRA: ['Marla Blumenthal'],
+    /* Dec 15, 2026 (Rabbi Fuss): Marla Blumenthal added as a matcher, with a memorial line; Dec 17, 2026 (Rabbi Fuss): Eva Luz Icabalceta added as a Builder matcher (no amount shown); shown once even if also added in the Campaign Office. */
+    MATCHER_EXTRA: ['Marla Blumenthal', 'Eva Luz Icabalceta'],
     /* Dec 16, 2026 (Rabbi Fuss): "Matching 2026 - Wall & Tally Control" Google Sheet, for EXCEPTIONS only (every gift counts by default).
        CONTROL_CSV = that sheet's tab "Wall & Tally", published to the web as CSV (File > Share > Publish to web > that tab only > CSV).
        Empty = off (the page behaves exactly as before). Only the public columns A to E are read (name, amount, show on wall, count in tally, type);
@@ -107,7 +107,7 @@
     /* the label for the last level (t6): 'Partners', or 'Stewards' as the alternate */
     MATCHER_T6_LABEL: 'Partners',
     MATCHER_TIER_OF: { 'Iddo & Ivelin Benzeevi': 't2', 'Randall & Karen Swedlove': 't3', "Max & De'Anne Sadik": 't4', 'Jim Berger & Patricia Barnes': 't5',
-      'Aryeh & Edis Fuss': 't2', 'The Marks Family': 't6', 'Charles Hyman': 't6', 'Marla Blumenthal': 't6' },
+      'Aryeh & Edis Fuss': 't2', 'The Marks Family': 't6', 'Charles Hyman': 't6', 'Marla Blumenthal': 't6', 'Eva Luz Icabalceta': 't4' },
     /* "Our story" timeline (Rabbi Fuss's donor deck, slide 11, Dec 14 2026): year, caption, photo in campaign/timeline/ */
     TIMELINE: [
       ['2005', 'Welcomed to Riverside by Mayor Loveridge', 't00.jpg'],
