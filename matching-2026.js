@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-17d';
+  var VERSION = 'matching-2026 2026-12-18a';
   /* small solid heart for the Donate buttons (same shape as the site menu's DONATE heart in footer.js) */
   var HEART_MASK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z'/%3E%3C/svg%3E\") center/contain no-repeat";
   var AID = '7739262';
@@ -60,12 +60,6 @@
     MATCHER_NOTES: { 'Dr. Charles Hyman': 'In loving memory of Abby Hyman', 'Charles Hyman': 'In loving memory of Abby Hyman', 'Marla Blumenthal': 'In loving memory of Robert Blumenthal' },
     /* Dec 15, 2026 (Rabbi Fuss): Marla Blumenthal added as a matcher, with a memorial line; Dec 17, 2026 (Rabbi Fuss): Eva Luz Icabalceta added as a Builder matcher (no amount shown); shown once even if also added in the Campaign Office. */
     MATCHER_EXTRA: ['Marla Blumenthal', 'Eva Luz Icabalceta'],
-    /* Dec 16, 2026 (Rabbi Fuss): "Matching 2026 - Wall & Tally Control" Google Sheet, for EXCEPTIONS only (every gift counts by default).
-       CONTROL_CSV = that sheet's tab "Wall & Tally", published to the web as CSV (File > Share > Publish to web > that tab only > CSV).
-       Empty = off (the page behaves exactly as before). Only the public columns A to E are read (name, amount, show on wall, count in tally, type);
-       the sheet's private notes live on another tab that is never published. No donor names or amounts are kept in this file. */
-    CONTROL_CSV: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQ7hpUgST-ai4Q2upK9dBKc2i2QRw7ycS-meFogR4Effv542XTZzjVTgthwt0-HdiloOhr9Z_rzSXyp/pub?gid=881670654&single=true&output=csv',
-    CONTROL_TIMEOUT_MS: 2500,
     /* Gifts that come in through a team whose name matches this stay on the wall and in that team's own numbers, but are left out of the
        raised total, the bar and the donor count (the team's own page still shows its own progress). Example: a "Chabad at UCR" team. */
     TEAM_NOT_COUNTED_NAME: /\bucr\b/i,
@@ -1747,7 +1741,7 @@
   function normName(n) { return String(n || '').replace(/\s+/g, ' ').trim().toLowerCase(); }
   /* Dec 16, 2026 (Rabbi Fuss): names on the wall in Title Case. Only a word that is ALL CAPS or all lower case is changed ("OFER MASACHI", "Eli palace",
      "Hemley-mccay"); a word already in mixed case ("McCay", "DeLeon") and small joining words ("and", "of", "family") are left as the donor wrote them.
-     Mc and Mac names keep their second capital, and each part of a hyphenated name is capitalised. Display only: the data and the control-sheet matching are untouched. */
+     Mc and Mac names keep their second capital, and each part of a hyphenated name is capitalised. Display only: the underlying data is untouched. */
   var KEEP_LOWER = { and: 1, of: 1, the: 1, family: 1, families: 1, de: 1, la: 1, del: 1, di: 1, van: 1, von: 1, der: 1, den: 1 };
   var MAC_NAMES = /^mac(donald|arthur|gregor|millan|dougall|intosh|lean|leod|neil|kay|kenzie|pherson|farlane|laren|aulay|allister|bride|beth)$/;
   function niceWord(w, first) {
@@ -1852,112 +1846,30 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(check);
     return w;
   }
-  /* Control sheet (CFG.CONTROL_CSV): exceptions only. Every gift counts by default. Rows:
-       Type "Exclude online gift": a gift already in the Campaign Office (same name and same amount). Count in tally unchecked = taken out of the
-         raised total, the bar and the donor count; Show on wall unchecked = taken off the wall. It stays on the wall when Show is checked.
-       Type "Wall-only gift": a gift NOT in the Campaign Office: added to the wall when Show is checked; added to the total (doubled like every gift)
-         and the donor count, once, only when Count in tally is checked. A row that matches a Campaign Office gift is ignored (never counted twice).
-     Gifts through a team named in CFG.TEAM_NOT_COUNTED_* are treated like unchecked "Count in tally" with no sheet row. */
-  function csvRows(text) {
-    var rows = [], row = [], cur = '', q = false, i = 0, c;
-    text = String(text || '').replace(/^\ufeff/, '');
-    for (; i < text.length; i++) {
-      c = text.charAt(i);
-      if (q) { if (c === '"') { if (text.charAt(i + 1) === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
-      else if (c === '"') q = true;
-      else if (c === ',') { row.push(cur); cur = ''; }
-      else if (c === '\n' || c === '\r') { if (c === '\r' && text.charAt(i + 1) === '\n') i++; row.push(cur); rows.push(row); row = []; cur = ''; }
-      else cur += c;
-    }
-    if (cur !== '' || row.length) { row.push(cur); rows.push(row); }
-    return rows;
-  }
-  function parseControl(text) {
-    var rows = csvRows(text);
-    if (!rows.length) return [];
-    var head = rows[0].map(function (h) { return String(h).replace(/\s+/g, ' ').trim().toLowerCase(); });
-    var ix = { n: head.indexOf('name as shown on wall'), a: head.indexOf('amount'), s: head.indexOf('show on wall'), c: head.indexOf('count in tally'), t: head.indexOf('type'), when: head.indexOf('time') };
-    if (ix.n < 0 || ix.a < 0 || ix.s < 0 || ix.c < 0 || ix.t < 0) throw new Error('control sheet header not recognised');
-    var yes = function (v) { return /^(true|yes|1)$/i.test(String(v == null ? '' : v).trim()); };
-    var out = [];
-    rows.slice(1).forEach(function (r) {
-      var n = String(r[ix.n] || '').replace(/\s+/g, ' ').trim(), a = Number(String(r[ix.a] || '').replace(/[$,\s]/g, '')), t = String(r[ix.t] || '').trim().toLowerCase();
-      if (!n || !(a > 0)) return;
-      if (t !== 'wall-only gift' && t !== 'exclude online gift') return;
-      var when = 0;
-      if (ix.when > -1) { var parsed = Date.parse(String(r[ix.when] || '').trim()); if (parsed > 0) when = parsed; }
-      out.push({ n: n, a: a, show: yes(r[ix.s]), count: yes(r[ix.c]), wallOnly: t === 'wall-only gift', when: when });
-    });
-    return out;
-  }
-  var CTL_KEY = 'amc26-ctl-v2';
-  function readCtlCache() {
-    try { var c = JSON.parse(localStorage.getItem(CTL_KEY) || 'null'); if (c && c.rows && Date.now() - c.t >= 0 && Date.now() - c.t < CACHE_MS) return c.rows; } catch (e) {}
-    return null;
-  }
-  /* resolves to the rows, or null on any problem (then the page behaves exactly as without the sheet) */
-  function fetchControl() {
-    if (!CFG.CONTROL_CSV || !window.fetch) return Promise.resolve(null);
-    var ctl = window.AbortController ? new AbortController() : null, done = false;
-    var url = CFG.CONTROL_CSV + (CFG.CONTROL_CSV.indexOf('?') < 0 ? '?' : '&') + '_=' + Date.now();
-    return new Promise(function (res) {
-      var timer = setTimeout(function () { if (!done) { done = true; if (ctl) try { ctl.abort(); } catch (e) {} res(null); } }, CFG.CONTROL_TIMEOUT_MS);
-      fetch(url, { cache: 'no-store', credentials: 'omit', signal: ctl ? ctl.signal : undefined })
-        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
-        .then(function (t) {
-          var rows = parseControl(t);
-          if (!done) { done = true; clearTimeout(timer); try { localStorage.setItem(CTL_KEY, JSON.stringify({ t: Date.now(), rows: rows })); } catch (e) {} res(rows); }
-        })
-        .catch(function (e) { if (!done) { done = true; clearTimeout(timer); log('control sheet not used: ' + e); res(null); } });
-    });
-  }
+  /* Dec 18, 2026 (Rabbi Fuss): Wall & Tally Control sheet removed; Campaign Office is the sole source of gifts, wall, donor count and total.
+     Gifts through a team named in CFG.TEAM_NOT_COUNTED_* stay on the wall and in that team's own numbers, but are excluded from the main total and donor count. */
   function teamNotCounted(id) {
     if (!id) return false;
     if ((CFG.TEAM_NOT_COUNTED_IDS || []).indexOf(id) > -1) return true;
     var re = CFG.TEAM_NOT_COUNTED_NAME;
     return !!re && (S.teams || []).some(function (t) { return t.id === id && re.test(String(t.name || '')); });
   }
-  function applyControl() {
-    var rows = S.ctl || [], held = {}, drop = {}, used = {}, adds = [], mult = Number(S.match) || CFG.MATCH || 2;
+  function applyTeamExclusions() {
     S.held = { raised: 0, donors: 0 }; S.ucrHeld = { raised: 0, donors: 0 };
-    function hold(i) { if (held[i]) return; held[i] = true; var amt = Number(S.wall[i].a) || 0; S.raised = Math.max(0, S.raised - amt); S.donors = Math.max(0, S.donors - 1); S.held.raised += amt; S.held.donors++; }
     /* gifts through a team that is not counted; the UCR ones are remembered so the UCR view's "Together" total can add them back once */
     for (var i = 0; i < S.wall.length; i++) if (teamNotCounted(S.wall[i].tm)) {
-      hold(i);
-      if (isUcr(S.wall[i].tm)) { S.ucrHeld.raised += Number(S.wall[i].a) || 0; S.ucrHeld.donors++; }
+      var amt = Number(S.wall[i].a) || 0;
+      S.raised = Math.max(0, S.raised - amt);
+      S.donors = Math.max(0, S.donors - 1);
+      S.held.raised += amt; S.held.donors++;
+      if (isUcr(S.wall[i].tm)) { S.ucrHeld.raised += amt; S.ucrHeld.donors++; }
     }
-    function find(name, a) {
-      var nm = normName(name);
-      for (var k = 0; k < S.wall.length; k++) {
-        if (used[k] || normName(S.wall[k].n) !== nm) continue;
-        var wa = Number(S.wall[k].a);
-        if (wa === a * mult || wa === a) return k;
-      }
-      return -1;
-    }
-    rows.forEach(function (r) {
-      var k = find(r.n, r.a);
-      if (r.wallOnly) {
-        if (k > -1) { used[k] = true; return; }   /* already in the Campaign Office: never add or count it a second time */
-        var amt = r.a * mult;
-        if (r.show) adds.push({ n: r.n, a: amt, t: r.when || 0, d: '', k: '', tm: '', wo: true });
-        if (r.count) { S.raised += amt; S.donors += 1; }
-        return;
-      }
-      if (k < 0) return;
-      used[k] = true;
-      if (!r.count) hold(k);
-      if (!r.show) drop[k] = true;
-    });
-    if (Object.keys(drop).length) S.wall = S.wall.filter(function (d, k) { return !drop[k]; });
-    if (adds.length) S.wall = adds.concat(S.wall);
-    /* Dec 17, 2026 (Rabbi Fuss): Newest means newest. Hand-added wall gifts used to be placed first with no time, so they stayed above later gifts. Sort the whole wall by time, newest first. A hand-added gift with no time goes to the bottom. */
+    /* Dec 17, 2026 (Rabbi Fuss): Newest means newest. Sort the whole wall by time, newest first. Any gift with no time goes to the bottom. */
     S.wall = S.wall.slice().sort(function (a, b) { return (b.t || 0) - (a.t || 0); });
   }
-  function apply(s, ctl) {
+  function apply(s) {
     if (!s || !s.ok) return;
     S.loaded = true;
-    S.ctl = ctl || null;
     /* right after a gift on this page, never show less than what the donor just saw (the Sheet may be a few seconds behind) */
     if (S.floor && Date.now() < S.floor.until && (Number(s.raised) || 0) < S.floor.raised) {
       s.raised = S.floor.raised; s.donors = Math.max(Number(s.donors) || 0, S.floor.donors);
@@ -1976,7 +1888,7 @@
     var hid = (s.wall || []).filter(function (d) { return /^yudell\s+re[iy][sz]$/i.test(String(d.n || '').trim()) && Number(d.a) === 24; });
     S.raised = Math.max(0, S.raised - hid.reduce(function (a, d) { return a + (Number(d.a) || 0); }, 0));
     S.teams = s.teams || [];
-    applyControl();
+    applyTeamExclusions();
     /* what the page takes off the Campaign Office numbers (test gifts, held gifts), so the after-gift floor compares like with like */
     S.adjR = (Number(s.raised) || 0) - S.raised; S.adjD = (Number(s.donors) || 0) - S.donors;
     S.teams = s.teams || [];
@@ -2007,7 +1919,7 @@
       .then(function (r) { return r.json(); });
   }
   function load() {
-    if (PV && PV.stats) { apply(PV.stats, PV.control || null); return; }
+    if (PV && PV.stats) { apply(PV.stats); return; }
     if (!CFG.API) return;
     var pre = window.AMC26_PRE;
     window.AMC26_PRE = null;   /* only the first load uses the early request; every later load asks again */
@@ -2015,9 +1927,7 @@
     var req = pre && pre.api === CFG.API && pre.p && typeof pre.p.then === 'function' && Date.now() - (pre.t || 0) < 30000
       ? pre.p.then(function (s) { return s && s.ok ? s : fetchStats(); }, fetchStats)
       : fetchStats();
-    /* the control sheet is fetched at the same time (short timeout; null = not used, so the page behaves exactly as before) */
-    var ctlP = fetchControl();
-    Promise.all([req, ctlP]).then(function (a) { saveCache(a[0]); apply(a[0], a[1]); }, function (e) { log('stats not loaded: ' + e); });
+    req.then(function (s) { saveCache(s); apply(s); }, function (e) { log('stats not loaded: ' + e); });
   }
 
   /* donate-2026.js tells us right after a gift, so the numbers move at once (the Sheet catches up on the next load) */
@@ -2097,7 +2007,7 @@
     (function () { var he = hashEdit(); if (he) setTimeout(function () { openTeamEdit(he); }, 300); })();
     applyView(); paintMatchers(); paintWall(); paintTeams(); tick();
     /* a return visit: show the last numbers this browser saw right away (load() replaces them in about a second) */
-    if (!(PV && PV.stats)) { var cached = readCache(); if (cached) try { apply(cached, CFG.CONTROL_CSV ? readCtlCache() : null); } catch (e) {} }
+    if (!(PV && PV.stats)) { var cached = readCache(); if (cached) try { apply(cached); } catch (e) {} }
     setInterval(tick, 1000);
     load();
     setInterval(function () { if (!document.hidden && phase() !== 'after') load(); }, CFG.REFRESH_S * 1000);
