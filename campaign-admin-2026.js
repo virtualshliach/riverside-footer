@@ -5,6 +5,9 @@
    POST { action: 'campaignAdmin', pw, op, data }. The password is checked THERE (Script property
    CAMP_ADMIN_PASSWORD, 10 wrong tries lock it for 15 minutes). This file is public and holds no password:
    what someone types is kept only in this browser tab (sessionStorage) until they sign out or close it.
+   Dec 20, 2026 (needs Apps Script 2026-12-20a): "Keep me signed in on this computer" (on by default). After a good password the
+   Apps Script answers with a signed pass that lasts 30 days (never the password); it is kept in localStorage, so new tabs and a
+   restarted browser stay signed in. Sign out, 30 days, or a new password ends it.
 
    - Add a gift by hand: check, cash, Venmo, PayPal, Zelle, pledge, stock, DAF, other. One time, monthly or
      split, anonymous, donor wall name, dedication, matched or not. These go to the Sheet only.
@@ -23,12 +26,12 @@
 (function () {
   'use strict';
 
-  var VERSION = 'campaign-admin-2026 2026-12-15a';
+  var VERSION = 'campaign-admin-2026 2026-12-20a';
   var ADMIN_AID = '7739373';   /* hidden ChabadOne page "Campaign Office" (not in menus or search), made Dec 11, 2026 */
   var API = 'https://script.google.com/macros/s/AKfycbx3Z5vbbWZe9Up8Mqhmb6VO43123zp5NSJ612cavhiTP1mqftf-0gAnmUvhUx-4njA/exec';
   var CAMPAIGN_URL = 'https://www.jewishriverside.com/templates/articlecco_cdo/aid/7739262/jewish/2026-Annual-Matching-Campaign.htm#amc26-give';
   var COVER_ID = 'amca-cover';
-  var PW_KEY = 'amca-pw';
+  var PW_KEY = 'amca-pw', TOK_KEY = 'amca-tok';
 
   var am = /\/aid\/(\d+)(?:[\/.]|$)/i.exec(window.location.pathname) || /[?&]aid=(\d+)(?:&|$)/i.exec(window.location.search);
   var aidNow = am ? am[1] : (window.Co && window.Co.ArticleId ? String(window.Co.ArticleId) : '');
@@ -44,6 +47,9 @@
   function today() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
   function sget(k) { try { return sessionStorage.getItem(k) || ''; } catch (e) { return ''; } }
   function sset(k, v) { try { if (v) sessionStorage.setItem(k, v); else sessionStorage.removeItem(k); } catch (e) {} }
+  /* the 30-day signed pass (not the password) for "Keep me signed in" */
+  function tget() { try { var t = JSON.parse(localStorage.getItem(TOK_KEY) || 'null'); if (t && t.tok && t.exp > Date.now()) return t.tok; } catch (e) {} return ''; }
+  function tset(tok) { try { if (tok) { var exp = Number(String(tok).split('.')[0]) || 0; localStorage.setItem(TOK_KEY, JSON.stringify({ tok: tok, exp: exp })); } else localStorage.removeItem(TOK_KEY); } catch (e) {} }
   function field(label, input, hint) {
     var w = add(el('label', 'a-fld'), el('span', null, label), input);
     if (hint) w.appendChild(el('small', null, hint));
@@ -61,8 +67,9 @@
   function api(op, data) {
     if (PV) return new Promise(function (res) { setTimeout(function () { res(PV.answer ? PV.answer(op, data) : { ok: true, data: PV.data }); }, 150); });
     return fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, redirect: 'follow',
-      body: JSON.stringify({ action: 'campaignAdmin', pw: S.pw, op: op, data: data || {} }) })
-      .then(function (r) { return r.json(); });
+      body: JSON.stringify({ action: 'campaignAdmin', pw: S.pw, tok: S.pw ? '' : S.tok, op: op, data: data || {} }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { if (r && r.ok && r.tok && S.keep) { S.tok = r.tok; tset(r.tok); } return r; });
   }
 
   /* ---------- styles ---------- */
@@ -128,7 +135,7 @@
   }
 
   /* ---------- state ---------- */
-  var S = { pw: sget(PW_KEY), data: null, tab: 'add', filter: '', src: '', sort: { k: 'date', d: -1 }, edit: null, mEdit: null, tEdit: null };
+  var S = { pw: sget(PW_KEY), tok: tget(), keep: true, data: null, tab: 'add', filter: '', src: '', sort: { k: 'date', d: -1 }, edit: null, mEdit: null, tEdit: null };
   var root, body, msg;
 
   function setMsg(t, kind) { if (!msg) return; msg.textContent = t || ''; msg.className = 'a-msg' + (kind ? ' ' + kind : ''); }
@@ -136,7 +143,7 @@
     setMsg('Loading…');
     return api('load').then(function (r) {
       if (!r || !r.ok) {
-        if (r && r.auth === false) { signOut('Wrong password.'); return; }
+        if (r && r.auth === false) { signOut(r.expired ? 'Please sign in again.' : 'Wrong password.'); return; }
         setMsg((r && r.error) || 'Could not load the campaign.', 'err'); return;
       }
       S.data = r.data; setMsg(after || '', after ? 'ok' : ''); paint();
@@ -146,7 +153,7 @@
     setMsg('Saving…');
     return api(op, data).then(function (r) {
       if (!r || !r.ok) {
-        if (r && r.auth === false) { signOut('Wrong password.'); return false; }
+        if (r && r.auth === false) { signOut(r.expired ? 'Please sign in again. Nothing was saved.' : 'Wrong password.'); return false; }
         setMsg((r && r.error) || 'That didn’t save. Please try again.', 'err'); return false;
       }
       S.data = r.data; paint(); setMsg(done || 'Saved.', 'ok'); return true;
@@ -155,19 +162,22 @@
 
   /* ---------- sign in ---------- */
   var signOutB;
-  function signOut(why) { S.pw = ''; sset(PW_KEY, ''); S.data = null; login(why); }
+  function signOut(why) { S.pw = ''; S.tok = ''; sset(PW_KEY, ''); tset(''); S.data = null; login(why); }
   function login(why) {
     body.textContent = '';
     if (signOutB) signOutB.style.display = 'none';
     var pw = inp('password', 'Password'); pw.autocomplete = 'current-password'; pw.id = 'amca-pw';
     var go = btn('Sign in', 'a-navy');
+    var keep = inp('checkbox'); keep.checked = true; keep.id = 'amca-keep';
     var m = el('p', 'a-msg err', why || '');
     var card = add(el('div', 'a-card a-login'), el('h2', null, 'Office sign-in'),
       el('p', 'a-msg', 'Annual Matching Campaign admin. Enter the campaign password.'),
-      field('Password', pw), add(el('div', 'a-row'), go), m);
+      field('Password', pw),
+      add(el('div', 'a-row'), add(el('label', 'a-chk'), keep, el('span', null, 'Keep me signed in on this computer (30 days)'))),
+      add(el('div', 'a-row'), go), m);
     function submit() {
       if (!pw.value) { m.textContent = 'Please enter the password.'; return; }
-      S.pw = pw.value; go.disabled = true; m.className = 'a-msg'; m.textContent = 'Checking…';
+      S.pw = pw.value; S.keep = keep.checked; go.disabled = true; m.className = 'a-msg'; m.textContent = 'Checking…';
       api('load').then(function (r) {
         go.disabled = false;
         if (r && r.ok) { sset(PW_KEY, S.pw); S.data = r.data; shell(); return; }
@@ -658,7 +668,7 @@
     document.title = 'Campaign office - Chabad Jewish Community Center of Riverside';
     var robots = document.createElement('meta'); robots.name = 'robots'; robots.content = 'noindex,nofollow';
     (document.head || document.documentElement).appendChild(robots);
-    if (S.pw) { msg = el('p', 'a-msg'); body.appendChild(msg); load().then(function () { if (S.data) shell(); }); }
+    if (S.pw || S.tok) { msg = el('p', 'a-msg'); body.appendChild(msg); load().then(function () { if (S.data) shell(); }); }
     else login('');
     uncover();
   }
