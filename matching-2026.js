@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-18a';
+  var VERSION = 'matching-2026 2026-12-23a';
   /* small solid heart for the Donate buttons (same shape as the site menu's DONATE heart in footer.js) */
   var HEART_MASK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z'/%3E%3C/svg%3E\") center/contain no-repeat";
   var AID = '7739262';
@@ -262,7 +262,7 @@
       /* top bar */
       R + '.am-top{background:' + C.tealDD + ';border-bottom:1px solid rgba(226,184,102,.22);position:relative;z-index:3}',
       R + '.am-top .am-wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:12px;padding-bottom:12px}',
-      R + '.am-top img{height:50px;width:auto}',
+      R + '.am-top img{height:50px !important;width:auto !important;max-width:none !important;flex-shrink:0;object-fit:contain}',
       R + '.am-top a.am-home{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#cfe2e6;text-decoration:none;white-space:nowrap}',
       R + '.am-top a.am-home:hover{color:#fff}',
 
@@ -689,7 +689,7 @@
       /* phone: text first, the cut-out below it */
       /* phone: tags, headline, line, a smaller cut-out, then the total and Donate within the first screen;
          the countdown moves to one line under the Donate button */
-      '@media (max-width:760px){' + R + '.am-top .am-wrap{padding-top:9px;padding-bottom:9px}' + R + '.am-top img{height:38px}' +
+      '@media (max-width:760px){' + R + '.am-top .am-wrap{padding-top:9px;padding-bottom:9px}' + R + '.am-top img{height:38px !important}' +
         R + '.am-bn .am-wrap{height:auto;flex-direction:column;align-items:flex-start;padding-top:18px;padding-bottom:0}' +
         R + '.am-tags{gap:8px;margin-bottom:10px}' + R + '.am-tag{font-size:10px;padding:6px 12px;letter-spacing:.14em}' + R + '.am-pill{padding:5px 10px}' +
         R + '.am-bn h1{font-size:29px}' + R + '.am-sub{font-size:16px;margin-top:8px}' + R + '.am-cd{display:none}' +
@@ -819,7 +819,7 @@
     var root = el('div'); root.id = 'amc26';
 
     /* top bar */
-    var topLogo = el('img'); topLogo.src = asset('chabad-jcc-logo-white-gold.png'); topLogo.alt = CFG.ORG; topLogo.width = 160; topLogo.height = 50;
+    var topLogo = el('img'); topLogo.src = asset('chabad-jcc-logo-white-gold.png'); topLogo.alt = CFG.ORG; topLogo.width = 137; topLogo.height = 50;
     var homeA = add(el('a'), topLogo); homeA.href = 'https://www.jewishriverside.com/';
     var homeT = el('a', 'am-home', 'JewishRiverside.com'); homeT.href = 'https://www.jewishriverside.com/';
     var top = add(el('div', 'am-top'), add(el('div', 'am-wrap'), homeA, homeT));

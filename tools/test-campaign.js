@@ -132,7 +132,7 @@ function full(url, aid) {
   ok(/'7739262': \{ coverId: 'amc26-cover', cover: '#082739' \}/.test(HEADER), 'header.js covers 7739262 the same way');
   ok(!/7739262/.test(FOOTER.replace(/'7739262': \{ file: 'matching-2026\.js'[^}]*\}/, '').replace(/\/\*[\s\S]*?\*\//g, '')), 'no other footer.js entry for 7739262');
   var PV = /var V = '([0-9-]+[a-z])'/.exec(FOOTER);
-  ok(/VERSION = 'matching-2026 2026-12-1\d[a-z]'/.test(MATCHING), 'matching-2026.js has a VERSION');
+  ok(/VERSION = 'matching-2026 2026-12-[12]\d[a-z]'/.test(MATCHING), 'matching-2026.js has a VERSION');
   ok(!/sk_live_|sk_test_|rk_live_/.test(MATCHING + DONATE), 'no secret keys in the campaign files');
   ok(!/CAMP_ADMIN_PASSWORD\s*[:=]\s*'/.test(fs.readFileSync(path.join(ROOT, 'matching-2026.js'), 'utf8')), 'no admin password in the page code');
 
