@@ -22,7 +22,7 @@
 (function () {
   'use strict';
 
-  var VERSION = 'matching-2026 2026-12-23a';
+  var VERSION = 'matching-2026 2026-12-24a';
   /* small solid heart for the Donate buttons (same shape as the site menu's DONATE heart in footer.js) */
   var HEART_MASK = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.2l-1.4-1.3C5.4 15.3 2 12.2 2 8.4 2 5.3 4.4 3 7.4 3c1.7 0 3.4.8 4.6 2.1C13.2 3.8 14.9 3 16.6 3 19.6 3 22 5.3 22 8.4c0 3.8-3.4 6.9-8.6 11.5L12 21.2z'/%3E%3C/svg%3E\") center/contain no-repeat";
   var AID = '7739262';
@@ -265,6 +265,10 @@
       R + '.am-top img{height:50px !important;width:auto !important;max-width:none !important;flex-shrink:0;object-fit:contain}',
       R + '.am-top a.am-home{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#cfe2e6;text-decoration:none;white-space:nowrap}',
       R + '.am-top a.am-home:hover{color:#fff}',
+      /* Dec 24, 2026 (Rabbi Fuss): on phones "JEWISHRIVERSIDE.COM" in the top bar was cut off at the right edge, worse with large text. On phones the top bar may wrap, and the site name drops to its own line under the logo (right-aligned) whenever it does not fit beside it, so it is always shown in full. The logo keeps its size. */
+      '@media (max-width:600px){' + R + '.am-top .am-wrap{flex-wrap:wrap;row-gap:6px}' + R + '.am-top a.am-home{margin-left:auto;max-width:100%;text-align:right}',
+      /* Dec 24, 2026: the site's small 'TLS encryption' line under the page was 10px; make it 12px so it can be read on phones. */
+      '#co_content_container div.center.small{font-size:12px !important}',
 
       /* banner: teal backdrop with a warm glow, community photos on the right */
       R + '.am-bn{position:relative;overflow:hidden;background:' + C.tealDD + '}',
@@ -692,6 +696,8 @@
       '@media (max-width:760px){' + R + '.am-top .am-wrap{padding-top:9px;padding-bottom:9px}' + R + '.am-top img{height:38px !important}' +
         R + '.am-bn .am-wrap{height:auto;flex-direction:column;align-items:flex-start;padding-top:18px;padding-bottom:0}' +
         R + '.am-tags{gap:8px;margin-bottom:10px}' + R + '.am-tag{font-size:10px;padding:6px 12px;letter-spacing:.14em}' + R + '.am-pill{padding:5px 10px}' +
+        /* Dec 24, 2026: with large phone text the gold 'Annual Matching Campaign' tag ran past the right edge on 320px phones; tighten its letter spacing so it fits (placed after the phone rule above, which would otherwise override it). */
+        '@media (max-width:430px){' + R + '.am-tags{max-width:100%}' + R + '.am-tag{max-width:100%;box-sizing:border-box;letter-spacing:clamp(.02em, calc((100vw - 250px) * .0022), .14em)}' + 
         R + '.am-bn h1{font-size:29px}' + R + '.am-sub{font-size:16px;margin-top:8px}' + R + '.am-cd{display:none}' +
         R + '.am-photos{position:relative;top:auto;right:auto;bottom:auto;width:100vw;margin:12px 0 -14px calc(50% - 50vw);height:clamp(235px,60vw,400px);' +
           '-webkit-mask:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,.75) 18%,#000 34%);mask:linear-gradient(180deg,rgba(0,0,0,.3) 0,rgba(0,0,0,.75) 18%,#000 34%)}' +
